@@ -119,6 +119,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
+    <button class="btn sm cream" id="skinBtn" hidden></button>
     <div class="ver">MVP de test v0.1.1 · aucun achat réel<a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
@@ -160,6 +161,7 @@ tr.win td{background:#fff3b0}
   <div id="modal"><div class="box" id="mBox"></div></div>
 </div>
 
+<script src="saison.js"></script>
 <script>
 /* ============ STOCKAGE ============ */
 const KEY='pq_v1';
@@ -175,6 +177,18 @@ const KOFI_URL='https://ko-fi.com/xlndr';
 const IS_ANDROID_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||/PartyQuestApp/.test(navigator.userAgent);
 function M(id){return st.modes[id]||(st.modes[id]={opens:0,cards:0,ms:0,ratings:[]})}
 function logEv(e,d){st.log.push({t:Date.now(),e,d});if(st.log.length>500)st.log.shift();save()}
+
+/* ============ SKIN DE SAISON (Noël gratuit du 1er au 26/12, retour auto au skin classique) ============ */
+if(st.skinSaison!=='off')st.skinSaison='auto';
+const SAISON_OPTS={vars:{'--bg':'#0e2233','--pink':'#e8394a','--purple':'#2f9e5b','--cyan':'#bfe9ff'},
+ fond:'radial-gradient(circle at 50% 30%,#1f4a3c 0,#0e2233 60%)',theme:'#0e2233'};
+let NOEL=false;
+function applySkin(){
+  const XS=window.XS,id=XS?XS.ambianceChoisie(st.skinSaison,new Date()):null;
+  NOEL=id==='noel';if(XS)XS.ambiance(id,SAISON_OPTS);
+  const b=$('#skinBtn'),open=!!(XS&&XS.active());b.hidden=!open;
+  if(open)b.textContent=NOEL?'🎄 Skin Noël offert · retour classique':'Skin classique · mettre Noël 🎄';
+}
 
 /* ============ SONS CHIPTUNE ============ */
 let AC=null;
@@ -205,7 +219,7 @@ const KINDS=['oreilles','antenne','cornes','pousse','touffe','rond'];
 const INK='#2b1b4a';
 const spriteCache={};
 function mascot(pi,kind,frame){
-  const k=pi+'|'+kind+'|'+frame;if(spriteCache[k])return spriteCache[k];
+  const k=pi+'|'+kind+'|'+frame+(NOEL?'|noel':'');if(spriteCache[k])return spriteCache[k];
   const P=PALS[pi%PALS.length],c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');
   const G=[...Array(32)].map(()=>Array(32).fill(null));
   const cx=15.5,cy=frame?20:19,rx=frame?12.2:11.2,ry=frame?9.2:10.2;
@@ -228,6 +242,7 @@ function mascot(pi,kind,frame){
   [[Math.round(cx)-6],[Math.round(cx)+2]].forEach(([ex],i)=>{x.fillStyle='#fff';x.fillRect(ex,ey,3,4);x.fillStyle=INK;x.fillRect(ex+(i?0:1),ey+1,2,3);x.fillStyle='#fff';x.fillRect(ex+(i?0:1),ey+1,1,1)});
   x.fillStyle='#ff8fbf';x.fillRect(Math.round(cx)-9,ey+4,2,1);x.fillRect(Math.round(cx)+6,ey+4,2,1);
   x.fillStyle=INK;x.fillRect(Math.round(cx)-2,ey+5,1,1);x.fillRect(Math.round(cx)-1,ey+6,2,1);x.fillRect(Math.round(cx)+1,ey+5,1,1);
+  if(NOEL&&window.XS)XS.dessinerBonnet(x,Math.round(cx)-6,top-5,INK); // bonnet du skin de Noël
   return spriteCache[k]=c;
 }
 function avatarCanvas(p,frame=0){const c=document.createElement('canvas');c.width=c.height=32;c.className='px';c.getContext('2d').drawImage(mascot(p.pal,p.kind,frame),0,0);return c}
@@ -278,6 +293,8 @@ function tw(el,text){el.textContent='';let i=0;clearInterval(el._t);el._t=setInt
  let f=0;setInterval(()=>{f^=1;r.querySelectorAll('canvas').forEach((c,i)=>{const x=c.getContext('2d');x.clearRect(0,0,32,32);x.drawImage(mascot(c._p.pal,c._p.kind,(f+i)%2),0,0)})},350)})();
 (function(){const k=$('#kofi');if(KOFI_URL&&!IS_ANDROID_APP){k.href=KOFI_URL;k.hidden=false;k.onclick=e=>{e.stopPropagation();logEv('kofi_clic')}}})();
 $('#legal').onclick=e=>e.stopPropagation();
+$('#skinBtn').onclick=e=>{e.stopPropagation();st.skinSaison=NOEL?'off':'auto';save();applySkin();logEv('skin_saison',NOEL?'noel':'classique')};
+applySkin();setInterval(()=>{if(window.XS&&NOEL!==!!XS.ambianceChoisie(st.skinSaison,new Date()))applySkin()},60000);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!IS_ANDROID_APP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#title').onclick=()=>{SFX.select();if(st.players.length>=2){show('hub');startHub()}else{renderSetup();show('setup')}};
 
