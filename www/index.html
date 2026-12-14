@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Party Quest – MVP</title>
+<script src="xlndr-son.js" data-piste="lanterne" data-bouton="#bSound" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1036">
 <link rel="icon" href="icon-192.png">
@@ -296,8 +297,11 @@ $('#addP').onclick=()=>{if(st.players.length<10){st.players.push(newPlayer(''));
 $('#demoP').onclick=()=>{st.players=['Léa','Hugo','Inès','Sam'].map(n=>newPlayer(n));st.players.forEach((p,i)=>p.pal=i*2+1);renderSetup()};
 $('#goHub').onclick=()=>{st.players.forEach((p,i)=>{p.name=(p.name||'').trim()||('Joueur '+(i+1))});if(st.players.length<2)return;save();SFX.select();show('hub');startHub()};
 $('#bPlayers').onclick=()=>{SFX.blip();renderSetup();show('setup')};
-$('#bSound').onclick=()=>{st.sound=!st.sound;save();updSound();SFX.select()};
-function updSound(){$('#bSound').textContent=st.sound?'Son ON':'Son OFF'}
+/* Son : le module commun xlndr-son.js gère #bSound (musique + effets, réglage mémorisé « xlndr-son-muet »). */
+addEventListener('xlndr-son',e=>{st.sound=!e.detail.coupe;save();if(st.sound)SFX.select()});
+addEventListener('DOMContentLoaded',()=>{if(!window.XlndrSon){$('#bSound').onclick=()=>{st.sound=!st.sound;save();updSound();SFX.select()};updSound();return}
+  if(st.sound===false&&localStorage.getItem('xlndr-son-muet')===null)XlndrSon.couper(true);st.sound=!XlndrSon.coupe()});
+function updSound(){if(!window.XlndrSon)$('#bSound').textContent=st.sound?'Son ON':'Son OFF'}
 $('#bLab').onclick=()=>{SFX.select();openLab()};
 
 /* ============ SALLE ISOMÉTRIQUE ============ */
@@ -483,7 +487,7 @@ function modeSons(){
   const B=$('#pBody');B.innerHTML='<div class="hint" style="text-align:center">Des sons d\'ambiance pour pimenter la soirée.</div>';
   const g=document.createElement('div');g.className='sb';
   [['tambour','🥁 Roulement','pink'],['buzzer','❌ Buzzer','cream'],['victoire','🏆 Victoire','yellow'],['rate','📉 Raté','cyan'],['piece','🪙 Pièce','mint'],['laser','⚡ Laser','purple'],['suspense','👀 Suspense','cream'],['prout','💨 Prout','pink']]
-  .forEach(([k,l,c])=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=l;b.onclick=()=>{if(!st.sound){st.sound=true;updSound()}SFX[k]();countCard(1)};g.appendChild(b)});
+  .forEach(([k,l,c])=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=l;b.onclick=()=>{if(!st.sound){if(window.XlndrSon)XlndrSon.couper(false);else{st.sound=true;updSound()}}SFX[k]();countCard(1)};g.appendChild(b)});
   B.appendChild(g);const p=document.createElement('button');p.className='btn purple';p.textContent='🔒 Pack « Fête foraine » (12 sons)';p.onclick=()=>{logEv('sons_pack');paywall('pack:sons')};B.appendChild(p);
 }
 
