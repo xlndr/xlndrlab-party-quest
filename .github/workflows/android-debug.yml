@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['www/**', 'android/**', 'package.json', 'capacitor.config.ts']
+    paths: ['www/**', 'android/**', 'package.json', 'capacitor.config.json']
 jobs:
   build:
     runs-on: ubuntu-latest
