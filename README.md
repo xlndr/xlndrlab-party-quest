@@ -1,5 +1,7 @@
 # Party Quest (app mobile)
 
+> **Tous droits réservés, xlndr lab.** Ce dépôt est public pour la version web (GitHub Pages), mais il n'est pas libre : aucune réutilisation sans accord écrit, voir [LICENSE](LICENSE). À la v1 payante, il repassera en privé et la version web sera publiée par Cloudflare Pages (standard d'hébergement xlndr, § 10).
+
 Projet Capacitor (PWA → Android). Paquet : `com.xlndr.partyquest` (à garder pour le Play Store).
 Base de la tâche T-008 (emballage Android + RevenueCat, RevenueCat pas encore branché).
 
