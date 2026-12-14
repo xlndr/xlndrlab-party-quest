@@ -20,7 +20,7 @@ Dans `index.html`, changer `data-theme` :
 
 ## Ajouter une DA (nouveau thème)
 1. Copier un dossier de `kit/themes/` (ex. `pastel/`) sous un nouveau nom en minuscules (ex. `neon/`).
-2. `theme.json` : `id` (= nom du dossier), `nom`, `acces` (`base` = identité de l'app, `offert`, `payant` avec `prix`), `apercu` (4 couleurs), option `saison` (`{"du":[12,1],"au":[12,26]}`), `decor` (`noel`), `barre` (couleur de la barre système).
+2. `theme.json` : `id` (= nom du dossier), `nom`, `acces` (`base` = identité de l'app, `offert`, `payant` avec `prix`), `apercu` (4 couleurs), option `saison` (`{"du":[12,1],"au":[12,26]}`), `decor` (`noel`), `accessoire` (`bonnet`, posé sur les mascottes), `barre` (couleur de la barre système).
 3. `theme.css` : les 12 jetons `--xk-*` sous `:root[data-xk-theme="<id>"]`.
 4. `npm run themes` (regénère l'index et vérifie le thème), puis monter `VERSION` dans `sw.js`.
 5. `npm test`. Le thème apparaît dans le bouton 🎨 de l'app.
@@ -34,6 +34,8 @@ Dans `index.html`, changer `data-theme` :
 ## Comment le thème est choisi
 - Le choix de la personne est gardé sur le téléphone (rien n'est envoyé).
 - Mode auto (par défaut) : un thème de saison offert s'allume seul pendant sa saison (Noël du 1er au 26/12), puis retour au thème de l'app.
+- Revenir au thème de l'app pendant une saison ne vaut que pour cette saison-là : Noël revient l'année suivante.
+- Un thème peut poser un accessoire sur les mascottes (`accessoire: "bonnet"` pour Noël) : l'app appelle `XK.dessinerAccessoire(ctx, x, y, contour)` dans son dessin de sprite.
 - Un thème payant non possédé n'est pas appliqué : le kit envoie l'évènement `xk-achat` et l'app ouvre sa fenêtre d'achat. En mode mesure (avant le SIREN), l'achat est factice et `XK.essayer(id)` montre le thème pour la session seulement.
 - Après un vrai achat (RevenueCat ou Stripe, à la bascule) : `XK.debloquer(id)`.
 
@@ -48,5 +50,5 @@ Thème à 0,99 €, pack de saison à 1,99 € (grille du socle design § 4). Ac
 5. Ajouter `kit/` au cache du service worker (`kit/themes/themes.json` liste les CSS à mettre en cache).
 
 ## Limites de la v0.1.0
-- Les dessins en canvas (mascottes, salle) gardent leurs couleurs : un thème change l'interface, pas les sprites. Les sprites par thème viendront dans `themes/<id>/` en v0.2.
+- Les dessins en canvas (mascottes, salle) gardent leurs couleurs : un thème change l'interface et peut ajouter un accessoire, pas encore recolorer les sprites.
 - Le kit vit pour l'instant dans le dépôt Party Quest (1re app branchée) ; il passera dans son propre dépôt `xlndrlab-kit` quand le monorepo sera créé (T-005).

@@ -55,3 +55,24 @@ test('verifierTheme repère un thème incomplet', () => {
   assert.ok(e.some(m => m.includes('prix')));
   assert.ok(e.some(m => m.includes('--xk-accent manquant')));
 });
+
+test('« base » choisi pendant Noël 2026 : Noël revient en 2027', () => {
+  const o = { defaut: 'party-quest', pref: 'base', prefCle: 'noel-2026', themes, possedes: [] };
+  assert.equal(XK.choisirTheme({ ...o, date: d(12, 20) }), 'party-quest');
+  assert.equal(XK.choisirTheme({ ...o, date: new Date(2027, 11, 5, 12) }), 'noel');
+  assert.equal(XK.choisirTheme({ ...o, date: new Date(2027, 5, 1, 12) }), 'party-quest');
+});
+
+test('« base » choisi hors saison : vaut toujours (pas de clé de saison)', () => {
+  assert.equal(XK.choisirTheme({ defaut: 'party-quest', pref: 'base', prefCle: null, themes, date: d(12, 14) }), 'party-quest');
+});
+
+test('clé de saison : année du début pour une saison qui passe le 31/12', () => {
+  const t = { id: 'nouvel-an', saison: { du: [12, 28], au: [1, 3] } };
+  assert.equal(XK.cleSaison(t, new Date(2027, 0, 2)), 'nouvel-an-2026');
+  assert.equal(XK.cleSaison(themes.find(x => x.id === 'noel'), d(12, 5)), 'noel-2026');
+});
+
+test('le thème Noël pose le bonnet sur les mascottes', () => {
+  assert.equal(themes.find(t => t.id === 'noel').accessoire, 'bonnet');
+});

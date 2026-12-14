@@ -211,7 +211,8 @@ const KINDS=['oreilles','antenne','cornes','pousse','touffe','rond'];
 const INK='#2b1b4a';
 const spriteCache={};
 function mascot(pi,kind,frame){
-  const k=pi+'|'+kind+'|'+frame;if(spriteCache[k])return spriteCache[k];
+  const acc=window.XK&&XK.accessoire?XK.accessoire():null; // accessoire du thème (ex. bonnet à Noël)
+  const k=pi+'|'+kind+'|'+frame+'|'+acc;if(spriteCache[k])return spriteCache[k];
   const P=PALS[pi%PALS.length],c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');
   const G=[...Array(32)].map(()=>Array(32).fill(null));
   const cx=15.5,cy=frame?20:19,rx=frame?12.2:11.2,ry=frame?9.2:10.2;
@@ -234,6 +235,7 @@ function mascot(pi,kind,frame){
   [[Math.round(cx)-6],[Math.round(cx)+2]].forEach(([ex],i)=>{x.fillStyle='#fff';x.fillRect(ex,ey,3,4);x.fillStyle=INK;x.fillRect(ex+(i?0:1),ey+1,2,3);x.fillStyle='#fff';x.fillRect(ex+(i?0:1),ey+1,1,1)});
   x.fillStyle='#ff8fbf';x.fillRect(Math.round(cx)-9,ey+4,2,1);x.fillRect(Math.round(cx)+6,ey+4,2,1);
   x.fillStyle=INK;x.fillRect(Math.round(cx)-2,ey+5,1,1);x.fillRect(Math.round(cx)-1,ey+6,2,1);x.fillRect(Math.round(cx)+1,ey+5,1,1);
+  if(acc)XK.dessinerAccessoire(x,Math.round(cx)-6,top-5,INK);
   return spriteCache[k]=c;
 }
 function avatarCanvas(p,frame=0){const c=document.createElement('canvas');c.width=c.height=32;c.className='px';c.getContext('2d').drawImage(mascot(p.pal,p.kind,frame),0,0);return c}

@@ -25,6 +25,8 @@
   var JETONS = ['--xk-fond', '--xk-fond-2', '--xk-encre', '--xk-texte', '--xk-papier', '--xk-accent',
     '--xk-accent-2', '--xk-accent-3', '--xk-accent-4', '--xk-succes', '--xk-alerte'];
   var ACCES = ['base', 'offert', 'payant'];
+  /** Accessoires posés sur les mascottes par un thème (dessins dans modules/saison.js). */
+  var ACCESSOIRES = ['bonnet'];
 
   /* ---------- Logique pure (testée sous Node) ---------- */
 
@@ -46,20 +48,35 @@
     return true;
   }
 
+  /** Thème de saison offert ouvert à cette date, ou null. */
+  function saisonActive(themes, date) {
+    for (var i = 0; i < (themes || []).length; i++)
+      if (themes[i].saison && themes[i].acces !== 'payant' && saisonOuverte(themes[i], date)) return themes[i];
+    return null;
+  }
+
+  /** Clé d'une saison pour une année (« noel-2026 ») : une saison qui passe le 31/12 garde l'année de son début. */
+  function cleSaison(theme, date) {
+    var d = date || new Date(), an = d.getFullYear();
+    if (theme.saison.du[0] > theme.saison.au[0] && d.getMonth() + 1 <= theme.saison.au[0]) an--;
+    return theme.id + '-' + an;
+  }
+
   /**
    * Thème à afficher.
    * pref : null (auto : saison si ouverte, sinon thème de l'app), 'base' (toujours le thème de l'app),
    *        ou l'id d'un thème choisi. Un choix qui n'est plus utilisable (saison finie…) retombe en auto.
+   * prefCle : saison ouverte quand « base » a été choisi (ex. « noel-2026 ») : ce refus ne vaut que pour
+   *           cette saison-là, la saison revient l'année suivante.
    */
   function choisirTheme(o) {
     var themes = o.themes || [], par = {};
     themes.forEach(function (t) { par[t.id] = t; });
     var pref = o.pref || null;
-    if (pref === 'base') return o.defaut;
-    if (pref && utilisable(par[pref], o.possedes, o.date)) return pref;
-    for (var i = 0; i < themes.length; i++)
-      if (themes[i].saison && themes[i].acces !== 'payant' && saisonOuverte(themes[i], o.date)) return themes[i].id;
-    return o.defaut;
+    var saison = saisonActive(themes, o.date);
+    if (pref === 'base' && !(o.prefCle && saison && cleSaison(saison, o.date) !== o.prefCle)) return o.defaut;
+    if (pref && pref !== 'base' && utilisable(par[pref], o.possedes, o.date)) return pref;
+    return saison ? saison.id : o.defaut;
   }
 
   /** Erreurs d'un theme.json + theme.css (liste vide = valide). Sert aux tests et à l'outil d'index. */
@@ -72,6 +89,7 @@
     if (ACCES.indexOf(json.acces) < 0) e.push('acces doit valoir base, offert ou payant');
     if (json.acces === 'payant' && !json.prix) e.push('prix manquant pour un thème payant');
     if (json.saison && !(json.saison.du && json.saison.au)) e.push('saison : du et au [mois, jour] attendus');
+    if (json.accessoire && ACCESSOIRES.indexOf(json.accessoire) < 0) e.push('accessoire inconnu : ' + json.accessoire);
     if (!Array.isArray(json.apercu) || json.apercu.length !== 4) e.push('apercu : 4 couleurs attendues');
     if (typeof css !== 'string' || css.indexOf('[data-xk-theme="' + json.id + '"]') < 0)
       e.push('theme.css doit cibler :root[data-xk-theme="' + json.id + '"]');
@@ -80,7 +98,7 @@
   }
 
   var API = { VERSION: VERSION, JETONS: JETONS, saisonOuverte: saisonOuverte, utilisable: utilisable,
-    choisirTheme: choisirTheme, verifierTheme: verifierTheme };
+    choisirTheme: choisirTheme, verifierTheme: verifierTheme, saisonActive: saisonActive, cleSaison: cleSaison };
   if (!g || !g.document) return API;
 
   /* ---------- Navigateur ---------- */
@@ -100,7 +118,8 @@
     if (doc.getElementById('xk-css-' + id)) return;
     var l = doc.createElement('link');
     l.rel = 'stylesheet'; l.id = 'xk-css-' + id;
-    if (doc.readyState === 'loading') l.setAttribute('blocking', 'render'); // évite le flash au démarrage l.href = conf.base + 'themes/' + id + '/theme.css';
+    l.href = conf.base + 'themes/' + id + '/theme.css';
+    if (doc.readyState === 'loading') l.setAttribute('blocking', 'render'); // évite le flash au démarrage
     (doc.head || html).appendChild(l);
   }
 
@@ -118,7 +137,7 @@
 
   function resoudre() {
     if (etat.essai) return appliquer(etat.essai);
-    return appliquer(choisirTheme({ defaut: conf.defaut, pref: lire('pref', null), themes: etat.themes,
+    return appliquer(choisirTheme({ defaut: conf.defaut, pref: lire('pref', null), prefCle: lire('pref-saison', null), themes: etat.themes,
       possedes: lire('possedes', []), date: new Date() }));
   }
 
@@ -135,7 +154,10 @@
     var t = etat.themes.filter(function (x) { return x.id === id; })[0];
     if (id === 'auto') {
       etat.essai = null; ecrire('pref', null); return resoudre(); }
-    if (id === conf.defaut) { etat.essai = null; ecrire('pref', 'base'); return resoudre(); }
+    if (id === conf.defaut) {
+      var s = saisonActive(etat.themes, new Date()); // refuser la saison ne vaut que pour cette année
+      etat.essai = null; ecrire('pref', 'base'); ecrire('pref-saison', s ? cleSaison(s, new Date()) : null); return resoudre();
+    }
     if (!t) return etat.id;
     if (t.acces === 'payant' && lire('possedes', []).indexOf(id) < 0) {
       var c = lire('clics', {}); c[id] = (c[id] || 0) + 1; ecrire('clics', c); // mesure locale (Porte mystère)
@@ -147,6 +169,18 @@
 
   /** Essai le temps de la session (achat factice en mode mesure) : rien n'est gardé au prochain lancement. */
   function essayer(id) { etat.essai = id; return appliquer(id); }
+
+  /** Accessoire du thème actif pour les mascottes (ex. « bonnet »), ou null. */
+  function accessoire() {
+    var t = etat.themes.filter(function (x) { return x.id === etat.id; })[0];
+    return (t && t.accessoire) || null;
+  }
+  /** Dessine l'accessoire du thème actif sur un sprite (canvas 2D). Renvoie true si quelque chose a été dessiné. */
+  function dessinerAccessoire(ctx, gauche, haut, contour) {
+    var a = accessoire();
+    if (a === 'bonnet' && g.XS && g.XS.dessinerBonnet) { g.XS.dessinerBonnet(ctx, gauche, haut, contour); return true; }
+    return false;
+  }
 
   function debloquer(id) { var p = lire('possedes', []); if (p.indexOf(id) < 0) { p.push(id); ecrire('possedes', p); } return p; }
 
@@ -209,7 +243,7 @@
   });
   setInterval(function () { chargerIndex().then(resoudreSiIndex); }, 60000); // fin de saison app ouverte (27/12)
 
-  API.conf = conf; API.choisir = choisir; API.debloquer = debloquer; API.essayer = essayer; API.ouvrirSelecteur = ouvrirSelecteur;
+  API.conf = conf; API.choisir = choisir; API.debloquer = debloquer; API.essayer = essayer; API.accessoire = accessoire; API.dessinerAccessoire = dessinerAccessoire; API.ouvrirSelecteur = ouvrirSelecteur;
   API.fermerSelecteur = fermerSelecteur; API.actuel = function () { return etat.id; };
   API.themes = function () { return chargerIndex(); };
   return API;
