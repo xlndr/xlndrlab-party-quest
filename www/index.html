@@ -179,7 +179,8 @@ function M(id){return st.modes[id]||(st.modes[id]={opens:0,cards:0,ms:0,ratings:
 function logEv(e,d){st.log.push({t:Date.now(),e,d});if(st.log.length>500)st.log.shift();save()}
 
 /* ============ SKIN DE SAISON (Noël gratuit du 1er au 26/12, retour auto au skin classique) ============ */
-if(st.skinSaison!=='off')st.skinSaison='auto';
+/* « off » ne vaut que pour la saison où il a été choisi : Noël revient tout seul l'année suivante. */
+if(st.skinSaison!=='off'||!window.XS||!XS.active()||st.skinSaisonCle!==XS.cle(XS.active()))st.skinSaison='auto';
 const SAISON_OPTS={vars:{'--bg':'#0e2233','--pink':'#e8394a','--purple':'#2f9e5b','--cyan':'#bfe9ff'},
  fond:'radial-gradient(circle at 50% 30%,#1f4a3c 0,#0e2233 60%)',theme:'#0e2233'};
 let NOEL=false;
@@ -293,7 +294,7 @@ function tw(el,text){el.textContent='';let i=0;clearInterval(el._t);el._t=setInt
  let f=0;setInterval(()=>{f^=1;r.querySelectorAll('canvas').forEach((c,i)=>{const x=c.getContext('2d');x.clearRect(0,0,32,32);x.drawImage(mascot(c._p.pal,c._p.kind,(f+i)%2),0,0)})},350)})();
 (function(){const k=$('#kofi');if(KOFI_URL&&!IS_ANDROID_APP){k.href=KOFI_URL;k.hidden=false;k.onclick=e=>{e.stopPropagation();logEv('kofi_clic')}}})();
 $('#legal').onclick=e=>e.stopPropagation();
-$('#skinBtn').onclick=e=>{e.stopPropagation();st.skinSaison=NOEL?'off':'auto';save();applySkin();logEv('skin_saison',NOEL?'noel':'classique')};
+$('#skinBtn').onclick=e=>{e.stopPropagation();st.skinSaison=NOEL?'off':'auto';st.skinSaisonCle=window.XS&&XS.active()?XS.cle(XS.active()):'';save();applySkin();logEv('skin_saison',NOEL?'noel':'classique')};
 applySkin();setInterval(()=>{if(window.XS&&NOEL!==!!XS.ambianceChoisie(st.skinSaison,new Date()))applySkin()},60000);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!IS_ANDROID_APP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#title').onclick=()=>{SFX.select();if(st.players.length>=2){show('hub');startHub()}else{renderSetup();show('setup')}};
