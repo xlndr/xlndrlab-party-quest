@@ -11,5 +11,9 @@
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Nouvelle partie", "short_name": "Partie", "description": "Va directement à la salle de jeux", "url": "./?action=partie", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]},
+    {"name": "Action ou Vérité", "short_name": "Action/Vérité", "description": "Ouvre directement Action ou Vérité", "url": "./?action=av", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]}
   ]
 }

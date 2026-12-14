@@ -11,4 +11,8 @@ const themesCss=()=>fetch('kit/themes/themes.json',{cache:'no-cache'}).then(r=>r
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES).then(themesCss).then(l=>Promise.allSettled(l.map(u=>c.add(u))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+ // Pages HTML : réseau d'abord (la mise à jour arrive dès la 1re ouverture), cache si hors ligne. Le reste : cache d'abord.
+ if(e.request.mode==='navigate'||e.request.destination==='document'){
+  e.respondWith(fetch(e.request).then(r=>{if(r.ok&&r.type==='basic'){const c=r.clone();e.waitUntil(caches.open(VERSION).then(k=>k.put(e.request,c)))}return r})
+   .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));return}
  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
