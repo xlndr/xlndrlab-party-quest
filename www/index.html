@@ -603,6 +603,18 @@ function openLab(){
   $('#rst').onclick=()=>{modal(`<div class="pf" style="font-size:10px;line-height:1.6">Effacer toutes les stats ?<br>(les joueurs sont gardés)</div><div class="row"><button class="btn pink sm" id="y">Effacer</button><button class="btn cream sm" id="n">Annuler</button></div>`);
     $('#y').onclick=()=>{st.modes={};st.paywall={views:0,byCtx:{},clicks:{}};st.ads={offered:0,watched:0};st.mystery={};st.log=[];st.sent={c:{},n:{}};sentGen++;save();closeModal();SFX.rate();openLab()};$('#n').onclick=closeModal};
 }
+/* ============ RACCOURCIS D'ICÔNE (appui long, Android) ============ */
+/* « Nouvelle partie » saute l'écran titre ; « Action ou Vérité » ouvre le mode direct.
+   Moins de 2 joueur·ses : on passe d'abord par l'écran des joueur·ses. Rien ne quitte le téléphone. */
+(function(){
+  let a='';try{a=new URLSearchParams(location.search).get('action')||''}catch(e){}
+  if(a!=='partie'&&a!=='av')return;
+  history.replaceState(null,'',location.pathname);
+  logEv('raccourci',a);save();
+  if(st.players.length<2){renderSetup();show('setup');return}
+  show('hub');startHub();
+  if(a==='av')openMode('av');
+})();
 </script>
 </body>
 </html>
