@@ -6,6 +6,7 @@ Projet Capacitor (PWA → Android). Paquet : `com.xlndr.partyquest` (à garder p
 Base de la tâche T-008 (emballage Android + RevenueCat, RevenueCat pas encore branché).
 
 - `www/` : le prototype v0.1 (HTML unique, polices embarquées, stockage local `pq_v1`, 0 serveur).
+- `www/kit/` : **kit commun xlndr lab** (thèmes/DA en dossiers, saison, son). Mode d'emploi : [www/kit/LISEZMOI.md](www/kit/LISEZMOI.md). Tests : `npm test`.
 - `android/` : projet natif généré par `cap add android` (Capacitor 9.2, minSdk 26, target 37).
 - `.github/workflows/android-debug.yml` : construit l'APK debug sur GitHub Actions (gratuit pour un dépôt privé dans le quota de minutes).
 

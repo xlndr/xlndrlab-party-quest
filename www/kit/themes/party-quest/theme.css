@@ -1,0 +1,14 @@
+/* Thème « Party Quest » : identité de l'app (thème de base). */
+:root[data-xk-theme="party-quest"] {
+  --xk-fond: #1b1036;
+  --xk-fond-2: #2c1a5a;
+  --xk-encre: #2b1b4a;
+  --xk-texte: #fff4d6;
+  --xk-papier: #fff4d6;
+  --xk-accent: #ffd34e;
+  --xk-accent-2: #ff5fa2;
+  --xk-accent-3: #4fd1ff;
+  --xk-accent-4: #7b5cff;
+  --xk-succes: #6fdc9a;
+  --xk-alerte: #ff9a3c;
+}

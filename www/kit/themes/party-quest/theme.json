@@ -1,0 +1,13 @@
+{
+  "id": "party-quest",
+  "nom": "Party Quest",
+  "description": "Identité de Party Quest : nuit violette, jaune fête, rose néon.",
+  "acces": "base",
+  "barre": "#1b1036",
+  "apercu": [
+    "#1b1036",
+    "#ffd34e",
+    "#ff5fa2",
+    "#4fd1ff"
+  ]
+}

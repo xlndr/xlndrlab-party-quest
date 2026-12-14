@@ -1,0 +1,52 @@
+# Kit commun xlndr lab (v0.1.0)
+
+Un seul dossier `kit/`, identique dans chaque app. Il porte la direction artistique (DA), les thèmes, la saison et le son. Une consigne transverse se fait ici une fois, puis se copie dans chaque app.
+
+```
+kit/
+  xlndr-kit.js          cœur : choix du thème, saison, sélecteur « Thèmes », achat (mode mesure)
+  modules/xlndr-son.js  musique douce + bouton couper le son
+  modules/saison.js     décor de saison (guirlande, neige pixel, bonnet)
+  themes/<id>/          une DA = un dossier : theme.json + theme.css (+ images si besoin)
+  themes/themes.json    index des thèmes, regénéré par l'outil ci-dessous
+  outils/index-themes.js
+```
+
+## Changer la DA de toute l'app
+Dans `index.html`, changer `data-theme` :
+```html
+<script src="kit/xlndr-kit.js" data-app="party-quest" data-theme="party-quest"></script>
+```
+
+## Ajouter une DA (nouveau thème)
+1. Copier un dossier de `kit/themes/` (ex. `pastel/`) sous un nouveau nom en minuscules (ex. `neon/`).
+2. `theme.json` : `id` (= nom du dossier), `nom`, `acces` (`base` = identité de l'app, `offert`, `payant` avec `prix`), `apercu` (4 couleurs), option `saison` (`{"du":[12,1],"au":[12,26]}`), `decor` (`noel`), `barre` (couleur de la barre système).
+3. `theme.css` : les 12 jetons `--xk-*` sous `:root[data-xk-theme="<id>"]`.
+4. `npm run themes` (regénère l'index et vérifie le thème), puis monter `VERSION` dans `sw.js`.
+5. `npm test`. Le thème apparaît dans le bouton 🎨 de l'app.
+
+## Les 12 jetons
+`--xk-fond`, `--xk-fond-2` (dégradé), `--xk-encre` (traits, texte sur papier), `--xk-texte` (texte sur fond), `--xk-papier` (cartes, fenêtres), `--xk-accent` à `--xk-accent-4`, `--xk-succes`, `--xk-alerte`. Une app ne lit que ces jetons, avec ses propres couleurs en secours :
+```css
+:root{--bg:var(--xk-fond,#1b1036);--ink:var(--xk-encre,#2b1b4a)}
+```
+
+## Comment le thème est choisi
+- Le choix de la personne est gardé sur le téléphone (rien n'est envoyé).
+- Mode auto (par défaut) : un thème de saison offert s'allume seul pendant sa saison (Noël du 1er au 26/12), puis retour au thème de l'app.
+- Un thème payant non possédé n'est pas appliqué : le kit envoie l'évènement `xk-achat` et l'app ouvre sa fenêtre d'achat. En mode mesure (avant le SIREN), l'achat est factice et `XK.essayer(id)` montre le thème pour la session seulement.
+- Après un vrai achat (RevenueCat ou Stripe, à la bascule) : `XK.debloquer(id)`.
+
+## Monétisation
+Thème à 0,99 €, pack de saison à 1,99 € (grille du socle design § 4). Achat direct, prix affiché, jamais de tirage au sort. Les clics sur un thème verrouillé sont comptés sur l'appareil (`xk-clics-<app>`).
+
+## Brancher une autre app
+1. Copier `kit/` dans le dossier web de l'app.
+2. Ajouter un dossier `kit/themes/<app>/` avec l'identité de l'app (`acces: "base"`).
+3. Charger `kit/modules/saison.js` puis `kit/xlndr-kit.js` dans le `<head>`, avant les styles.
+4. Remplacer les couleurs de l'app par les jetons `--xk-*` (avec secours), ajouter un bouton 🎨 qui appelle `XK.ouvrirSelecteur()`, écouter `xk-achat`.
+5. Ajouter `kit/` au cache du service worker (`kit/themes/themes.json` liste les CSS à mettre en cache).
+
+## Limites de la v0.1.0
+- Les dessins en canvas (mascottes, salle) gardent leurs couleurs : un thème change l'interface, pas les sprites. Les sprites par thème viendront dans `themes/<id>/` en v0.2.
+- Le kit vit pour l'instant dans le dépôt Party Quest (1re app branchée) ; il passera dans son propre dépôt `xlndrlab-kit` quand le monorepo sera créé (T-005).
