@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Party Quest – MVP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1036">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--ink:#2b1b4a;--bg:#1b1036;--cream:#fff4d6;--pink:#ff5fa2;--yellow:#ffd34e;--cyan:#4fd1ff;--mint:#6fdc9a;--purple:#7b5cff;--orange:#ff9a3c}
@@ -115,7 +119,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.1.1 · aucun achat réel<a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.1.1 · aucun achat réel<a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -273,6 +277,8 @@ function tw(el,text){el.textContent='';let i=0;clearInterval(el._t);el._t=setInt
 (function(){const r=$('#titleMascots');for(let i=0;i<5;i++){const c=document.createElement('canvas');c.width=c.height=32;c.className='px';r.appendChild(c);c._p={pal:i*2%PALS.length,kind:KINDS[i%KINDS.length]}}
  let f=0;setInterval(()=>{f^=1;r.querySelectorAll('canvas').forEach((c,i)=>{const x=c.getContext('2d');x.clearRect(0,0,32,32);x.drawImage(mascot(c._p.pal,c._p.kind,(f+i)%2),0,0)})},350)})();
 (function(){const k=$('#kofi');if(KOFI_URL&&!IS_ANDROID_APP){k.href=KOFI_URL;k.hidden=false;k.onclick=e=>{e.stopPropagation();logEv('kofi_clic')}}})();
+$('#legal').onclick=e=>e.stopPropagation();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!IS_ANDROID_APP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#title').onclick=()=>{SFX.select();if(st.players.length>=2){show('hub');startHub()}else{renderSetup();show('setup')}};
 
 /* ============ JOUEURS ============ */
