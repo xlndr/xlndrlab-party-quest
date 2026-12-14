@@ -9,6 +9,6 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
  // Pages HTML : réseau d'abord (la mise à jour arrive dès la 1re ouverture), cache si hors ligne. Le reste : cache d'abord.
  if(e.request.mode==='navigate'||e.request.destination==='document'){
-  e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(VERSION).then(k=>k.put(e.request,c));return r})
+  e.respondWith(fetch(e.request).then(r=>{if(r.ok&&r.type==='basic'){const c=r.clone();e.waitUntil(caches.open(VERSION).then(k=>k.put(e.request,c)))}return r})
    .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));return}
  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
