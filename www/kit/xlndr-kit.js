@@ -99,7 +99,8 @@
   function feuille(id) {
     if (doc.getElementById('xk-css-' + id)) return;
     var l = doc.createElement('link');
-    l.rel = 'stylesheet'; l.id = 'xk-css-' + id; l.href = conf.base + 'themes/' + id + '/theme.css';
+    l.rel = 'stylesheet'; l.id = 'xk-css-' + id;
+    if (doc.readyState === 'loading') l.setAttribute('blocking', 'render'); // évite le flash au démarrage l.href = conf.base + 'themes/' + id + '/theme.css';
     (doc.head || html).appendChild(l);
   }
 
@@ -108,9 +109,9 @@
     html.setAttribute('data-xk-theme', id);
     etat.id = id; if (!etat.essai) ecrire('dernier', id);
     var t = etat.themes.filter(function (x) { return x.id === id; })[0];
-    var meta = doc.querySelector('meta[name=theme-color]');
+    if (g.XS && g.XS.ambiance && doc.body) g.XS.ambiance(t && t.decor ? t.decor : null, { couleurNeige: t && t.neige });
+    var meta = doc.querySelector('meta[name=theme-color]'); // après le décor : le kit seul gère la barre
     if (t && t.barre && meta) meta.content = t.barre;
-    if (g.XS && g.XS.ambiance && doc.body) g.XS.ambiance(t && t.decor ? t.decor : null, { theme: t && t.barre, couleurNeige: t && t.neige });
     try { g.dispatchEvent(new CustomEvent('xk-theme', { detail: { id: id, theme: t || null } })); } catch (e) {}
     return id;
   }
@@ -132,16 +133,16 @@
   /** Choisir un thème. Payant non possédé : rien ne change, évènement « xk-achat » pour la fenêtre d'achat de l'app. */
   function choisir(id) {
     var t = etat.themes.filter(function (x) { return x.id === id; })[0];
-    etat.essai = null;
-    if (id === 'auto') { ecrire('pref', null); return resoudre(); }
-    if (id === conf.defaut) { ecrire('pref', 'base'); return resoudre(); }
+    if (id === 'auto') {
+      etat.essai = null; ecrire('pref', null); return resoudre(); }
+    if (id === conf.defaut) { etat.essai = null; ecrire('pref', 'base'); return resoudre(); }
     if (!t) return etat.id;
     if (t.acces === 'payant' && lire('possedes', []).indexOf(id) < 0) {
       var c = lire('clics', {}); c[id] = (c[id] || 0) + 1; ecrire('clics', c); // mesure locale (Porte mystère)
       try { g.dispatchEvent(new CustomEvent('xk-achat', { detail: { id: id, nom: t.nom, prix: t.prix } })); } catch (e) {}
       return etat.id;
     }
-    ecrire('pref', id); return resoudre();
+    etat.essai = null; ecrire('pref', id); return resoudre();
   }
 
   /** Essai le temps de la session (achat factice en mode mesure) : rien n'est gardé au prochain lancement. */
@@ -181,8 +182,8 @@
         (t.apercu || []).forEach(function (c) { pastilles.appendChild(el('span', { width: '12px', height: '24px', background: c, display: 'inline-block' })); });
         var txt = el('span', { flex: '1' });
         txt.appendChild(el('b', null, t.nom));
-        var etiquette = t.id === conf.defaut ? 'Thème de l\'app' : t.saison ? 'Offert · jusqu\'au ' + fin(t)
-          : verrou ? '🔒 ' + t.prix : t.acces === 'payant' ? 'Débloqué' : 'Offert';
+        var etiquette = t.id === conf.defaut ? 'Thème de l\'app' : verrou ? '🔒 ' + t.prix
+          : t.saison ? 'Offert · jusqu\'au ' + fin(t) : t.acces === 'payant' ? 'Débloqué' : 'Offert';
         txt.appendChild(el('small', { display: 'block', opacity: '.8' }, etiquette + (actuel ? ' · actuel' : '')));
         b.append(pastilles, txt);
         b.onclick = function () { fermerSelecteur(); choisir(t.id); };
@@ -202,10 +203,11 @@
 
   // Démarrage : le dernier thème tout de suite (pas de flash), puis l'index pour la saison et les choix.
   appliquer(lire('dernier', null) && lire('pref', null) !== 'base' ? lire('dernier', conf.defaut) : conf.defaut);
+  var resoudreSiIndex = function () { if (etat.themes.length) resoudre(); }; // sans index, on garde le dernier thème
   chargerIndex().then(function () {
-    if (doc.body) resoudre(); else doc.addEventListener('DOMContentLoaded', resoudre);
+    if (doc.body) resoudreSiIndex(); else doc.addEventListener('DOMContentLoaded', resoudreSiIndex);
   });
-  setInterval(function () { if (etat.themes.length) resoudre(); }, 60000); // fin de saison app ouverte (27/12)
+  setInterval(function () { chargerIndex().then(resoudreSiIndex); }, 60000); // fin de saison app ouverte (27/12)
 
   API.conf = conf; API.choisir = choisir; API.debloquer = debloquer; API.essayer = essayer; API.ouvrirSelecteur = ouvrirSelecteur;
   API.fermerSelecteur = fermerSelecteur; API.actuel = function () { return etat.id; };

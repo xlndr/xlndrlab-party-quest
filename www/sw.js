@@ -5,8 +5,10 @@ const FILES=['./','index.html','legal.html','manifest.webmanifest','icon-192.png
  'fonts/press-start-2p-latin-400-normal.woff2','fonts/press-start-2p-latin-ext-400-normal.woff2'];
 // Kit commun xlndr lab : cœur, modules (son, saison) et tous les thèmes listés dans kit/themes/themes.json.
 FILES.push('kit/xlndr-kit.js','kit/modules/xlndr-son.js','kit/modules/saison.js','kit/themes/themes.json');
-const themesCss=()=>fetch('kit/themes/themes.json').then(r=>r.json()).then(j=>(j.themes||[]).map(t=>'kit/themes/'+t.id+'/theme.css'));
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES).then(themesCss).then(l=>c.addAll(l))).then(()=>self.skipWaiting()))});
+// Un thème manquant ou un index illisible ne doit jamais faire échouer l'installation.
+const themesCss=()=>fetch('kit/themes/themes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{themes:[]})
+ .then(j=>(j.themes||[]).map(t=>'kit/themes/'+t.id+'/theme.css')).catch(()=>[]);
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES).then(themesCss).then(l=>Promise.allSettled(l.map(u=>c.add(u))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
