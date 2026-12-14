@@ -9,4 +9,4 @@ Copies figées à un commit : pas de mise à jour automatique. Toute mise à jou
 | receiving-code-review | obra/superpowers@522986dabe61efd8bee711a6ffe30df679cf6195 `skills/receiving-code-review` | MIT | 1, 2, 3, 4, 5 | Non |
 | webapp-testing | anthropics/skills@c82f95bc9d46711013adb11f692bcd915f559ce0 `skills/webapp-testing` | Apache 2.0 (LICENSE.txt) | 2, 4 | Non |
 
-Contrôle fait avant l'ajout : aucun envoi de données vers l'extérieur, aucun coût. Seul script : `webapp-testing/scripts/with_server.py`, qui lance des commandes locales et teste `localhost`.
+Contrôle fait avant l'ajout : aucun envoi de données vers l'extérieur, aucun coût. Scripts : `webapp-testing/scripts/with_server.py` (lance des commandes locales, teste `localhost`) et 3 exemples dans `webapp-testing/examples/` (`localhost` ou `file://` seulement). Note : le SKILL.md de webapp-testing conseille de ne pas relire les scripts ; chez xlndr, toute mise à jour de ces scripts est relue en PR.
