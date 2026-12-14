@@ -120,7 +120,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.1.2 · aucun achat réel<a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.1.3 · aucun achat réel<a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -397,6 +397,8 @@ function closeMode(){
   const m=M(cur.id);m.ms+=Date.now()-cur.start;save();
   const c=cur;cur=null;show('hub');startHub();
   if(c.cards>=3&&!MODES[c.id].noRate)askRating(c.id);
+  else if(c.cards>=3)askShare();
+  sendStats(false);
 }
 function countCard(noPay){cur.cards++;M(cur.id).cards++;save();
   if(!noPay&&!cur.unlocked&&cur.cards===st.freeLimit+1){paywall('limite',()=>{});return false}return true}
@@ -515,8 +517,8 @@ function fakeAd(done){let s=3;modal(`<div class="adbox"><div>PUB FICTIVE</div><d
 function askRating(id){
   modal(`<div class="pf" style="font-size:11px;line-height:1.6;text-align:center">C'était fun,<br>${esc(MODES[id].name)} ?</div><div class="stars">${[1,2,3,4,5].map(n=>`<button data-n="${n}">⭐</button>`).join('')}</div><button class="btn cream sm" id="skipR">Passer</button>`);
   const bs=$('#mBox').querySelectorAll('.stars button');
-  bs.forEach(b=>b.onclick=()=>{const n=+b.dataset.n;bs.forEach(x=>x.classList.toggle('on',+x.dataset.n<=n));M(id).ratings.push(n);logEv('note',{id,n});save();n>=4?SFX.victoire():SFX.select();setTimeout(closeModal,450)});
-  $('#skipR').onclick=closeModal;
+  bs.forEach(b=>b.onclick=()=>{const n=+b.dataset.n;bs.forEach(x=>x.classList.toggle('on',+x.dataset.n<=n));M(id).ratings.push(n);logEv('note',{id,n});save();n>=4?SFX.victoire():SFX.select();setTimeout(()=>{closeModal();askShare()},450)});
+  $('#skipR').onclick=()=>{closeModal();askShare()};
 }
 
 /* ============ PORTE MYSTÈRE ============ */
@@ -527,6 +529,44 @@ function openMystery(){
     const b=document.createElement('button');b.className='btn pink sm';const upd=()=>b.textContent='Je veux ! ('+(st.mystery[k]||0)+')';upd();
     b.onclick=()=>{st.mystery[k]=(st.mystery[k]||0)+1;logEv('mystere',k);save();SFX.piece();upd()};r.appendChild(b);B.appendChild(r)});
 }
+
+/* ============ PARTAGE AVEC LE LABO CENTRAL (accord explicite) ============ */
+/* Rien ne part sans « Envoyer mes données ». On envoie seulement des totaux (pas de prénom, pas d'heure, pas d'identifiant),
+   et seulement ce qui a changé depuis le dernier envoi. Changeable à tout moment dans le Labo. */
+const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.1.3';
+function totals(){
+  const c={},n={},add=(k,v)=>{v=Math.floor(v||0);if(v>0)c[k]=(c[k]||0)+v};
+  for(const [id,m] of Object.entries(st.modes)){add('usage.ouvertures.'+id,m.opens);add('usage.cartes.'+id,m.cards);add('usage.minutes.'+id,m.ms/60000);
+    if(m.ratings.length)n[id]={n:m.ratings.length,somme:m.ratings.reduce((a,b)=>a+b,0)}}
+  const P=st.paywall;add('paywall.vue',P.views);for(const [k,v] of Object.entries(P.byCtx))add('paywall.vue_par.'+k.replace(/[^a-z0-9_.:-]/gi,'-').toLowerCase(),v);
+  for(const [k,v] of Object.entries(P.clicks)){const [o,va]=k.split('_');if(o==='non')add('paywall.refus',v);else{add('paywall.achat',v);add('paywall.achat_offre.'+o+'.'+(va||'a').toLowerCase(),v)}}
+  for(const [k,v] of Object.entries(st.mystery))add('porte.'+k,v);
+  return {c,n};
+}
+let sending=false,sentGen=0;
+function sendStats(force){
+  if(st.share!=='oui'||!navigator.onLine||sending)return false;
+  if(!force&&st.sentAt&&Date.now()-st.sentAt<6*3600e3)return;
+  const cur=totals(),prev=st.sent||{c:{},n:{}},compteurs={},notes={};
+  for(const [k,v] of Object.entries(cur.c)){const d=v-(prev.c[k]||0);if(d>0)compteurs[k]=d}
+  for(const [k,v] of Object.entries(cur.n)){const p=prev.n[k]||{n:0,somme:0},dn=v.n-p.n,ds=v.somme-p.somme;if(dn>0&&ds>=dn)notes[k]={n:dn,somme:ds}}
+  if(!Object.keys(compteurs).length&&!Object.keys(notes).length)return false;
+  compteurs.envois=1;sending=true;const gen=sentGen;
+  fetch(LABO_URL,{method:'POST',mode:'cors',keepalive:true,headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify({schema:'xlndr-labo/v1',app:'party-quest',version:APP_VERSION,compteurs,notes})})
+   .then(r=>{if(r.ok&&gen===sentGen){st.sent=cur;st.sentAt=Date.now();save()}}).catch(()=>{}).finally(()=>{sending=false});
+  return true;
+}
+function askShare(){
+  if(st.share||$('#modal').classList.contains('on'))return;
+  modal(`<div class="pf" style="font-size:11px;line-height:1.6;text-align:center">Tu nous aides ? 🧪</div>
+   <div style="font-size:15px;line-height:1.45">Party Quest est en test. Si tu es d'accord, le jeu envoie de temps en temps des <b>totaux anonymes</b> au labo de xlndr lab : notes « c'était fun », cartes jouées, clics sur les offres et la porte mystère.<br><br><b>Jamais</b> les prénoms, jamais d'identifiant. Tu peux changer d'avis dans le Labo.</div>
+   <div class="row"><button class="btn mint sm" id="shY">Envoyer mes données</button><button class="btn cream sm" id="shN">Non merci</button></div>
+   <a href="legal.html" style="font-size:12px;color:var(--ink);text-align:center">En savoir plus</a>`);
+  $('#shY').onclick=()=>{st.share='oui';logEv('partage','oui');save();SFX.piece();closeModal();sendStats(true)};
+  $('#shN').onclick=()=>{st.share='non';logEv('partage','non');save();SFX.select();closeModal()};
+}
+setTimeout(()=>sendStats(false),4000);
 
 /* ============ LABO ============ */
 function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}
@@ -551,11 +591,17 @@ function openLab(){
   <div class="box labsec"><h3>RÉGLAGES DU TEST</h3>
    <div style="font-size:14px;margin:0 0 6px">Cartes gratuites avant paywall</div>
    <div class="seg" id="sL">${[8,12,20].map(v=>`<button class="btn cream ${st.freeLimit===v?'on':''}" data-v="${v}">${v}</button>`).join('')}</div></div>
+  <div class="box labsec"><h3>PARTAGE AVEC XLNDR LAB</h3><div style="font-size:15px;line-height:1.5">${st.share==='oui'?'Activé : des totaux anonymes partent de temps en temps.'+(st.sentAt?' Dernier envoi : '+new Date(st.sentAt).toLocaleDateString('fr-FR')+'.':''):'Désactivé : rien ne quitte ce téléphone.'}</div>
+   <div class="row" style="margin-top:6px">${st.share==='oui'?'<button class="btn cream sm" id="shOff">Arrêter l\'envoi</button><button class="btn mint sm" id="shNow">Envoyer maintenant</button>':'<button class="btn mint sm" id="shOn">Envoyer mes données</button>'}</div></div>
   <div class="row"><button class="btn mint sm" id="exp">Copier les données</button><button class="btn cream sm" id="rst">Tout remettre à zéro</button></div>`;
+  const so=$('#shOff'),sn=$('#shNow'),sy=$('#shOn');
+  if(so)so.onclick=()=>{st.share='non';save();SFX.select();openLab()};
+  if(sn)sn.onclick=()=>{const ok=sendStats(true);SFX.select();sn.textContent=ok?'Envoyé !':(navigator.onLine?'Rien de nouveau':'Hors ligne')};
+  if(sy)sy.onclick=()=>{st.share='oui';save();SFX.piece();sendStats(true);openLab()};
   B.querySelectorAll('#sL button').forEach(b=>b.onclick=()=>{st.freeLimit=+b.dataset.v;save();SFX.select();openLab()});
   $('#exp').onclick=async()=>{const txt=JSON.stringify({exporte:new Date().toISOString(),...st},null,2);try{await navigator.clipboard.writeText(txt);SFX.piece();$('#exp').textContent='Copié !'}catch(e){modal(`<div class="pf" style="font-size:9px">Copie le texte ci-dessous :</div><textarea style="width:100%;height:240px;font-size:11px">${esc(txt)}</textarea><button class="btn cream sm" id="cx">Fermer</button>`);$('#cx').onclick=closeModal}};
   $('#rst').onclick=()=>{modal(`<div class="pf" style="font-size:10px;line-height:1.6">Effacer toutes les stats ?<br>(les joueurs sont gardés)</div><div class="row"><button class="btn pink sm" id="y">Effacer</button><button class="btn cream sm" id="n">Annuler</button></div>`);
-    $('#y').onclick=()=>{st.modes={};st.paywall={views:0,byCtx:{},clicks:{}};st.ads={offered:0,watched:0};st.mystery={};st.log=[];save();closeModal();SFX.rate();openLab()};$('#n').onclick=closeModal};
+    $('#y').onclick=()=>{st.modes={};st.paywall={views:0,byCtx:{},clicks:{}};st.ads={offered:0,watched:0};st.mystery={};st.log=[];st.sent={c:{},n:{}};sentGen++;save();closeModal();SFX.rate();openLab()};$('#n').onclick=closeModal};
 }
 </script>
 </body>
