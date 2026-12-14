@@ -539,17 +539,19 @@ function totals(){
   for(const [k,v] of Object.entries(st.mystery))add('porte.'+k,v);
   return {c,n};
 }
+let sending=false,sentGen=0;
 function sendStats(force){
-  if(st.share!=='oui'||!navigator.onLine)return;
+  if(st.share!=='oui'||!navigator.onLine||sending)return false;
   if(!force&&st.sentAt&&Date.now()-st.sentAt<6*3600e3)return;
   const cur=totals(),prev=st.sent||{c:{},n:{}},compteurs={},notes={};
   for(const [k,v] of Object.entries(cur.c)){const d=v-(prev.c[k]||0);if(d>0)compteurs[k]=d}
   for(const [k,v] of Object.entries(cur.n)){const p=prev.n[k]||{n:0,somme:0},dn=v.n-p.n,ds=v.somme-p.somme;if(dn>0&&ds>=dn)notes[k]={n:dn,somme:ds}}
-  if(!Object.keys(compteurs).length&&!Object.keys(notes).length)return;
-  compteurs.envois=1;
+  if(!Object.keys(compteurs).length&&!Object.keys(notes).length)return false;
+  compteurs.envois=1;sending=true;const gen=sentGen;
   fetch(LABO_URL,{method:'POST',mode:'cors',keepalive:true,headers:{'Content-Type':'text/plain'},
     body:JSON.stringify({schema:'xlndr-labo/v1',app:'party-quest',version:APP_VERSION,compteurs,notes})})
-   .then(r=>{if(r.ok){st.sent=cur;st.sentAt=Date.now();save()}}).catch(()=>{});
+   .then(r=>{if(r.ok&&gen===sentGen){st.sent=cur;st.sentAt=Date.now();save()}}).catch(()=>{}).finally(()=>{sending=false});
+  return true;
 }
 function askShare(){
   if(st.share||$('#modal').classList.contains('on'))return;
@@ -590,12 +592,12 @@ function openLab(){
   <div class="row"><button class="btn mint sm" id="exp">Copier les données</button><button class="btn cream sm" id="rst">Tout remettre à zéro</button></div>`;
   const so=$('#shOff'),sn=$('#shNow'),sy=$('#shOn');
   if(so)so.onclick=()=>{st.share='non';save();SFX.select();openLab()};
-  if(sn)sn.onclick=()=>{sendStats(true);SFX.piece();sn.textContent='Envoyé !'};
+  if(sn)sn.onclick=()=>{const ok=sendStats(true);SFX.select();sn.textContent=ok?'Envoyé !':(navigator.onLine?'Rien de nouveau':'Hors ligne')};
   if(sy)sy.onclick=()=>{st.share='oui';save();SFX.piece();sendStats(true);openLab()};
   B.querySelectorAll('#sL button').forEach(b=>b.onclick=()=>{st.freeLimit=+b.dataset.v;save();SFX.select();openLab()});
   $('#exp').onclick=async()=>{const txt=JSON.stringify({exporte:new Date().toISOString(),...st},null,2);try{await navigator.clipboard.writeText(txt);SFX.piece();$('#exp').textContent='Copié !'}catch(e){modal(`<div class="pf" style="font-size:9px">Copie le texte ci-dessous :</div><textarea style="width:100%;height:240px;font-size:11px">${esc(txt)}</textarea><button class="btn cream sm" id="cx">Fermer</button>`);$('#cx').onclick=closeModal}};
   $('#rst').onclick=()=>{modal(`<div class="pf" style="font-size:10px;line-height:1.6">Effacer toutes les stats ?<br>(les joueurs sont gardés)</div><div class="row"><button class="btn pink sm" id="y">Effacer</button><button class="btn cream sm" id="n">Annuler</button></div>`);
-    $('#y').onclick=()=>{st.modes={};st.paywall={views:0,byCtx:{},clicks:{}};st.ads={offered:0,watched:0};st.mystery={};st.log=[];st.sent={c:{},n:{}};save();closeModal();SFX.rate();openLab()};$('#n').onclick=closeModal};
+    $('#y').onclick=()=>{st.modes={};st.paywall={views:0,byCtx:{},clicks:{}};st.ads={offered:0,watched:0};st.mystery={};st.log=[];st.sent={c:{},n:{}};sentGen++;save();closeModal();SFX.rate();openLab()};$('#n').onclick=closeModal};
 }
 </script>
 </body>
