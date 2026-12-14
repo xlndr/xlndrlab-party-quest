@@ -161,6 +161,7 @@ tr.win td{background:#fff3b0}
   <div id="modal"><div class="box" id="mBox"></div></div>
 </div>
 
+<script src="vente.js"></script>
 <script>
 /* ============ STOCKAGE ============ */
 const KEY='pq_v1';
@@ -388,7 +389,7 @@ function openMode(id){
   if(id==='shop'){paywall('boutique');return}
   if(id==='mystere'){openMystery();return}
   M(id).opens++;logEv('open',id);save();
-  cur={id,start:Date.now(),cards:0,pack:'Gratuit',unlocked:false};
+  cur={id,start:Date.now(),cards:0,pack:'Gratuit',unlocked:PQVente.possede(st)};
   $('#pTitle').textContent=o.name;$('#pTitle').style.color=o.c[1];show('panel');
   ({qui:modeQui,jamais:modeJamais,av:modeAV,score:modeScore,sons:modeSons})[id]();
 }
@@ -406,7 +407,7 @@ function countCard(noPay){cur.cards++;M(cur.id).cards++;save();
 function deckFor(id){const fr=CARDS[id].free;return shuffle(cur.pack==='Gratuit'?fr:(CARDS[id].packs[cur.pack]||fr))}
 function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
-  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const locked=n!=='Gratuit';b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
+  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const locked=n!=='Gratuit'&&!PQVente.possede(st,n);b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
     b.onclick=()=>{if(locked){logEv('pack_lock',id+':'+n);paywall('pack:'+n,()=>{cur.pack=n;onChange()},n)}else{cur.pack=n;onChange()}};w.appendChild(b)});
   return w;
 }
@@ -494,6 +495,7 @@ function modeSons(){
 
 /* ============ PAYWALL FACTICE + PUB ============ */
 function paywall(ctxName,onDone,packName){
+  if(PQVente.possede(st,packName)){if(cur)cur.unlocked=true;onDone&&onDone();return} /* déjà acheté */
   st.paywall.views++;st.paywall.byCtx[ctxName]=(st.paywall.byCtx[ctxName]||0)+1;save();
   const P=PRICES[st.variant];SFX.piece();
   const title=ctxName==='limite'?'Tu as joué toutes les cartes gratuites de cette partie !':ctxName==='boutique'?'La boutique':'Contenu premium';
@@ -506,11 +508,39 @@ function paywall(ctxName,onDone,packName){
     const o=el.dataset.o,k=o+'_'+st.variant;st.paywall.clicks[k]=(st.paywall.clicks[k]||0)+1;logEv('paywall_click',{ctx:ctxName,o,v:st.variant});save();
     if(o==='non'){SFX.back();closeModal();if(ctxName==='limite'&&cur)cur.unlocked=true;return}
     if(o==='ad'){fakeAd(()=>{if(cur)cur.unlocked=true;onDone&&onDone()});return}
+    if(PQVente.VENTE.active&&!IS_ANDROID_APP){caisse(o,packName);return} /* vente réelle (éteinte tant que pas de SIREN) */
     SFX.victoire();
     modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">L'achat n'existe pas encore : c'est un test.<br>Ton clic nous aide à choisir le bon prix.<br><b>Tout est débloqué pour cette partie.</b></div><button class="btn pink" id="okP">Continuer</button>`);
     $('#okP').onclick=()=>{closeModal();if(cur)cur.unlocked=true;onDone&&onDone()};
   });
 }
+/* ============ CAISSE (vente réelle, voir vente.js et docs/VENTE.md) ============ */
+function caisse(o,packName){
+  const V=PQVente.VENTE;
+  if(o==='pack'&&!packName){modal(`<div class="pf" style="font-size:10px;line-height:1.6">Quel pack ?</div><div style="font-size:16px;line-height:1.4">Choisis le pack qui te plaît dans la barre des packs, en haut d'un jeu (🔒).<br>Ou prends le premium à vie : tous les packs d'un coup.</div><button class="btn cream sm" id="okC">OK</button>`);$('#okC').onclick=closeModal;return}
+  if(!PQVente.ventePossible(o,IS_ANDROID_APP)){modal(`<div style="font-size:16px;line-height:1.4;text-align:center">L'achat n'est pas disponible pour le moment.</div><button class="btn cream sm" id="okC">OK</button>`);$('#okC').onclick=closeModal;return}
+  const nom=o==='prem'?'Premium à vie (tous les packs, actuels et futurs)':'Pack « '+esc(packName)+' »';
+  modal(`<div class="pf" style="font-size:10px;line-height:1.6">Ton achat</div>
+   <div style="font-size:16px;line-height:1.4">${nom}<br><b>${V.prix[o]}</b> <small>(${esc(V.mentionTva)})</small>${V.mode==='test'?'<br><b style="color:var(--pink)">MODE TEST : aucun argent réel</b>':''}</div>
+   <label style="display:flex;gap:8px;font-size:14px;line-height:1.35;align-items:flex-start"><input type="checkbox" id="renonce" style="width:22px;height:22px;flex:none">
+    <span>Je veux accéder au contenu tout de suite. Je donne mon accord exprès pour que l'accès commence avant la fin du délai de rétractation de 14 jours, et je reconnais perdre mon droit de rétractation.</span></label>
+   <div style="font-size:13px">Paiement sécurisé par Stripe. En payant, tu acceptes les <a href="cgv.html" target="_blank" style="color:var(--ink)">conditions générales de vente</a>.</div>
+   <button class="btn pink" id="payer" disabled>Payer ${V.prix[o]}</button><button class="btn cream sm" id="annC">Annuler</button>`);
+  const cb=$('#renonce'),bp=$('#payer');cb.onchange=()=>{bp.disabled=!cb.checked};
+  $('#annC').onclick=()=>{logEv('caisse_annule',o);closeModal()};
+  bp.onclick=()=>{if(!cb.checked)return;st.achatEnCours={offre:o,pack:packName||null,t:Date.now(),renonce:true};logEv('caisse_paiement',o);save();
+    location.href=PQVente.lienPaiement(o,packName)};
+}
+function retourPaiement(){
+  let p;try{p=new URLSearchParams(location.search)}catch(e){return}
+  const etat=p.get('achat');if(!etat)return;
+  const a=PQVente.lireRetour(location.search,st.achatEnCours);
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(a&&PQVente.enregistrer(st,a)){st.achatEnCours=null;logEv('achat_ok',a.offre);save();SFX.victoire();
+    modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">${a.offre==='prem'?'Premium à vie débloqué : tous les packs sont à toi.':'Pack « '+esc(a.pack)+' » débloqué.'}<br>Ton reçu t'a été envoyé par Stripe.</div><button class="btn pink" id="okP">Jouer</button>`);$('#okP').onclick=closeModal}
+  else if(etat==='annule'){logEv('achat_annule');modal(`<div style="font-size:16px;line-height:1.4;text-align:center">Paiement annulé, rien n'a été débité.</div><button class="btn cream sm" id="okP">OK</button>`);$('#okP').onclick=closeModal}
+}
+retourPaiement();
 function fakeAd(done){let s=3;modal(`<div class="adbox"><div>PUB FICTIVE</div><div style="font-size:22px" id="adS">3</div><div style="font-size:8px">ici s'afficherait une pub</div></div><div class="hint" style="color:var(--ink);text-align:center">Le vrai format durerait 15 à 30 s.</div>`);
   const iv=setInterval(()=>{s--;SFX.blip();const e=$('#adS');if(e)e.textContent=s;if(s<=0){clearInterval(iv);st.ads.watched++;save();SFX.piece();closeModal();done()}},1000)}
 
