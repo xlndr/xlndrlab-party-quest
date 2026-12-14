@@ -1,9 +1,10 @@
 {
   "name": "party-quest",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "test": "node --test test/*.test.js",
     "sync": "cap sync android",
     "apk:debug": "cap sync android && cd android && ./gradlew assembleDebug"
   },
