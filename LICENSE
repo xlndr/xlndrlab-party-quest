@@ -1,0 +1,16 @@
+Copyright (c) 2026 xlndr lab. Tous droits réservés.
+
+Ce dépôt est public pour être consultable et pour la publication de la version web
+(GitHub Pages). Sa publication ne vaut pas licence.
+
+Aucune autorisation n'est accordée de copier, modifier, fusionner, publier, distribuer,
+sous-licencier ou vendre tout ou partie du code, des textes, des cartes de jeu, des
+images ou du pixel art de ce dépôt, sauf accord écrit préalable de xlndr lab
+(contact@xlndrlab.online). La simple consultation et le « fork » permis par les
+conditions d'utilisation de GitHub restent possibles, sans autre droit d'usage.
+
+Composants de tiers, qui gardent leur propre licence :
+- Polices Pixelify Sans et Press Start 2P (www/fonts/) : SIL Open Font License 1.1.
+- Code généré par Capacitor dans android/ et dépendances npm : licence MIT de leurs auteur·ices.
+
+All rights reserved. Public for viewing and web hosting only; no licence is granted.
