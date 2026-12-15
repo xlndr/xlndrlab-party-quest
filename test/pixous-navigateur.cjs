@@ -82,6 +82,29 @@ let pb, nav;
     // 5. Stockage effacé (Safari) puis reconnexion : tout revient du serveur
     await p.evaluate(() => localStorage.removeItem('xlndr_pixous_v1')); await p.reload();
     await p.waitForFunction(o => window.XlndrPixous && XlndrPixous.possede(o), objet);
+    // 5 bis. Vrais verrous de l'app : un pack de cartes puis un thème payant se débloquent en pixous (offres créées une seule fois)
+    if (cle === 'iphone') {
+      await api('POST', '/api/pixous/admin/offre', { app: 'party-quest', objet: 'pack:qui-entre-collegues', nom: 'Pack Entre collègues', prix: 20, actif: true }, adm);
+      await api('POST', '/api/pixous/admin/offre', { app: 'party-quest', objet: 'theme:pastel', nom: 'Thème Pastel', prix: 10, actif: true }, adm);
+      await p.reload(); await p.waitForFunction(() => window.XlndrPixous && XlndrPixous.offre('theme:pastel'));
+      const s0 = await p.evaluate(() => XlndrPixous.solde());
+      await p.click('#title'); await p.waitForSelector('#hub.on'); await p.click('#menu >> text=/qui/i');
+      await p.waitForSelector('.pack.lock:has-text("Entre collègues")'); await p.click('.pack:has-text("Entre collègues")');
+      await p.waitForSelector('.xp-boite >> text=Débloquer pour 20 pixous'); await p.click('.xp-boite >> text=Débloquer pour 20 pixous');
+      await p.waitForSelector('.pack.on:has-text("Entre collègues")');
+      assert.ok(!(await p.textContent('.pack.on')).includes('🔒'), 'pack ouvert');
+      assert.ok(await p.isVisible('.pack.lock:has-text("Trash")'), 'les packs sans offre gardent la fenêtre de mesure');
+      await p.evaluate(() => XK.choisir('pastel'));
+      await p.waitForSelector('.xp-boite >> text=Débloquer pour 10 pixous'); await p.click('.xp-boite >> text=Débloquer pour 10 pixous');
+      await p.waitForFunction(() => document.documentElement.getAttribute('data-xk-theme') === 'pastel');
+      assert.strictEqual(await p.evaluate(() => XlndrPixous.solde()), s0 - 30);
+      // autre appareil (stockage vide) : pack et thème reviennent du serveur
+      await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k !== 'pret' && k !== 'xlndr_compte_v1') localStorage.removeItem(k); }); await p.reload();
+      await p.waitForFunction(() => window.XlndrPixous && XlndrPixous.possede('pack:qui-entre-collegues') && XlndrPixous.possede('theme:pastel'));
+      await p.evaluate(() => XK.choisir('pastel')); await p.waitForFunction(() => document.documentElement.getAttribute('data-xk-theme') === 'pastel');
+      assert.ok(!(await p.isVisible('.xp-boite')), 'thème déjà acquis : pas de nouvelle fenêtre');
+      await p.evaluate(() => XK.choisir('party-quest'));
+    }
     // 6. Pas assez de pixous : message clair, rien de dépensé
     await api('POST', '/api/pixous/admin/offre', { app: 'party-quest', objet: 'cher:' + cle, nom: 'Trop cher', prix: 9999, actif: true }, adm);
     await p.reload(); await p.waitForFunction(o => window.XlndrPixous && XlndrPixous.offre(o), 'cher:' + cle);

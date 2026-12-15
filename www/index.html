@@ -325,10 +325,18 @@ function updCompte(){const b=$('#bCompte');if(!b||!window.XlndrCompte)return;b.t
 $('#bCompte').onclick=()=>{SFX.select();if(window.XlndrCompte)XlndrCompte.ouvrir()};
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').hidden=true;return}XlndrCompte.init({app:'party-quest',nom:'Party Quest',accent:'#ffd34e',onChange:updCompte})});
 /* Pixous (kit commun) : le solde s'affiche pour une personne connectée qui en a. Rien n'est payant tant qu'aucune offre n'est ouverte côté serveur. */
-addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>document.body.classList.toggle('px-on',!$('#bPixous').hidden)})});
+addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>{document.body.classList.toggle('px-on',!$('#bPixous').hidden);pxThemes()}})});
 /* Thèmes (kit commun) : un thème payant non possédé ouvre la fenêtre d'achat factice (mode mesure). */
 $('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteur()};
-addEventListener('xk-achat',e=>{logEv('theme_lock',e.detail.id);paywall('theme:'+e.detail.id,()=>XK.essayer(e.detail.id),null,e.detail)});
+/* Objets payants en pixous : « pack:<jeu>-<pack> » et « theme:<id> ». Sans offre ouverte côté serveur, rien ne change. */
+function pxObjet(type,nom){return type+':'+String(nom).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+const pxOffre=o=>window.XlndrPixous?XlndrPixous.offre(o):null,pxPossede=o=>!!(window.XlndrPixous&&XlndrPixous.possede(o));
+/* Un thème débloqué en pixous sur un autre appareil est rendu au kit dès que le compte est lu. */
+function pxThemes(){if(!window.XlndrPixous||!window.XK)return;XlndrPixous.etat().deblocages.forEach(d=>{if(d.app==='party-quest'&&d.objet.indexOf('theme:')===0)XK.debloquer(d.objet.slice(6))})}
+addEventListener('xk-achat',e=>{const id=e.detail.id,o=pxObjet('theme',id);logEv('theme_lock',id);
+  if(pxPossede(o)){XK.debloquer(id);XK.choisir(id);return}
+  if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('theme_pixous',id);XK.debloquer(id);XK.choisir(id)}});return}
+  paywall('theme:'+id,()=>XK.essayer(id),null,e.detail)});
 
 /* ============ SALLE ISOMÉTRIQUE ============ */
 const cv=$('#cv'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -431,8 +439,11 @@ function countCard(noPay){cur.cards++;M(cur.id).cards++;save();
 function deckFor(id){const fr=CARDS[id].free;return shuffle(cur.pack==='Gratuit'?fr:(CARDS[id].packs[cur.pack]||fr))}
 function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
-  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const locked=n!=='Gratuit'&&!PREM();b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
-    b.onclick=()=>{if(locked){logEv('pack_lock',id+':'+n);paywall('pack:'+n,()=>{cur.pack=n;onChange()},n)}else{cur.pack=n;onChange()}};w.appendChild(b)});
+  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!PREM()&&!acquis;b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
+    b.onclick=()=>{if(!locked){cur.pack=n;onChange();return}logEv('pack_lock',id+':'+n);
+      /* offre ouverte en pixous : vrai déblocage, gardé dans le compte. Sinon la fenêtre de mesure d'avant. */
+      if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('pack_pixous',id+':'+n);cur.pack=n;onChange()}});return}
+      paywall('pack:'+n,()=>{cur.pack=n;onChange()},n)};w.appendChild(b)});
   return w;
 }
 function cardEl(tag,color){const c=document.createElement('div');c.className='card box pop';c.innerHTML=`<span class="tag" style="background:${color}">${esc(tag)}</span><div class="tx"></div><span class="cnt"></span>`;return c}

@@ -72,3 +72,4 @@ if (XlndrPixous.offre('pack:soiree') && !XlndrPixous.possede('pack:soiree')) {
 - Safari iPhone peut effacer le stockage : tout revient à la reconnexion, le serveur fait foi.
 - Chaque offre ouverte dans une app = décision de monétisation, donc accord du pilote, app par app.
 - Brancher une app : copier le module, ajouter le bouton, le mettre dans le cache du service worker, ajouter le paragraphe « Pixous » à la politique de confidentialité.
+- Party Quest (15/12/2026, choix du pilote) : objets `pack:<jeu>-<pack>` (ex. `pack:qui-trash`) et `theme:<id>` (ex. `theme:pastel`). Avec une offre ouverte, le verrou devient un vrai déblocage en pixous ; sans offre, la fenêtre de mesure d'avant reste. Le premium ouvre toujours les packs.
