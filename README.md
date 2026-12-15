@@ -6,6 +6,7 @@ Projet Capacitor (PWA → Android). Paquet : `com.xlndr.partyquest` (à garder p
 Base de la tâche T-008 (emballage Android + RevenueCat, RevenueCat pas encore branché).
 
 - `www/` : le prototype v0.1 (HTML unique, polices embarquées, stockage local `pq_v1`, 0 serveur).
+- Labo (T-191) : les chiffres du test et le réglage des cartes gratuites sont dans l'admin du compte (atelier-c7 > Données > Labo). L'app envoie des totaux anonymes de niveau 1 (`www/kit/modules/xlndr-labo.js`, clés déclarées dans `www/kit/collecte.json`) et lit le réglage sur `compte.xlndrlab.online/api/reglages/party-quest`. Test : `PB_BIN=… COMPTE_APP=…/compte/app node test/labo-navigateur.cjs` (compte v0.1.7).
 - `www/kit/` : **kit commun xlndr lab** (thèmes/DA en dossiers, saison, son). Mode d'emploi : [www/kit/LISEZMOI.md](www/kit/LISEZMOI.md). Tests : `npm test`.
 - `android/` : projet natif généré par `cap add android` (Capacitor 9.2, minSdk 26, target 37).
 - `.github/workflows/android-debug.yml` : construit l'APK debug sur GitHub Actions (gratuit pour un dépôt privé dans le quota de minutes).
