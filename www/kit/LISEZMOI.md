@@ -7,6 +7,8 @@ kit/
   xlndr-kit.js          cœur : choix du thème, saison, sélecteur « Thèmes », achat (mode mesure)
   modules/xlndr-son.js  musique douce + bouton couper le son
   modules/saison.js     décor de saison (guirlande, neige pixel, bonnet)
+  modules/xlndr-mesure.js  mesure anonyme de niveau 1 (I-048), inactive par défaut
+  collecte.json         données déclarées par l'app (niveau, finalité, décision, durée) : propre à chaque app
   themes/<id>/          une DA = un dossier : theme.json + theme.css (+ images si besoin)
   themes/themes.json    index des thèmes, regénéré par l'outil ci-dessous
   outils/index-themes.js
@@ -48,6 +50,13 @@ Thème à 0,99 €, pack de saison à 1,99 € (grille du socle design § 4). Ac
 3. Charger `kit/modules/saison.js` puis `kit/xlndr-kit.js` dans le `<head>`, avant les styles.
 4. Remplacer les couleurs de l'app par les jetons `--xk-*` (avec secours), ajouter un bouton 🎨 qui appelle `XK.ouvrirSelecteur()`, écouter `xk-achat`.
 5. Ajouter `kit/` au cache du service worker (`kit/themes/themes.json` liste les CSS à mettre en cache).
+
+## Données (I-048, règle « 3 niveaux »)
+- `kit/collecte.json` déclare chaque donnée de l'app : `cle`, `niveau` (1, 2, 3), `valeurs` permises, `finalite`, `decision` éclairée, `duree`. Une donnée sans décision n'est pas collectée. Top 10 au plus en niveau 1.
+- `kit/modules/xlndr-mesure.js` : `XM.compter('parties', 'a')`. Refuse toute donnée non déclarée en niveau 1. Totaux par semaine (UTC) sur le téléphone, plafonnés à 1000 ; la semaine terminée part une seule fois vers `compte.xlndrlab.online/api/donnees/envoi`, sans identifiant, sans cookie, sans jeton.
+- **Inactif tant que `envoi_auto_n1` vaut `false`** : rien n'est compté ni envoyé. L'activer = demande « collecte de données » au pilote, app par app, en même temps que la copie serveur (`pb_hooks/collecte/<app>.json` du compte) et la politique de confidentialité.
+- Le pilote lit les totaux dans l'admin du compte, page Données (rien sous 10 envois, semaine en cours jamais affichée).
+- Brancher : `<script src="kit/modules/xlndr-mesure.js" data-app="<app>" defer></script>`, ajouter le module et `kit/collecte.json` au cache du service worker, puis appeler `XM.compter` aux endroits voulus.
 
 ## Limites de la v0.1.0
 - Les dessins en canvas (mascottes, salle) gardent leurs couleurs : un thème change l'interface et peut ajouter un accessoire, pas encore recolorer les sprites.
