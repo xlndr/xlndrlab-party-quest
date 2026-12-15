@@ -1,0 +1,199 @@
+{
+ "format": "xlndr-collecte/v1",
+ "app": "party-quest",
+ "nom": "Party Quest",
+ "version": 2,
+ "envoi_auto_n1": true,
+ "note": "Copie serveur du kit/collecte.json de l'app. Collecte de niveau 1 activée avec l'accord du pilote le 15/12/2026 (T-191). Un envoi par téléphone et par semaine terminée.",
+ "donnees": [
+  {
+   "cle": "parties",
+   "niveau": 1,
+   "libelle": "Parties lancées par concept",
+   "valeurs": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "garder ou couper un concept (ouvert au moins 2 fois)",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "note",
+   "niveau": 1,
+   "libelle": "Note « C'était fun ? » par concept (concept.note)",
+   "valeurs": [
+    "a.1",
+    "a.2",
+    "a.3",
+    "a.4",
+    "a.5",
+    "b.1",
+    "b.2",
+    "b.3",
+    "b.4",
+    "b.5",
+    "c.1",
+    "c.2",
+    "c.3",
+    "c.4",
+    "c.5",
+    "d.1",
+    "d.2",
+    "d.3",
+    "d.4",
+    "d.5",
+    "e.1",
+    "e.2",
+    "e.3",
+    "e.4",
+    "e.5"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "couper un concept noté sous 3/5, garder à 4/5 et plus",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "paywall_vues",
+   "niveau": 1,
+   "libelle": "Vues de l'écran d'achat",
+   "finalite": "améliorer l'app",
+   "decision": "dénominateur du taux de clic",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "clic_acheter",
+   "niveau": 1,
+   "libelle": "Clics « acheter » par offre",
+   "valeurs": [
+    "pack",
+    "premium",
+    "abo"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "lancer la V1 si au moins 10 % de clics d'intention",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "clic_prix",
+   "niveau": 1,
+   "libelle": "Clics « acheter » par variante de prix (tirage local)",
+   "valeurs": [
+    "a",
+    "b"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "choisir le prix (clics × prix net)",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "cartes_avant_paywall",
+   "niveau": 1,
+   "libelle": "Cartes jouées avant l'écran d'achat (tranches)",
+   "valeurs": [
+    "0-8",
+    "9-12",
+    "13-20",
+    "21-plus"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "régler N (8, 12 ou 20)",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "pub_recompensee",
+   "niveau": 1,
+   "libelle": "Pub récompensée (simulée)",
+   "valeurs": [
+    "acceptee",
+    "passee"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "ajouter ou non une vraie pub",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "porte_mystere",
+   "niveau": 1,
+   "libelle": "Clics sur les portes mystère",
+   "valeurs": [
+    "tinder-soiree",
+    "blind-test",
+    "quiz-bar",
+    "defis-photo"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "choisir la prochaine app",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "taille_groupe",
+   "niveau": 1,
+   "libelle": "Taille du groupe (tranches)",
+   "valeurs": [
+    "2-3",
+    "4-6",
+    "7-10"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "dimensionner packs et compteur de points",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "outil",
+   "niveau": 1,
+   "libelle": "Outils utilisés",
+   "valeurs": [
+    "compteur-points",
+    "boite-sons"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "garder ou couper en V1",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "compte",
+   "niveau": 2,
+   "libelle": "Compte xlndr lab (email), si la personne en crée un",
+   "finalite": "connexion, retrouver ses achats et pixous",
+   "decision": "service demandé par la personne, jamais pour des statistiques",
+   "duree": "jusqu'à la suppression du compte, ou 2 ans sans visite"
+  }
+ ],
+ "labo": {
+  "concepts": {
+   "a": "Qui pourrait…",
+   "b": "Je n'ai jamais",
+   "c": "Action ou Vérité",
+   "d": "Compteur",
+   "e": "Boîte à sons"
+  },
+  "offres": {
+   "pack": "Pack (1,99 €)",
+   "premium": "Premium à vie (4,99 €)",
+   "abo": "Abonnement"
+  },
+  "portes": {
+   "tinder-soiree": "Tinder de soirée",
+   "blind-test": "Blind test",
+   "quiz-bar": "Quiz de bar",
+   "defis-photo": "Défis photo"
+  }
+ },
+ "reglages": [
+  {
+   "cle": "cartes_gratuites",
+   "libelle": "Cartes gratuites avant l'écran d'achat (par partie)",
+   "valeurs": [
+    8,
+    12,
+    20
+   ],
+   "defaut": 12,
+   "decision": "régler N selon les cartes jouées avant l'écran d'achat et le taux de clic"
+  }
+ ]
+}
