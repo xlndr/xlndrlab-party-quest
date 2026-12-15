@@ -8,6 +8,7 @@
 <script src="kit/modules/saison.js"></script>
 <script src="kit/xlndr-kit.js" data-app="party-quest" data-theme="party-quest"></script>
 <script src="kit/modules/xlndr-son.js" data-piste="lanterne" data-bouton="#bSound" defer></script>
+<script src="xlndr-compte.js" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1036">
 <link rel="icon" href="icon-192.png">
@@ -146,6 +147,7 @@ tr.win td{background:#fff3b0}
       <div class="t">PARTY QUEST</div>
       <button class="btn sm cream" id="bPlayers">Joueurs</button>
       <button class="btn sm cream" id="bSound">Son</button>
+      <button class="btn sm cream" id="bCompte" aria-label="Mon compte xlndr lab">Compte</button>
       <button class="btn sm cream" id="bTheme" aria-label="Thèmes">🎨</button>
       <button class="btn sm purple" id="bLab">Labo</button>
     </div>
@@ -311,6 +313,11 @@ addEventListener('DOMContentLoaded',()=>{if(!window.XlndrSon){$('#bSound').oncli
   if(st.sound===false&&localStorage.getItem('xlndr-son-muet')===null)XlndrSon.couper(true);st.sound=!XlndrSon.coupe()});
 function updSound(){if(!window.XlndrSon)$('#bSound').textContent=st.sound?'Son ON':'Son OFF'}
 $('#bLab').onclick=()=>{SFX.select();openLab()};
+/* Compte xlndr lab (facultatif) : premium donné par l'admin, règle I-044 (contenu sorti au plus tard en v0.1.6). */
+const PREM=()=>!!(window.XlndrCompte&&XlndrCompte.aAcces('0.1.0'));
+function updCompte(){const b=$('#bCompte');if(!b||!window.XlndrCompte)return;b.textContent=PREM()?'Premium':'Compte'}
+$('#bCompte').onclick=()=>{SFX.select();if(window.XlndrCompte)XlndrCompte.ouvrir()};
+addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').hidden=true;return}XlndrCompte.init({app:'party-quest',nom:'Party Quest',accent:'#ffd34e',onChange:updCompte})});
 /* Thèmes (kit commun) : un thème payant non possédé ouvre la fenêtre d'achat factice (mode mesure). */
 $('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteur()};
 addEventListener('xk-achat',e=>{logEv('theme_lock',e.detail.id);paywall('theme:'+e.detail.id,()=>XK.essayer(e.detail.id),null,e.detail)});
@@ -412,11 +419,11 @@ function closeMode(){
   sendStats(false);
 }
 function countCard(noPay){cur.cards++;M(cur.id).cards++;save();
-  if(!noPay&&!cur.unlocked&&cur.cards===st.freeLimit+1){paywall('limite',()=>{});return false}return true}
+  if(!noPay&&!cur.unlocked&&!PREM()&&cur.cards===st.freeLimit+1){paywall('limite',()=>{});return false}return true}
 function deckFor(id){const fr=CARDS[id].free;return shuffle(cur.pack==='Gratuit'?fr:(CARDS[id].packs[cur.pack]||fr))}
 function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
-  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const locked=n!=='Gratuit';b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
+  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const locked=n!=='Gratuit'&&!PREM();b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
     b.onclick=()=>{if(locked){logEv('pack_lock',id+':'+n);paywall('pack:'+n,()=>{cur.pack=n;onChange()},n)}else{cur.pack=n;onChange()}};w.appendChild(b)});
   return w;
 }
@@ -504,6 +511,10 @@ function modeSons(){
 
 /* ============ PAYWALL FACTICE + PUB ============ */
 function paywall(ctxName,onDone,packName,item){
+  if(PREM()&&!item){ // premium : pas de fausse porte, on débloque ce qui existe déjà
+    if(ctxName==='boutique'){XlndrCompte.ouvrir();return}
+    if(ctxName==='limite'||(ctxName.startsWith('pack:')&&ctxName!=='pack:sons')){if(cur)cur.unlocked=true;onDone&&onDone();return}
+    modal(`<div class="big">BIENTÔT ★</div><div style="font-size:17px;line-height:1.35;text-align:center">Ça n'existe pas encore. Merci d'être premium !</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=closeModal;return}
   st.paywall.views++;st.paywall.byCtx[ctxName]=(st.paywall.byCtx[ctxName]||0)+1;save();
   const P=PRICES[st.variant];SFX.piece();
   const title=ctxName==='limite'?'Tu as joué toutes les cartes gratuites de cette partie !':ctxName==='boutique'?'La boutique':item?'Nouveau thème':'Contenu premium';
@@ -512,7 +523,9 @@ function paywall(ctxName,onDone,packName,item){
    :`<div class="offer" data-o="pack"><div class="o">${packName?'Pack « '+esc(packName)+' »':'Un pack de cartes'}<small>+60 cartes pour un thème</small></div><div class="p">${P.pack}</div></div>`}
    <span class="ribbon">MEILLEURE OFFRE</span>
    <div class="offer best" data-o="prem" style="margin-top:-10px"><div class="o">Premium à vie<small>Tous les packs, actuels et futurs, sans pub</small></div><div class="p">${P.prem}</div></div>
-   <button class="btn cream sm" data-o="non">Non merci</button>`);
+   <button class="btn cream sm" data-o="non">Non merci</button>
+   <button class="btn cream sm" id="pwCompte" style="font-size:12px">Déjà premium ? Mon compte xlndr lab</button>`);
+  const pc=$('#pwCompte');if(pc){if(!window.XlndrCompte)pc.hidden=true;else pc.onclick=()=>{closeModal();XlndrCompte.ouvrir()}}
   $('#mBox').querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{
     const o=el.dataset.o,k=o+'_'+st.variant;st.paywall.clicks[k]=(st.paywall.clicks[k]||0)+1;logEv('paywall_click',{ctx:ctxName,o,v:st.variant});save();
     if(o==='non'){SFX.back();closeModal();if(ctxName==='limite'&&cur)cur.unlocked=true;return}

@@ -4,7 +4,7 @@ const FILES=['./','index.html','legal.html','manifest.webmanifest','icon-192.png
  'fonts/pixelify-sans-latin-400-normal.woff2','fonts/pixelify-sans-latin-ext-400-normal.woff2',
  'fonts/press-start-2p-latin-400-normal.woff2','fonts/press-start-2p-latin-ext-400-normal.woff2'];
 // Kit commun xlndr lab : cœur, modules (son, saison) et tous les thèmes listés dans kit/themes/themes.json.
-FILES.push('kit/xlndr-kit.js','kit/modules/xlndr-son.js','kit/modules/saison.js','kit/themes/themes.json');
+FILES.push('xlndr-compte.js','kit/xlndr-kit.js','kit/modules/xlndr-son.js','kit/modules/saison.js','kit/themes/themes.json');
 // Un thème manquant ou un index illisible ne doit jamais faire échouer l'installation.
 const themesCss=()=>fetch('kit/themes/themes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{themes:[]})
  .then(j=>(j.themes||[]).map(t=>'kit/themes/'+t.id+'/theme.css')).catch(()=>[]);
