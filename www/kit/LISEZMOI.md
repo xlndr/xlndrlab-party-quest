@@ -7,6 +7,7 @@ kit/
   xlndr-kit.js          cœur : choix du thème, saison, sélecteur « Thèmes », achat (mode mesure)
   modules/xlndr-son.js  musique douce + bouton couper le son
   modules/saison.js     décor de saison (guirlande, neige pixel, bonnet)
+  modules/xlndr-pixous.js  pixous : solde, objets débloqués, fenêtre « Débloquer » (compte xlndr lab requis)
   themes/<id>/          une DA = un dossier : theme.json + theme.css (+ images si besoin)
   themes/themes.json    index des thèmes, regénéré par l'outil ci-dessous
   outils/index-themes.js
@@ -52,3 +53,23 @@ Thème à 0,99 €, pack de saison à 1,99 € (grille du socle design § 4). Ac
 ## Limites de la v0.1.0
 - Les dessins en canvas (mascottes, salle) gardent leurs couleurs : un thème change l'interface et peut ajouter un accessoire, pas encore recolorer les sprites.
 - Le kit vit pour l'instant dans le dépôt Party Quest (1re app branchée) ; il passera dans son propre dépôt `xlndrlab-kit` quand le monorepo sera créé (T-005).
+
+## Pixous (module `modules/xlndr-pixous.js`, v0.1.0)
+Les pixous sont la monnaie commune des apps. Le pilote les donne depuis l'admin du compte ; ils ne se vendent pas (mode mesure jusqu'au SIREN). Le registre vit sur le serveur du compte : l'app ne fait que demander.
+```html
+<script src="xlndr-compte.js" defer></script>            <!-- v0.2.0 ou plus (appelAuth) -->
+<script src="kit/modules/xlndr-pixous.js" defer></script>
+```
+```js
+XlndrPixous.badge(document.querySelector('#bPixous'));   // bouton caché tant qu'il n'y a rien à montrer
+XlndrPixous.init({ app: 'party-quest', nom: 'Party Quest' });
+// Rendre un objet payant : le pilote crée et ouvre l'offre (app, objet, prix) dans l'admin. Dans l'app :
+if (XlndrPixous.offre('pack:soiree') && !XlndrPixous.possede('pack:soiree')) {
+  XlndrPixous.debloquer('pack:soiree').then(ok => { if (ok) ouvrirLePack(); });
+} else ouvrirLePack();   // pas d'offre ouverte = pas payant
+```
+- Hors ligne : ce qui est débloqué reste ouvert (copie sur le téléphone, liée au compte, effacée à la déconnexion). Débloquer demande le réseau.
+- Safari iPhone peut effacer le stockage : tout revient à la reconnexion, le serveur fait foi.
+- Chaque offre ouverte dans une app = décision de monétisation, donc accord du pilote, app par app.
+- Brancher une app : copier le module, ajouter le bouton, le mettre dans le cache du service worker, ajouter le paragraphe « Pixous » à la politique de confidentialité.
+- Party Quest (15/12/2026, choix du pilote) : objets `pack:<jeu>-<pack>` (ex. `pack:qui-trash`) et `theme:<id>` (ex. `theme:pastel`). Avec une offre ouverte, le verrou devient un vrai déblocage en pixous ; sans offre, la fenêtre de mesure d'avant reste. Le premium ouvre toujours les packs.
