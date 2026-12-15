@@ -130,7 +130,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.2.2 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.2.3 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -577,7 +577,7 @@ function openMystery(){
 /* ============ PARTAGE AVEC LE LABO CENTRAL (accord explicite) ============ */
 /* Rien ne part sans « Envoyer mes données ». On envoie seulement des totaux (pas de prénom, pas d'heure, pas d'identifiant),
    et seulement ce qui a changé depuis le dernier envoi. Changeable à tout moment dans le Labo. */
-const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.2.2';
+const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.2.3';
 function totals(){
   const c={},n={},add=(k,v)=>{v=Math.floor(v||0);if(v>0)c[k]=(c[k]||0)+v};
   for(const [id,m] of Object.entries(st.modes)){add('usage.ouvertures.'+id,m.opens);add('usage.cartes.'+id,m.cards);add('usage.minutes.'+id,m.ms/60000);
