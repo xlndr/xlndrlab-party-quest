@@ -1,10 +1,14 @@
 /* Party Quest : cache hors ligne. Changer VERSION à chaque mise en ligne. */
-const VERSION='pq-0.1.6';
+const VERSION='pq-0.2.0';
 const FILES=['./','index.html','legal.html','manifest.webmanifest','icon-192.png','icon-512.png','fonts/fonts.css',
  'fonts/pixelify-sans-latin-400-normal.woff2','fonts/pixelify-sans-latin-ext-400-normal.woff2',
  'fonts/press-start-2p-latin-400-normal.woff2','fonts/press-start-2p-latin-ext-400-normal.woff2'];
-FILES.push('xlndr-son.js','xlndr-compte.js'); // module son commun (musique douce + bouton couper le son)
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+// Kit commun xlndr lab : cœur, modules (son, saison) et tous les thèmes listés dans kit/themes/themes.json.
+FILES.push('xlndr-compte.js','kit/xlndr-kit.js','kit/modules/xlndr-son.js','kit/modules/saison.js','kit/themes/themes.json');
+// Un thème manquant ou un index illisible ne doit jamais faire échouer l'installation.
+const themesCss=()=>fetch('kit/themes/themes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{themes:[]})
+ .then(j=>(j.themes||[]).map(t=>'kit/themes/'+t.id+'/theme.css')).catch(()=>[]);
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES).then(themesCss).then(l=>Promise.allSettled(l.map(u=>c.add(u))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
  // Pages HTML : réseau d'abord (la mise à jour arrive dès la 1re ouverture), cache si hors ligne. Le reste : cache d'abord.

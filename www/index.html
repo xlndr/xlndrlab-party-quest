@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Party Quest – MVP</title>
-<script src="xlndr-son.js" data-piste="lanterne" data-bouton="#bSound" defer></script>
+<!-- Kit commun xlndr lab : thème (DA) choisi dans kit/themes/<id>/, saison, son. Changer de DA = changer data-theme. -->
+<script src="kit/modules/saison.js"></script>
+<script src="kit/xlndr-kit.js" data-app="party-quest" data-theme="party-quest"></script>
+<script src="kit/modules/xlndr-son.js" data-piste="lanterne" data-bouton="#bSound" defer></script>
 <script src="xlndr-compte.js" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1036">
@@ -12,10 +15,11 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--ink:#2b1b4a;--bg:#1b1036;--cream:#fff4d6;--pink:#ff5fa2;--yellow:#ffd34e;--cyan:#4fd1ff;--mint:#6fdc9a;--purple:#7b5cff;--orange:#ff9a3c}
+/* Couleurs de l'app = jetons du thème actif (kit/themes/<id>/theme.css). Valeurs de secours = thème Party Quest. */
+:root{--ink:var(--xk-encre,#2b1b4a);--bg:var(--xk-fond,#1b1036);--cream:var(--xk-papier,#fff4d6);--pink:var(--xk-accent-2,#ff5fa2);--yellow:var(--xk-accent,#ffd34e);--cyan:var(--xk-accent-3,#4fd1ff);--mint:var(--xk-succes,#6fdc9a);--purple:var(--xk-accent-4,#7b5cff);--orange:var(--xk-alerte,#ff9a3c);--txt:var(--xk-texte,#fff4d6);--bg2:var(--xk-fond-2,#2c1a5a)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--cream);font-family:'Pixelify Sans',monospace;overflow:hidden;user-select:none;-webkit-user-select:none}
-body{background:radial-gradient(circle at 50% 30%,#2c1a5a 0,#1b1036 60%)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Pixelify Sans',monospace;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(circle at 50% 30%,var(--bg2) 0,var(--bg) 60%)}
 #app{position:relative;max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column}
 .screen{position:absolute;inset:0;display:none;flex-direction:column}
 .screen.on{display:flex}
@@ -46,8 +50,10 @@ h2{font-family:'Press Start 2P';font-size:14px;color:var(--yellow);text-shadow:2
 .hint{font-size:14px;opacity:.75}
 /* hub */
 #hub{gap:0}
-.top{display:flex;align-items:center;gap:6px;padding:10px 10px 6px}
-.top .t{flex:1;font-family:'Press Start 2P';font-size:11px;color:var(--yellow);text-shadow:2px 2px 0 var(--ink)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 10px 6px}
+.top .t{flex:1 1 0;min-width:0;font-family:'Press Start 2P';font-size:11px;color:var(--yellow);text-shadow:2px 2px 0 var(--ink)}
+@media(max-width:399px){.top{gap:4px;padding:8px 6px 6px}.top .btn.sm{padding:6px 5px}.top .t{font-size:8px}}
+@media(max-width:339px){.top .t{visibility:hidden}}
 #stage{position:relative;width:100%;aspect-ratio:320/200;flex:none}
 #stage canvas{width:100%;height:100%;display:block;cursor:pointer}
 .lbl{position:absolute;transform:translate(-50%,-100%);font-family:'Press Start 2P';font-size:7px;color:#fff;background:var(--ink);padding:3px 4px;white-space:nowrap;pointer-events:none;border:1px solid rgba(255,255,255,.25)}
@@ -121,7 +127,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.1.6 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.2.0 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -144,6 +150,7 @@ tr.win td{background:#fff3b0}
       <button class="btn sm cream" id="bPlayers">Joueurs</button>
       <button class="btn sm cream" id="bSound">Son</button>
       <button class="btn sm cream" id="bCompte" aria-label="Mon compte xlndr lab">Compte</button>
+      <button class="btn sm cream" id="bTheme" aria-label="Thèmes">🎨</button>
       <button class="btn sm purple" id="bLab">Labo</button>
     </div>
     <div id="stage"><canvas id="cv" class="px" width="320" height="200"></canvas></div>
@@ -208,7 +215,8 @@ const KINDS=['oreilles','antenne','cornes','pousse','touffe','rond'];
 const INK='#2b1b4a';
 const spriteCache={};
 function mascot(pi,kind,frame){
-  const k=pi+'|'+kind+'|'+frame;if(spriteCache[k])return spriteCache[k];
+  const acc=window.XK&&XK.accessoire?XK.accessoire():null; // accessoire du thème (ex. bonnet à Noël)
+  const k=pi+'|'+kind+'|'+frame+'|'+acc;if(spriteCache[k])return spriteCache[k];
   const P=PALS[pi%PALS.length],c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');
   const G=[...Array(32)].map(()=>Array(32).fill(null));
   const cx=15.5,cy=frame?20:19,rx=frame?12.2:11.2,ry=frame?9.2:10.2;
@@ -231,6 +239,7 @@ function mascot(pi,kind,frame){
   [[Math.round(cx)-6],[Math.round(cx)+2]].forEach(([ex],i)=>{x.fillStyle='#fff';x.fillRect(ex,ey,3,4);x.fillStyle=INK;x.fillRect(ex+(i?0:1),ey+1,2,3);x.fillStyle='#fff';x.fillRect(ex+(i?0:1),ey+1,1,1)});
   x.fillStyle='#ff8fbf';x.fillRect(Math.round(cx)-9,ey+4,2,1);x.fillRect(Math.round(cx)+6,ey+4,2,1);
   x.fillStyle=INK;x.fillRect(Math.round(cx)-2,ey+5,1,1);x.fillRect(Math.round(cx)-1,ey+6,2,1);x.fillRect(Math.round(cx)+1,ey+5,1,1);
+  if(acc)XK.dessinerAccessoire(x,Math.round(cx)-6,top-5,INK);
   return spriteCache[k]=c;
 }
 function avatarCanvas(p,frame=0){const c=document.createElement('canvas');c.width=c.height=32;c.className='px';c.getContext('2d').drawImage(mascot(p.pal,p.kind,frame),0,0);return c}
@@ -311,6 +320,9 @@ const PREM=()=>!!(window.XlndrCompte&&XlndrCompte.aAcces('0.1.0'));
 function updCompte(){const b=$('#bCompte');if(!b||!window.XlndrCompte)return;b.textContent=PREM()?'Premium':'Compte'}
 $('#bCompte').onclick=()=>{SFX.select();if(window.XlndrCompte)XlndrCompte.ouvrir()};
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').hidden=true;return}XlndrCompte.init({app:'party-quest',nom:'Party Quest',accent:'#ffd34e',onChange:updCompte})});
+/* Thèmes (kit commun) : un thème payant non possédé ouvre la fenêtre d'achat factice (mode mesure). */
+$('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteur()};
+addEventListener('xk-achat',e=>{logEv('theme_lock',e.detail.id);paywall('theme:'+e.detail.id,()=>XK.essayer(e.detail.id),null,e.detail)});
 
 /* ============ SALLE ISOMÉTRIQUE ============ */
 const cv=$('#cv'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -500,16 +512,17 @@ function modeSons(){
 }
 
 /* ============ PAYWALL FACTICE + PUB ============ */
-function paywall(ctxName,onDone,packName){
-  if(PREM()){ // premium : pas de fausse porte, on débloque ce qui existe déjà
+function paywall(ctxName,onDone,packName,item){
+  if(PREM()&&!item){ // premium : pas de fausse porte, on débloque ce qui existe déjà
     if(ctxName==='boutique'){XlndrCompte.ouvrir();return}
     if(ctxName==='limite'||(ctxName.startsWith('pack:')&&ctxName!=='pack:sons')){if(cur)cur.unlocked=true;onDone&&onDone();return}
     modal(`<div class="big">BIENTÔT ★</div><div style="font-size:17px;line-height:1.35;text-align:center">Ça n'existe pas encore. Merci d'être premium !</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=closeModal;return}
   st.paywall.views++;st.paywall.byCtx[ctxName]=(st.paywall.byCtx[ctxName]||0)+1;save();
   const P=PRICES[st.variant];SFX.piece();
-  const title=ctxName==='limite'?'Tu as joué toutes les cartes gratuites de cette partie !':ctxName==='boutique'?'La boutique':'Contenu premium';
+  const title=ctxName==='limite'?'Tu as joué toutes les cartes gratuites de cette partie !':ctxName==='boutique'?'La boutique':item?'Nouveau thème':'Contenu premium';
   modal(`<div class="pf" style="font-size:11px;line-height:1.6">${esc(title)}</div>
-   <div class="offer" data-o="pack"><div class="o">${packName?'Pack « '+esc(packName)+' »':'Un pack de cartes'}<small>+60 cartes pour un thème</small></div><div class="p">${P.pack}</div></div>
+   ${item?`<div class="offer" data-o="theme"><div class="o">Thème « ${esc(item.nom)} »<small>Toutes les couleurs de l'app changent</small></div><div class="p">${esc(item.prix)}</div></div>`
+   :`<div class="offer" data-o="pack"><div class="o">${packName?'Pack « '+esc(packName)+' »':'Un pack de cartes'}<small>+60 cartes pour un thème</small></div><div class="p">${P.pack}</div></div>`}
    <span class="ribbon">MEILLEURE OFFRE</span>
    <div class="offer best" data-o="prem" style="margin-top:-10px"><div class="o">Premium à vie<small>Tous les packs, actuels et futurs, sans pub</small></div><div class="p">${P.prem}</div></div>
    <button class="btn cream sm" data-o="non">Non merci</button>
@@ -547,7 +560,7 @@ function openMystery(){
 /* ============ PARTAGE AVEC LE LABO CENTRAL (accord explicite) ============ */
 /* Rien ne part sans « Envoyer mes données ». On envoie seulement des totaux (pas de prénom, pas d'heure, pas d'identifiant),
    et seulement ce qui a changé depuis le dernier envoi. Changeable à tout moment dans le Labo. */
-const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.1.6';
+const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.2.0';
 function totals(){
   const c={},n={},add=(k,v)=>{v=Math.floor(v||0);if(v>0)c[k]=(c[k]||0)+v};
   for(const [id,m] of Object.entries(st.modes)){add('usage.ouvertures.'+id,m.opens);add('usage.cartes.'+id,m.cards);add('usage.minutes.'+id,m.ms/60000);
