@@ -124,7 +124,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.2.0 · aucun achat réel<a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.2.0 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -286,6 +286,7 @@ function tw(el,text){el.textContent='';let i=0;clearInterval(el._t);el._t=setInt
  let f=0;setInterval(()=>{f^=1;r.querySelectorAll('canvas').forEach((c,i)=>{const x=c.getContext('2d');x.clearRect(0,0,32,32);x.drawImage(mascot(c._p.pal,c._p.kind,(f+i)%2),0,0)})},350)})();
 (function(){const k=$('#kofi');if(KOFI_URL&&!IS_ANDROID_APP){k.href=KOFI_URL;k.hidden=false;k.onclick=e=>{e.stopPropagation();logEv('kofi_clic')}}})();
 $('#legal').onclick=e=>e.stopPropagation();
+$('#retour').onclick=e=>e.stopPropagation();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!IS_ANDROID_APP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#title').onclick=()=>{SFX.select();if(st.players.length>=2){show('hub');startHub()}else{renderSetup();show('setup')}};
 
@@ -604,7 +605,7 @@ function openLab(){
    <div class="seg" id="sL">${[8,12,20].map(v=>`<button class="btn cream ${st.freeLimit===v?'on':''}" data-v="${v}">${v}</button>`).join('')}</div></div>
   <div class="box labsec"><h3>PARTAGE AVEC XLNDR LAB</h3><div style="font-size:15px;line-height:1.5">${st.share==='oui'?'Activé : des totaux anonymes partent de temps en temps.'+(st.sentAt?' Dernier envoi : '+new Date(st.sentAt).toLocaleDateString('fr-FR')+'.':''):'Désactivé : rien ne quitte ce téléphone.'}</div>
    <div class="row" style="margin-top:6px">${st.share==='oui'?'<button class="btn cream sm" id="shOff">Arrêter l\'envoi</button><button class="btn mint sm" id="shNow">Envoyer maintenant</button>':'<button class="btn mint sm" id="shOn">Envoyer mes données</button>'}</div></div>
-  <div class="row"><button class="btn mint sm" id="exp">Copier les données</button><button class="btn cream sm" id="rst">Tout remettre à zéro</button></div>`;
+  <div class="row"><a class="btn cyan sm" href="https://catalogue.xlndrlab.online/avis?app=party-quest" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Faire un retour</a><button class="btn mint sm" id="exp">Copier les données</button><button class="btn cream sm" id="rst">Tout remettre à zéro</button></div>`;
   const so=$('#shOff'),sn=$('#shNow'),sy=$('#shOn');
   if(so)so.onclick=()=>{st.share='non';save();SFX.select();openLab()};
   if(sn)sn.onclick=()=>{const ok=sendStats(true);SFX.select();sn.textContent=ok?'Envoyé !':(navigator.onLine?'Rien de nouveau':'Hors ligne')};
