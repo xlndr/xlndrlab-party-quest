@@ -1,5 +1,5 @@
 /* Party Quest : cache hors ligne. Changer VERSION à chaque mise en ligne. */
-const VERSION='pq-0.2.0';
+const VERSION='pq-0.2.1';
 const FILES=['./','index.html','legal.html','manifest.webmanifest','icon-192.png','icon-512.png','fonts/fonts.css',
  'fonts/pixelify-sans-latin-400-normal.woff2','fonts/pixelify-sans-latin-ext-400-normal.woff2',
  'fonts/press-start-2p-latin-400-normal.woff2','fonts/press-start-2p-latin-ext-400-normal.woff2'];
