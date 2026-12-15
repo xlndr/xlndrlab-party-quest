@@ -130,7 +130,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.2.2 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.2.3 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -155,7 +155,7 @@ tr.win td{background:#fff3b0}
       <button class="btn sm cream" id="bCompte" aria-label="Mon compte xlndr lab">Compte</button>
       <button class="btn sm cream" id="bPixous" aria-label="Mes pixous" hidden></button>
       <button class="btn sm cream" id="bTheme" aria-label="Thèmes">🎨</button>
-      <button class="btn sm purple" id="bLab">Labo</button>
+      <button class="btn sm purple" id="bLab" aria-label="Mes données">Données</button>
     </div>
     <div id="stage"><canvas id="cv" class="px" width="320" height="200"></canvas></div>
     <div class="menu" id="menu"></div>
@@ -319,6 +319,16 @@ addEventListener('DOMContentLoaded',()=>{if(!window.XlndrSon){$('#bSound').oncli
   if(st.sound===false&&localStorage.getItem('xlndr-son-muet')===null)XlndrSon.couper(true);st.sound=!XlndrSon.coupe()});
 function updSound(){if(!window.XlndrSon)$('#bSound').textContent=st.sound?'Son ON':'Son OFF'}
 $('#bLab').onclick=()=>{SFX.select();openLab()};
+/* Mode équipe (Labo complet) : réservé à l'admin, pas aux client·es. S'active sur un appareil en ouvrant l'app avec ?equipe=1
+   (?equipe=0 l'enlève). Ce n'est pas un verrou : le Labo ne montre que les chiffres de CE téléphone et ses réglages ne changent
+   que CE téléphone. Les vrais totaux de toutes les personnes sont dans la page Données de l'admin du compte (atelier-c7). */
+const EQUIPE_CLE='xlndr-equipe';
+(function(){let v=null;try{v=new URLSearchParams(location.search).get('equipe')}catch(e){}
+  if(v===null)return;try{if(v==='1')localStorage.setItem(EQUIPE_CLE,'1');else localStorage.removeItem(EQUIPE_CLE)}catch(e){}
+  const u=new URLSearchParams(location.search);u.delete('equipe');history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:''))})();
+const EQUIPE=()=>{try{return localStorage.getItem(EQUIPE_CLE)==='1'}catch(e){return false}};
+function updLab(){const b=$('#bLab');if(!b)return;const e=EQUIPE();b.textContent=e?'Labo':'Données';b.setAttribute('aria-label',e?'Labo (équipe)':'Mes données')}
+updLab();
 /* Compte xlndr lab (facultatif) : premium donné par l'admin, règle I-044 (contenu sorti au plus tard en v0.1.6). */
 const PREM=()=>!!(window.XlndrCompte&&XlndrCompte.aAcces('0.1.0'));
 function updCompte(){const b=$('#bCompte');if(!b||!window.XlndrCompte)return;b.textContent=PREM()?'Premium':'Compte'}
@@ -576,8 +586,8 @@ function openMystery(){
 
 /* ============ PARTAGE AVEC LE LABO CENTRAL (accord explicite) ============ */
 /* Rien ne part sans « Envoyer mes données ». On envoie seulement des totaux (pas de prénom, pas d'heure, pas d'identifiant),
-   et seulement ce qui a changé depuis le dernier envoi. Changeable à tout moment dans le Labo. */
-const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.2.2';
+   et seulement ce qui a changé depuis le dernier envoi. Changeable à tout moment dans « Données » (visible par tout le monde). */
+const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.2.3';
 function totals(){
   const c={},n={},add=(k,v)=>{v=Math.floor(v||0);if(v>0)c[k]=(c[k]||0)+v};
   for(const [id,m] of Object.entries(st.modes)){add('usage.ouvertures.'+id,m.opens);add('usage.cartes.'+id,m.cards);add('usage.minutes.'+id,m.ms/60000);
@@ -604,7 +614,7 @@ function sendStats(force){
 function askShare(){
   if(st.share||$('#modal').classList.contains('on'))return;
   modal(`<div class="pf" style="font-size:11px;line-height:1.6;text-align:center">Tu nous aides ? 🧪</div>
-   <div style="font-size:15px;line-height:1.45">Party Quest est en test. Si tu es d'accord, le jeu envoie de temps en temps des <b>totaux anonymes</b> au labo de xlndr lab : notes « c'était fun », cartes jouées, clics sur les offres et la porte mystère.<br><br><b>Jamais</b> les prénoms, jamais d'identifiant. Tu peux changer d'avis dans le Labo.</div>
+   <div style="font-size:15px;line-height:1.45">Party Quest est en test. Si tu es d'accord, le jeu envoie de temps en temps des <b>totaux anonymes</b> au labo de xlndr lab : notes « c'était fun », cartes jouées, clics sur les offres et la porte mystère.<br><br><b>Jamais</b> les prénoms, jamais d'identifiant. Tu peux changer d'avis dans « Données ».</div>
    <div class="row"><button class="btn mint sm" id="shY">Envoyer mes données</button><button class="btn cream sm" id="shN">Non merci</button></div>
    <a href="legal.html" style="font-size:12px;color:var(--ink);text-align:center">En savoir plus</a>`);
   $('#shY').onclick=()=>{st.share='oui';logEv('partage','oui');save();SFX.piece();closeModal();sendStats(true)};
@@ -616,6 +626,7 @@ setTimeout(()=>sendStats(false),4000);
 function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}
 function scoreOf(id){const m=M(id),r=m.ratings.length?avg(m.ratings):3;return r*Math.log2(2+m.cards)+(m.ms/60000)*.5+m.opens}
 function openLab(){
+  if(!EQUIPE())return openMesDonnees();
   $('#pTitle').textContent='LABO 🧪';$('#pTitle').style.color='#fff';show('panel');cur=null;
   const B=$('#pBody'),rows=GAMES.map(id=>({id,m:M(id),s:scoreOf(id)})),best=rows.slice().sort((a,b)=>b.s-a.s)[0];
   const P=st.paywall,cl=P.clicks,sum=o=>(cl[o+'_A']||0)+(cl[o+'_B']||0),buy=sum('pack')+sum('prem')+sum('abo');
@@ -635,14 +646,24 @@ function openLab(){
   <div class="box labsec"><h3>RÉGLAGES DU TEST</h3>
    <div style="font-size:14px;margin:0 0 6px">Cartes gratuites avant paywall</div>
    <div class="seg" id="sL">${[8,12,20].map(v=>`<button class="btn cream ${st.freeLimit===v?'on':''}" data-v="${v}">${v}</button>`).join('')}</div></div>
-  <div class="box labsec"><h3>PARTAGE AVEC XLNDR LAB</h3><div style="font-size:15px;line-height:1.5">${st.share==='oui'?'Activé : des totaux anonymes partent de temps en temps.'+(st.sentAt?' Dernier envoi : '+new Date(st.sentAt).toLocaleDateString('fr-FR')+'.':''):'Désactivé : rien ne quitte ce téléphone.'}</div>
+  ${blocDonnees()}`;
+  B.querySelectorAll('#sL button').forEach(b=>b.onclick=()=>{st.freeLimit=+b.dataset.v;save();SFX.select();openLab()});
+  brancherDonnees();
+}
+/* Vue client·e « Mes données » : seulement ce qui la concerne (accord d'envoi, retour, copie, effacement). */
+function openMesDonnees(){
+  $('#pTitle').textContent='MES DONNÉES';$('#pTitle').style.color='#fff';show('panel');cur=null;
+  $('#pBody').innerHTML=`<div class="box labsec"><div style="font-size:15px;line-height:1.5">Tes parties, tes notes et tes joueur·ses restent sur ce téléphone. <a href="legal.html" style="color:var(--ink)">En savoir plus</a></div></div>${blocDonnees()}`;
+  brancherDonnees();
+}
+function blocDonnees(){return `<div class="box labsec"><h3>PARTAGE AVEC XLNDR LAB</h3><div style="font-size:15px;line-height:1.5">${st.share==='oui'?'Activé : des totaux anonymes partent de temps en temps.'+(st.sentAt?' Dernier envoi : '+new Date(st.sentAt).toLocaleDateString('fr-FR')+'.':''):'Désactivé : rien ne quitte ce téléphone.'}</div>
    <div class="row" style="margin-top:6px">${st.share==='oui'?'<button class="btn cream sm" id="shOff">Arrêter l\'envoi</button><button class="btn mint sm" id="shNow">Envoyer maintenant</button>':'<button class="btn mint sm" id="shOn">Envoyer mes données</button>'}</div></div>
-  <div class="row"><a class="btn cyan sm" href="https://catalogue.xlndrlab.online/avis?app=party-quest" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Faire un retour</a><button class="btn mint sm" id="exp">Copier les données</button><button class="btn cream sm" id="rst">Tout remettre à zéro</button></div>`;
+  <div class="row"><a class="btn cyan sm" href="https://catalogue.xlndrlab.online/avis?app=party-quest" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Faire un retour</a><button class="btn mint sm" id="exp">Copier les données</button><button class="btn cream sm" id="rst">Tout remettre à zéro</button></div>`}
+function brancherDonnees(){
   const so=$('#shOff'),sn=$('#shNow'),sy=$('#shOn');
   if(so)so.onclick=()=>{st.share='non';save();SFX.select();openLab()};
   if(sn)sn.onclick=()=>{const ok=sendStats(true);SFX.select();sn.textContent=ok?'Envoyé !':(navigator.onLine?'Rien de nouveau':'Hors ligne')};
   if(sy)sy.onclick=()=>{st.share='oui';save();SFX.piece();sendStats(true);openLab()};
-  B.querySelectorAll('#sL button').forEach(b=>b.onclick=()=>{st.freeLimit=+b.dataset.v;save();SFX.select();openLab()});
   $('#exp').onclick=async()=>{const txt=JSON.stringify({exporte:new Date().toISOString(),...st},null,2);try{await navigator.clipboard.writeText(txt);SFX.piece();$('#exp').textContent='Copié !'}catch(e){modal(`<div class="pf" style="font-size:9px">Copie le texte ci-dessous :</div><textarea style="width:100%;height:240px;font-size:11px">${esc(txt)}</textarea><button class="btn cream sm" id="cx">Fermer</button>`);$('#cx').onclick=closeModal}};
   $('#rst').onclick=()=>{modal(`<div class="pf" style="font-size:10px;line-height:1.6">Effacer toutes les stats ?<br>(les joueurs sont gardés)</div><div class="row"><button class="btn pink sm" id="y">Effacer</button><button class="btn cream sm" id="n">Annuler</button></div>`);
     $('#y').onclick=()=>{st.modes={};st.paywall={views:0,byCtx:{},clicks:{}};st.ads={offered:0,watched:0};st.mystery={};st.log=[];st.sent={c:{},n:{}};sentGen++;save();closeModal();SFX.rate();openLab()};$('#n').onclick=closeModal};
