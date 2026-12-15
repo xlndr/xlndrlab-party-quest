@@ -7,7 +7,7 @@
  *   <script src="kit/modules/xlndr-pixous.js" defer></script>   (après xlndr-compte.js)
  *   XlndrPixous.init({ app: 'party-quest', nom: 'Party Quest', onChange: etat => ... });
  *   XlndrPixous.solde();                  // dernier solde connu (0 sans compte)
- *   XlndrPixous.offre('pack:soiree');     // { objet, nom, prix } si l'objet est payant en ce moment, sinon null
+ *   XlndrPixous.offre('pack:soiree');     // { objet, nom, prix } si l'objet est payant en ce moment, sinon null (connu même sans compte)
  *   XlndrPixous.possede('pack:soiree');   // vrai si débloqué (copie gardée sur le téléphone : marche hors ligne)
  *   XlndrPixous.debloquer('pack:soiree'); // fenêtre de confirmation puis appel serveur ; promesse -> true si débloqué
  *   XlndrPixous.ouvrir();                 // fenêtre « Mes pixous » (solde et historique)
@@ -19,15 +19,27 @@
   var CLE = 'xlndr_pixous_v1';
   var cfg = { app: '', nom: 'cette app', onChange: null };
   var vide = function () { return { qui: '', solde: 0, deblocages: [], offres: [], mouvements: [] }; };
-  var d = lire(), ecouteurs = [], badges = [], enCours = null;
+  var API = window.XLNDR_COMPTE_API || 'https://compte.xlndrlab.online'; // surcharge réservée aux tests
+  var d = lire(), ecouteurs = [], badges = [], enCours = null, pourQui = '';
   var C = function () { return window.XlndrCompte; };
   var pret = function () { return !!(C() && C().appelAuth); };
   var moiEmail = function () { var e = C() && C().etat(); return e && e.connecte ? String(e.email || '') : ''; };
 
-  function lire() { try { return Object.assign(vide(), JSON.parse(localStorage.getItem(CLE)) || {}); } catch (e) { return vide(); } }
+  // Copie locale abîmée ou d'une autre forme : on repart de zéro plutôt que de planter.
+  function lire() {
+    try {
+      var j = JSON.parse(localStorage.getItem(CLE)) || {}, n = vide();
+      n.qui = typeof j.qui === 'string' ? j.qui : ''; n.solde = j.solde | 0;
+      if (Array.isArray(j.deblocages)) n.deblocages = j.deblocages.filter(function (x) { return x && typeof x.objet === 'string'; });
+      if (Array.isArray(j.offres)) n.offres = j.offres.filter(function (x) { return x && typeof x.objet === 'string'; });
+      return n;
+    } catch (e) { return vide(); }
+  }
+  // Personne connecté : on ne garde que les offres (des prix publics), rien de personnel.
+  function sansCompte() { var n = vide(); n.offres = d.offres; return n; }
   function ecrire(n) {
     d = n;
-    try { if (n.qui) localStorage.setItem(CLE, JSON.stringify({ qui: n.qui, solde: n.solde, deblocages: n.deblocages, offres: n.offres })); else localStorage.removeItem(CLE); } catch (e) {}
+    try { if (n.qui || n.offres.length) localStorage.setItem(CLE, JSON.stringify({ qui: n.qui, solde: n.solde, deblocages: n.deblocages, offres: n.offres })); else localStorage.removeItem(CLE); } catch (e) {}
     prevenir();
   }
   function etat() { return { connecte: !!moiEmail(), solde: solde(), offres: offres(), deblocages: d.deblocages.slice() }; }
@@ -47,33 +59,42 @@
     return d.deblocages.some(function (x) { return x.app === cfg.app && x.objet === objet; });
   }
 
+  function recu(m, sol, debl, off, mouv) {
+    // les offres des autres apps déjà connues sont gardées ; celles de cette app sont remplacées
+    var autres = d.offres.filter(function (o) { return o.app !== cfg.app; });
+    ecrire({ qui: m, solde: sol, deblocages: debl, offres: autres.concat(Array.isArray(off) ? off : []), mouvements: mouv });
+  }
+  // Offres ouvertes : publiques, lues même sans compte, pour qu'un objet payant le reste pour tout le monde.
+  function lireOffres() {
+    if (typeof fetch !== 'function') return Promise.resolve(etat());
+    return fetch(API + '/api/pixous/offres?app=' + encodeURIComponent(cfg.app)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && Array.isArray(j.offres) && !moiEmail()) recu('', 0, [], j.offres, []);
+      return etat();
+    }, function () { return etat(); });
+  }
   function rafraichir() {
     var m = moiEmail();
-    if (!m) { if (d.qui) ecrire(vide()); return Promise.resolve(etat()); }
-    if (d.qui && d.qui !== m) ecrire(vide());
-    if (!pret()) return Promise.resolve(etat());
-    if (enCours) return enCours;
-    enCours = C().appelAuth('GET', '/api/pixous/moi?app=' + encodeURIComponent(cfg.app)).then(function (r) {
-      enCours = null;
-      if (r && r.status === 200 && r.json && moiEmail() === m) {
-        // les offres des autres apps déjà connues sont gardées ; celles de cette app sont remplacées
-        var autres = d.offres.filter(function (o) { return o.app !== cfg.app; });
-        ecrire({ qui: m, solde: r.json.solde | 0, deblocages: r.json.deblocages || [], offres: autres.concat(r.json.offres || []), mouvements: r.json.mouvements || [] });
-      }
+    if (d.qui && d.qui !== m) ecrire(sansCompte());
+    if (!m || !pret()) return lireOffres();
+    if (enCours && pourQui === m) return enCours;
+    pourQui = m;
+    var moi = enCours = C().appelAuth('GET', '/api/pixous/moi?app=' + encodeURIComponent(cfg.app)).then(function (r) {
+      if (enCours === moi) enCours = null;
+      if (r && r.status === 200 && r.json && moiEmail() === m) recu(m, r.json.solde | 0, Array.isArray(r.json.deblocages) ? r.json.deblocages : [], r.json.offres, Array.isArray(r.json.mouvements) ? r.json.mouvements : []);
       return etat();
-    }, function () { enCours = null; return etat(); }); // hors ligne : on garde la copie
-    return enCours;
+    }, function () { if (enCours === moi) enCours = null; return etat(); }); // hors ligne : on garde la copie
+    return moi;
   }
 
   /* ---------- Fenêtres (mêmes codes visuels que la fenêtre du compte) ---------- */
-  var css = '.xp-fond{position:fixed;inset:0;z-index:9999;background:rgba(10,8,24,.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch;padding:max(16px,env(safe-area-inset-top)) 12px 24px}' +
+  var css = '.xp-fond{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(10,8,24,.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch;padding:max(16px,env(safe-area-inset-top)) 12px 24px}' +
     '.xp-boite{background:#fffaf0;color:#1b1630;border:3px solid #1b1630;border-radius:12px;box-shadow:0 6px 0 #1b1630;max-width:420px;width:100%;padding:16px;font:16px/1.45 system-ui,-apple-system,sans-serif;margin:auto 0}' +
     '.xp-boite h2{font:800 19px/1.3 system-ui,-apple-system,sans-serif;color:#1b1630;text-shadow:none;letter-spacing:normal;text-transform:none;margin:0 0 8px}.xp-boite p{margin:8px 0}.xp-petit{font-size:13px;color:#4a4566}' +
     '.xp-b{display:block;width:100%;min-height:46px;font:inherit;font-weight:700;border:2px solid #1b1630;border-radius:8px;background:var(--xc-accent,#ffd166);color:#1b1630;margin:8px 0 0;cursor:pointer}.xp-b.xp-sec{background:#fff}.xp-b[disabled]{opacity:.55}' +
     '.xp-err{color:#b0003a;font-weight:600;min-height:1.2em}.xp-gros{font:800 28px/1.2 system-ui,-apple-system,sans-serif}' +
     '.xp-boite ul{margin:8px 0;padding-left:18px;font-size:14px;max-height:220px;overflow:auto}' +
     '.xp-piece{display:inline-block;width:.7em;height:.7em;background:#ffd166;border:2px solid #1b1630;border-radius:2px;box-shadow:inset -2px -2px 0 #e0a100;vertical-align:-.05em;margin-right:.3em}';
-  var fond = null, boite = null, ouvreur = null, finir = null;
+  var fond = null, boite = null, ouvreur = null, finir = null, tour = 0;
 
   function el(tag, attrs, enfants) {
     var n = document.createElement(tag);
@@ -86,6 +107,7 @@
   function piece() { return el('span', { classe: 'xp-piece', 'aria-hidden': 'true' }); }
   function montrer(titre) {
     style();
+    if (finir) { var f = finir; finir = null; f(false); } // une fenêtre en remplace une autre : la demande d'avant est close
     if (!fond) {
       fond = el('div', { classe: 'xp-fond' });
       boite = el('div', { classe: 'xp-boite', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'xp-titre' });
@@ -136,9 +158,10 @@
       if (possede(objet)) return resoudre(true);
       var o = offre(objet);
       if (!o) return resoudre(false); // pas d'offre ouverte : l'objet n'est pas payant
-      finir = resoudre;
-      var ok = function (v) { finir = null; fermer(); resoudre(v); };
       montrer('Débloquer « ' + o.nom + ' »');
+      var moi = ++tour; // une réponse du serveur arrivée après « Annuler » ne touche plus aux fenêtres
+      finir = resoudre;
+      var ok = function (v) { if (moi !== tour || finir !== resoudre) return; finir = null; fermer(); resoudre(v); };
       if (!moiEmail()) {
         boite.appendChild(el('p', {}, ['Prix : ', piece(), el('b', { texte: o.prix + ' pixous' }), '. Les pixous vivent dans ton compte xlndr lab (facultatif) et sont offerts pendant la bêta : rien à payer.']));
         boite.appendChild(bouton('Ouvrir mon compte', '', function () { ok(false); if (C()) C().ouvrir(); }));
@@ -159,16 +182,21 @@
         go.disabled = true; err.textContent = '';
         C().appelAuth('POST', '/api/pixous/debloquer', { app: cfg.app, objet: objet, prix: o.prix }).then(function (r) {
           if (r.status === 200 && r.json && r.json.deblocage) {
-            var n = lire(); n.qui = moiEmail(); n.solde = r.json.solde | 0; n.mouvements = d.mouvements;
-            if (!n.deblocages.some(function (x) { return x.app === cfg.app && x.objet === objet; })) n.deblocages.push(r.json.deblocage);
-            ecrire(n); rafraichir(); ok(true); return;
+            // le débit est fait côté serveur : on le note même si la fenêtre a été fermée entre-temps
+            if (moiEmail()) {
+              var debl = d.deblocages.filter(function (x) { return !(x.app === cfg.app && x.objet === objet); }).concat([r.json.deblocage]);
+              ecrire({ qui: moiEmail(), solde: r.json.solde | 0, deblocages: debl, offres: d.offres, mouvements: d.mouvements });
+              rafraichir();
+            }
+            ok(true); return;
           }
+          if (moi !== tour) return;
           go.disabled = false;
           if (r.status === 409 || r.status === 404 || r.status === 402) { rafraichir(); err.textContent = r.status === 409 ? 'Le prix vient de changer. Ferme et réessaie.' : (r.status === 402 ? 'Pas assez de pixous.' : 'Cette offre n’est plus ouverte.'); }
           else if (r.status === 401) err.textContent = 'Reconnecte-toi à ton compte, puis réessaie.';
           else if (r.status === 429) err.textContent = 'Trop d’essais. Attends 5 minutes.';
           else err.textContent = 'Le compte ne répond pas pour l’instant. Rien n’a été dépensé si l’objet n’est pas débloqué.';
-        }, function () { go.disabled = false; err.textContent = 'Pas de réseau. Débloquer demande du réseau ; réessaie plus tard (un deuxième appui ne coûte jamais deux fois).'; });
+        }, function () { if (moi !== tour) return; go.disabled = false; err.textContent = 'Pas de réseau. Débloquer demande du réseau ; réessaie plus tard (un deuxième appui ne coûte jamais deux fois).'; });
       });
       boite.append(err, go, bouton('Annuler', 'xp-sec', function () { ok(false); }));
     });
@@ -191,9 +219,13 @@
       cfg.app = o.app; cfg.nom = o.nom || o.app; cfg.onChange = o.onChange || null;
       // connexion, déconnexion ou changement de compte : la copie suit le compte
       var avant = moiEmail();
-      if (C() && C().surChangement) C().surChangement(function () { var m = moiEmail(); if (m !== avant) { avant = m; if (!m || d.qui !== m) ecrire(vide()); if (m) rafraichir(); } });
-      if (d.qui && d.qui !== moiEmail()) ecrire(vide()); else prevenir();
+      if (C() && C().surChangement) C().surChangement(function () { var m = moiEmail(); if (m !== avant) { avant = m; if (d.qui !== m) ecrire(sansCompte()); if (m) rafraichir(); } });
+      if (d.qui && d.qui !== moiEmail()) ecrire(sansCompte()); else prevenir();
       if (navigator.onLine !== false) rafraichir();
+      // retour du réseau ou retour dans l'app : un don reçu entre-temps apparaît sans relancer l'app (au plus une fois par minute)
+      var vu = Date.now();
+      var revoir = function () { if (navigator.onLine !== false && Date.now() - vu > 60000 && !(typeof document !== 'undefined' && document.hidden)) { vu = Date.now(); rafraichir(); } };
+      if (typeof addEventListener === 'function') { addEventListener('online', function () { vu = 0; revoir(); }); if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', revoir); }
       return etat();
     },
     etat: etat, solde: solde, offre: offre, possede: possede, debloquer: debloquer, ouvrir: ouvrir, fermer: fermer,

@@ -91,7 +91,12 @@ let pb, nav;
     // 7. Déconnexion : plus rien sur le téléphone
     await p.evaluate(() => { localStorage.removeItem('xlndr_compte_v1'); }); await p.reload(); await p.waitForFunction(() => window.XlndrPixous);
     await p.waitForTimeout(300);
-    assert.deepStrictEqual(await p.evaluate(o => [XlndrPixous.solde(), XlndrPixous.possede(o), localStorage.getItem('xlndr_pixous_v1'), document.querySelector('#bPixous').hidden], objet), [0, false, null, true]);
+    await p.waitForFunction(o => XlndrPixous.offre(o), objet); // sans compte : l'objet reste payant (offres publiques)
+    assert.deepStrictEqual(await p.evaluate(o => [XlndrPixous.solde(), XlndrPixous.possede(o), /lea@|"deblocages":\[\{/.test(localStorage.getItem('xlndr_pixous_v1') || ''), document.querySelector('#bPixous').hidden], objet), [0, false, false, true]);
+    // deux demandes à la suite puis Échap : aucune promesse ne reste en attente
+    const d1 = p.evaluate(o => XlndrPixous.debloquer(o), objet); await p.waitForSelector('.xp-boite >> text=Ouvrir mon compte');
+    const d2 = p.evaluate(o => XlndrPixous.debloquer(o), objet); assert.strictEqual(await d1, false);
+    await p.keyboard.press('Escape'); assert.strictEqual(await d2, false);
     assert.deepStrictEqual(errs, [], nom + ' : erreurs de page');
     await ctx.close();
   }
