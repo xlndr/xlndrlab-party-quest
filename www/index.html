@@ -9,6 +9,7 @@
 <script src="kit/xlndr-kit.js" data-app="party-quest" data-theme="party-quest"></script>
 <script src="kit/modules/xlndr-son.js" data-piste="lanterne" data-bouton="#bSound" defer></script>
 <script src="xlndr-compte.js" defer></script>
+<script src="kit/modules/xlndr-pixous.js" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1036">
 <link rel="icon" href="icon-192.png">
@@ -54,6 +55,8 @@ h2{font-family:'Press Start 2P';font-size:14px;color:var(--yellow);text-shadow:2
 .top .t{flex:1 1 0;min-width:0;font-family:'Press Start 2P';font-size:11px;color:var(--yellow);text-shadow:2px 2px 0 var(--ink)}
 @media(max-width:399px){.top{gap:4px;padding:8px 6px 6px}.top .btn.sm{padding:6px 5px}.top .t{font-size:8px}}
 @media(max-width:339px){.top .t{visibility:hidden}}
+/* Petits écrans : quand le bouton pixous est affiché, il remplace « Compte » (le compte s'ouvre depuis « Mes pixous ») pour que la barre tienne sur une ligne. */
+@media(max-width:399px){.px-on #bCompte{display:none}}
 #stage{position:relative;width:100%;aspect-ratio:320/200;flex:none}
 #stage canvas{width:100%;height:100%;display:block;cursor:pointer}
 .lbl{position:absolute;transform:translate(-50%,-100%);font-family:'Press Start 2P';font-size:7px;color:#fff;background:var(--ink);padding:3px 4px;white-space:nowrap;pointer-events:none;border:1px solid rgba(255,255,255,.25)}
@@ -127,7 +130,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.2.1 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.2.2 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -150,6 +153,7 @@ tr.win td{background:#fff3b0}
       <button class="btn sm cream" id="bPlayers">Joueurs</button>
       <button class="btn sm cream" id="bSound">Son</button>
       <button class="btn sm cream" id="bCompte" aria-label="Mon compte xlndr lab">Compte</button>
+      <button class="btn sm cream" id="bPixous" aria-label="Mes pixous" hidden></button>
       <button class="btn sm cream" id="bTheme" aria-label="Thèmes">🎨</button>
       <button class="btn sm purple" id="bLab">Labo</button>
     </div>
@@ -320,6 +324,8 @@ const PREM=()=>!!(window.XlndrCompte&&XlndrCompte.aAcces('0.1.0'));
 function updCompte(){const b=$('#bCompte');if(!b||!window.XlndrCompte)return;b.textContent=PREM()?'Premium':'Compte'}
 $('#bCompte').onclick=()=>{SFX.select();if(window.XlndrCompte)XlndrCompte.ouvrir()};
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').hidden=true;return}XlndrCompte.init({app:'party-quest',nom:'Party Quest',accent:'#ffd34e',onChange:updCompte})});
+/* Pixous (kit commun) : le solde s'affiche pour une personne connectée qui en a. Rien n'est payant tant qu'aucune offre n'est ouverte côté serveur. */
+addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>document.body.classList.toggle('px-on',!$('#bPixous').hidden)})});
 /* Thèmes (kit commun) : un thème payant non possédé ouvre la fenêtre d'achat factice (mode mesure). */
 $('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteur()};
 addEventListener('xk-achat',e=>{logEv('theme_lock',e.detail.id);paywall('theme:'+e.detail.id,()=>XK.essayer(e.detail.id),null,e.detail)});
@@ -560,7 +566,7 @@ function openMystery(){
 /* ============ PARTAGE AVEC LE LABO CENTRAL (accord explicite) ============ */
 /* Rien ne part sans « Envoyer mes données ». On envoie seulement des totaux (pas de prénom, pas d'heure, pas d'identifiant),
    et seulement ce qui a changé depuis le dernier envoi. Changeable à tout moment dans le Labo. */
-const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.2.1';
+const LABO_URL='https://labo.xlndrlab.online/v1/envoi',APP_VERSION='0.2.2';
 function totals(){
   const c={},n={},add=(k,v)=>{v=Math.floor(v||0);if(v>0)c[k]=(c[k]||0)+v};
   for(const [id,m] of Object.entries(st.modes)){add('usage.ouvertures.'+id,m.opens);add('usage.cartes.'+id,m.cards);add('usage.minutes.'+id,m.ms/60000);
