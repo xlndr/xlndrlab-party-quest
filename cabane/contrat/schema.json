@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cabane/v1",
+  "title": "Contrat donnees.json de La Cabane, format cabane/v1",
+  "description": "Description de référence. Le validateur qui fait foi est valider.js (il ajoute les contrôles croisés : identifiants uniques, références, dates réelles, liens https, données sensibles).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "genere", "espace", "equipe", "projets", "taches"],
+  "properties": {
+    "format": { "const": "cabane/v1" },
+    "genere": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "espace": {
+      "type": "object", "additionalProperties": false, "required": ["nom", "theme"],
+      "properties": {
+        "nom": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "theme": { "enum": ["entreprise-sobre", "illustre-doux", "pixel"] },
+        "demo": { "type": "boolean" },
+        "langue": { "type": "string", "pattern": "^[a-z]{2}$" },
+        "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      }
+    },
+    "equipe": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "nom", "etat"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "nom": { "type": "string", "maxLength": 60 },
+          "role": { "type": "string", "maxLength": 60 },
+          "etat": { "enum": ["actif", "attend", "bloque", "repos"] },
+          "bulle": { "type": "string", "maxLength": 500 },
+          "couleur": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+        }
+      }
+    },
+    "projets": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "nom"],
+        "properties": { "id": { "$ref": "#/$defs/id" }, "nom": { "type": "string", "maxLength": 60 }, "description": { "type": "string", "maxLength": 500 } }
+      }
+    },
+    "taches": {
+      "type": "array", "maxItems": 2000,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "titre", "statut"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "titre": { "type": "string", "maxLength": 120 },
+          "statut": { "enum": ["idee", "a-faire", "en-cours", "attend", "bloque", "livre"] },
+          "projet": { "$ref": "#/$defs/id" },
+          "equipe": { "$ref": "#/$defs/id" },
+          "echeance": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "lien": { "type": "string", "pattern": "^https://", "maxLength": 2000 },
+          "note": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "journal": {
+      "type": "array", "maxItems": 500,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["date", "texte"],
+        "properties": { "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "qui": { "$ref": "#/$defs/id" }, "texte": { "type": "string", "maxLength": 500 } }
+      }
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false, "required": ["devise", "lignes"],
+      "properties": {
+        "devise": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "lignes": {
+          "type": "array", "maxItems": 100,
+          "items": { "type": "object", "additionalProperties": false, "required": ["libelle", "montant"], "properties": { "libelle": { "type": "string", "maxLength": 120 }, "montant": { "type": "number" } } }
+        }
+      }
+    }
+  },
+  "$defs": { "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" } }
+}
