@@ -1,0 +1,27 @@
+/* Thème « pixel » : l'identité xlndr lab, en option. Jetons --xk-* + angles vifs, bordures épaisses, ombres décalées. Pas d'animation. */
+:root[data-xk-theme="pixel"] {
+  --xk-fond: #1b1036;
+  --xk-fond-2: #2c1a5a;
+  --xk-encre: #2b1b4a;
+  --xk-texte: #fff4d6;
+  --xk-papier: #2c1a5a;
+  --xk-accent: #4fd1ff;
+  --xk-accent-2: #ff5fa2;
+  --xk-accent-3: #b9a7e8;
+  --xk-accent-4: #ffd34e;
+  --xk-succes: #6fdc9a;
+  --xk-alerte: #ff7a7a;
+  --xk-discret: #b9a7e8;
+  --xk-trait: #7b5cff;
+}
+[data-xk-theme="pixel"] body{font-family:ui-monospace,"Courier New",Courier,monospace;font-weight:600;letter-spacing:.01em}
+[data-xk-theme="pixel"] h1,[data-xk-theme="pixel"] h2{font-family:ui-monospace,"Courier New",Courier,monospace;text-transform:uppercase}
+[data-xk-theme="pixel"] .bandeau{background:#ffd34e;color:#1b1036}
+[data-xk-theme="pixel"] .carte,[data-xk-theme="pixel"] .tache,[data-xk-theme="pixel"] .erreur{border-radius:0;border-width:3px;box-shadow:4px 4px 0 #0e0820}
+[data-xk-theme="pixel"] .tache{border-left-width:8px}
+[data-xk-theme="pixel"] .bulle{border-radius:0;border:2px solid var(--xk-trait);background:var(--xk-fond)}
+[data-xk-theme="pixel"] .pastille{border-radius:0;border-width:2px;background:var(--xk-fond)}
+[data-xk-theme="pixel"] .filtres button{border-radius:0;border-width:3px;font-weight:700}
+[data-xk-theme="pixel"] .filtres button[aria-pressed="true"]{background:var(--xk-accent);color:#1b1036;box-shadow:3px 3px 0 #0e0820}
+[data-xk-theme="pixel"] .bascule button{border-radius:0;border-width:3px;box-shadow:3px 3px 0 #0e0820}
+[data-xk-theme="pixel"] .scene{border-radius:0;border-width:3px;box-shadow:4px 4px 0 #0e0820}
