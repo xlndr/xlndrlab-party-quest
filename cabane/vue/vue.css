@@ -1,0 +1,37 @@
+/* Mise en page de la vue. Aucune dépendance de thème : tout passe par les jetons --xk-*. Pas d'animation. */
+*{box-sizing:border-box}
+body{margin:0;background:var(--xk-fond);color:var(--xk-texte);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.page{max-width:760px;margin:0 auto;padding:0 14px 56px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+h1{font-size:1.4rem;line-height:1.2;margin:18px 0 2px}
+h2{font-size:1.05rem;margin:26px 0 8px;color:var(--xk-discret);text-transform:uppercase;letter-spacing:.04em}
+.sous{color:var(--xk-discret);margin:0;font-size:.9rem}
+.bandeau{background:var(--xk-accent-4);color:#fff;padding:8px 14px;text-align:center;font-size:.9rem}
+.bandeau b{font-weight:700}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.carte{background:var(--xk-papier);border:1px solid var(--xk-trait);border-radius:10px;padding:12px}
+.carte h3{margin:0;font-size:1rem}
+.role{color:var(--xk-discret);font-size:.85rem}
+.bulle{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--xk-fond);font-size:.9rem;overflow-wrap:anywhere}
+.pastille{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.s-idee{color:var(--xk-accent-2)}.s-a-faire{color:var(--xk-accent-3)}.s-en-cours{color:var(--xk-accent)}
+.s-attend{color:var(--xk-accent-4)}.s-bloque{color:var(--xk-alerte)}.s-livre{color:var(--xk-succes)}
+.e-actif{color:var(--xk-succes)}.e-repos{color:var(--xk-accent-3)}.e-attend{color:var(--xk-accent-4)}.e-bloque{color:var(--xk-alerte)}
+.filtres{display:flex;flex-wrap:wrap;gap:8px}
+.filtres button{font:inherit;min-height:44px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--xk-trait);background:var(--xk-papier);color:var(--xk-texte);cursor:pointer}
+.filtres button[aria-pressed="true"]{border-color:var(--xk-accent);box-shadow:inset 0 0 0 1px var(--xk-accent);font-weight:700}
+.filtres .n{font-weight:700;margin-left:4px}
+.liste{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.tache{background:var(--xk-papier);border:1px solid var(--xk-trait);border-left-width:5px;border-radius:10px;padding:10px 12px}
+.tache.s-idee{border-left-color:var(--xk-accent-2)}.tache.s-a-faire{border-left-color:var(--xk-accent-3)}.tache.s-en-cours{border-left-color:var(--xk-accent)}
+.tache.s-attend{border-left-color:var(--xk-accent-4)}.tache.s-bloque{border-left-color:var(--xk-alerte)}.tache.s-livre{border-left-color:var(--xk-succes)}
+.tache .t{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+.tache .titre{font-weight:600;overflow-wrap:anywhere;color:var(--xk-texte)}
+.meta{color:var(--xk-discret);font-size:.85rem;margin-top:4px}
+.note{font-size:.9rem;margin-top:4px;overflow-wrap:anywhere;color:var(--xk-texte)}
+a{color:var(--xk-accent)}
+.journal{list-style:none;margin:0;padding:0}.journal li{padding:8px 0;border-top:1px solid var(--xk-trait)}
+.journal time{color:var(--xk-discret);font-size:.85rem;margin-right:6px}
+table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid var(--xk-trait)}td+td{text-align:right}
+.erreur{background:var(--xk-papier);border:2px solid var(--xk-alerte);border-radius:10px;padding:12px;margin-top:20px}
+.vide{color:var(--xk-discret)}
+:focus-visible{outline:3px solid var(--xk-accent);outline-offset:2px}
