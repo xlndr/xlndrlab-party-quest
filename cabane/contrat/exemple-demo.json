@@ -1,0 +1,32 @@
+{
+  "format": "cabane/v1",
+  "genere": "2026-12-18",
+  "espace": { "nom": "Atelier Lumen (démo)", "theme": "entreprise-sobre", "demo": true, "langue": "fr" },
+  "equipe": [
+    { "id": "ines", "nom": "Inès", "role": "Cheffe de projet", "etat": "actif", "bulle": "Je valide le devis du site avant midi." },
+    { "id": "malo", "nom": "Malo", "role": "Développeur", "etat": "actif", "bulle": "Page de connexion en cours." },
+    { "id": "sana", "nom": "Sana", "role": "Graphiste", "etat": "attend", "bulle": "J'attends les photos du client." },
+    { "id": "theo", "nom": "Théo", "role": "Rédacteur", "etat": "bloque", "bulle": "Bloqué : pas d'accès au blog." },
+    { "id": "lea", "nom": "Léa", "role": "Comptabilité", "etat": "repos" }
+  ],
+  "projets": [
+    { "id": "site-boulangerie", "nom": "Site de la boulangerie", "description": "Refonte du site vitrine, version mobile d'abord." },
+    { "id": "appli-livraison", "nom": "Appli de livraison", "description": "Prototype pour 3 commerces du quartier." },
+    { "id": "newsletter", "nom": "Newsletter mensuelle" }
+  ],
+  "taches": [
+    { "id": "t-001", "titre": "Valider le devis du site", "statut": "en-cours", "projet": "site-boulangerie", "equipe": "ines", "echeance": "2026-12-18" },
+    { "id": "t-002", "titre": "Page de connexion", "statut": "en-cours", "projet": "appli-livraison", "equipe": "malo", "echeance": "2027-01-08" },
+    { "id": "t-003", "titre": "Maquette de la page d'accueil", "statut": "attend", "projet": "site-boulangerie", "equipe": "sana", "note": "En attente des photos du client." },
+    { "id": "t-004", "titre": "Article de janvier", "statut": "bloque", "projet": "newsletter", "equipe": "theo", "note": "Accès au blog à redemander." },
+    { "id": "t-005", "titre": "Facture de décembre", "statut": "a-faire", "equipe": "lea", "echeance": "2026-12-31" },
+    { "id": "t-006", "titre": "Idée : programme de fidélité", "statut": "idee", "projet": "appli-livraison" },
+    { "id": "t-007", "titre": "Logo et charte de couleurs", "statut": "livre", "projet": "site-boulangerie", "equipe": "sana", "lien": "https://exemple.org/charte" },
+    { "id": "t-008", "titre": "Choisir l'hébergement", "statut": "livre", "projet": "site-boulangerie", "equipe": "malo" }
+  ],
+  "journal": [
+    { "date": "2026-12-17", "qui": "sana", "texte": "Logo et charte livrés et validés par le client." },
+    { "date": "2026-12-18", "qui": "theo", "texte": "Article de janvier bloqué : il manque l'accès au blog." }
+  ],
+  "budget": { "devise": "EUR", "lignes": [ { "libelle": "Hébergement (annuel)", "montant": 120 }, { "libelle": "Licences logicielles", "montant": 340 } ] }
+}
