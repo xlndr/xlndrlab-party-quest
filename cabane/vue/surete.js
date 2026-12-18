@@ -27,6 +27,18 @@
     return n;
   }
 
+  const NS_SVG = 'http://www.w3.org/2000/svg';
+  /** Élément SVG : attributs en liste blanche (formes, couleurs par classe, texte). Aucun lien, aucun on*. */
+  function svg(doc, balise, attributs, ...enfants) {
+    const n = doc.createElementNS(NS_SVG, balise);
+    for (const [k, v] of Object.entries(attributs || {})) {
+      if (!/^(class|x|y|width|height|viewBox|role|aria-label|aria-hidden|text-anchor|font-size|shape-rendering|preserveAspectRatio)$/.test(k)) continue;
+      n.setAttribute(k, String(v));
+    }
+    for (const e of enfants) n.appendChild(typeof e === 'object' && e !== null ? e : doc.createTextNode(String(e)));
+    return n;
+  }
+
   /** Lien sûr : renvoie un <a> si l'URL est en https, sinon un simple <span> avec le texte. */
   function lien(doc, url, texte) {
     return Contrat.lienHttps(url) === null ? el(doc, 'span', {}, texte) : el(doc, 'a', { href: url, target: '_blank' }, texte);
@@ -35,5 +47,5 @@
   /** Politique CSP à servir avec la vue (Caddy sur le VPS). Pas de script ni de style en ligne. */
   const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 
-  return { esc, el, lien, CSP };
+  return { esc, el, svg, lien, CSP };
 });

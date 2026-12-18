@@ -2,3 +2,4 @@ node_modules/
 .DS_Store
 *.keystore
 *.jks
+cabane/vue/cabane-demo.html

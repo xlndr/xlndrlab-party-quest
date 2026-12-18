@@ -1,0 +1,23 @@
+/* Thème « entreprise sobre » : thème par défaut du SaaS La Cabane (B2B). Jetons --xk-* du kit commun. */
+:root[data-xk-theme="entreprise-sobre"] {
+  --xk-fond: #f4f5f7;
+  --xk-fond-2: #ffffff;
+  --xk-encre: #1f2933;
+  --xk-texte: #1f2933;
+  --xk-papier: #ffffff;
+  --xk-accent: #2b5fd9;
+  --xk-accent-2: #7a4fd1;
+  --xk-accent-3: #5b6b7c;
+  --xk-accent-4: #c26a00;
+  --xk-succes: #1c7c4a;
+  --xk-alerte: #b3261e;
+  --xk-discret: #5b6b7c;
+  --xk-trait: #d5d9df;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-xk-theme="entreprise-sobre"] {
+    --xk-fond: #14181d; --xk-fond-2: #1e242b; --xk-encre: #e8ebef; --xk-texte: #e8ebef; --xk-papier: #1e242b;
+    --xk-accent: #7fa3ff; --xk-accent-2: #b79cff; --xk-accent-3: #9aa7b5; --xk-accent-4: #f0a64a;
+    --xk-succes: #5fd394; --xk-alerte: #ff8a80; --xk-discret: #9aa7b5; --xk-trait: #333b44;
+  }
+}
