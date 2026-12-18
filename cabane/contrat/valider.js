@@ -16,16 +16,30 @@
   const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
   const COULEUR = /^#[0-9a-fA-F]{6}$/;
   // eslint-disable-next-line no-control-regex
-  const CONTROLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
+  const CONTROLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u061C\u200B-\u200F\u2028\u2029\u202A-\u202E\u2066-\u2069\uFEFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
   // Motifs de secret (repris de brainops-grimoire.py) + données sensibles demandées par la revue cyber (constat 7).
   const SENSIBLE = [
-    ['secret', /(password|mot de passe\s*[:=]|api[_-]?key|secret\s*[:=]|token\s*[:=]|-----BEGIN|AGE-SECRET-KEY|sk-[A-Za-z0-9]{20,})/i],
+    ['secret', /(\bpasswords?\b|mot de passe\s*[:=]|\bmdp\s*[:=]|api[ _-]?key|cl[ée] api|secret\s*[:=]|token\s*[:=]|\bbearer\s+[A-Za-z0-9._-]{8,}|-----BEGIN|AGE-SECRET-KEY|sk-[A-Za-z0-9]{20,}|\bghp_[A-Za-z0-9]{20,}|\bAKIA[0-9A-Z]{16}\b)/i],
     ['e-mail', /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/],
-    ['adresse IP', /\b(?:\d{1,3}\.){3}\d{1,3}\b/],
-    ['IBAN', /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b/],
+    ['adresse IP', /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.]\d|\d)/],
     ['SIREN/SIRET', /\b(?:siren|siret)\b\D{0,5}\d[\d\s]{7,15}\d/i],
-    ['URL d\'administration', /\/admin\b/i],
+    ['URL d\'administration', /https?:\/\/\S*\/admin\b/i],
   ];
+
+  /** IBAN : forme + clé mod 97 (évite de bloquer les références produit de forme proche). */
+  function contientIban(v) {
+    const re = /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b/g;
+    let m;
+    while ((m = re.exec(v))) {
+      const x = m[0].replace(/\s/g, '');
+      if (x.length < 15 || x.length > 34) continue;
+      const n = (x.slice(4) + x.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55);
+      let r = 0;
+      for (const ch of n) r = (r * 10 + Number(ch)) % 97;
+      if (r === 1) return true;
+    }
+    return false;
+  }
 
   function dateValide(s) {
     if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
@@ -63,6 +77,7 @@
       const brut = multiligne ? v.replace(/\n/g, ' ') : v;
       if (CONTROLE.test(brut) || (!multiligne && /[\n\r]/.test(v))) { err(chemin, 'caractère de contrôle interdit'); return false; }
       if (opt.refuserSensible) for (const [nom, re] of SENSIBLE) if (re.test(v)) { err(chemin, 'donnée sensible refusée (' + nom + ')'); return false; }
+      if (opt.refuserSensible && contientIban(v)) { err(chemin, 'donnée sensible refusée (IBAN)'); return false; }
       return true;
     }
     function id(v, chemin) {
@@ -137,7 +152,10 @@
         if ('projet' in t && !idsProjets.has(t.projet)) err(c + '.projet', 'projet inconnu');
         if ('equipe' in t && !idsEquipe.has(t.equipe)) err(c + '.equipe', 'membre inconnu');
         if ('echeance' in t && !dateValide(t.echeance)) err(c + '.echeance', 'date AAAA-MM-JJ valide attendue');
-        if ('lien' in t && lienHttps(t.lien) === null) err(c + '.lien', 'lien https:// uniquement');
+        if ('lien' in t) {
+          if (lienHttps(t.lien) === null) err(c + '.lien', 'lien https:// uniquement');
+          else if (opt.refuserSensible && (SENSIBLE[0][1].test(t.lien) || SENSIBLE[1][1].test(t.lien) || SENSIBLE[4][1].test(t.lien) || /\/\/(localhost|127\.|10\.|192\.168\.)/i.test(t.lien))) err(c + '.lien', 'donnée sensible refusée (secret, e-mail, adresse interne ou /admin dans le lien)');
+        }
       });
       uniques(donnees.taches, '$.taches', 'id');
     }

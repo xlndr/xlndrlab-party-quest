@@ -15,7 +15,7 @@
   function el(doc, balise, attributs, ...enfants) {
     const n = doc.createElement(balise);
     for (const [k, v] of Object.entries(attributs || {})) {
-      if (/^on/i.test(k) || k === 'style' || k === 'srcdoc') continue;
+      if (!/^(class|id|role|title|lang|target|href|src|alt|aria-[a-z-]+|data-[a-z0-9-]+)$/.test(k)) continue; // liste blanche
       if (k === 'href' || k === 'src') {
         const u = Contrat.lienHttps(v);
         if (u === null) continue;
@@ -23,7 +23,7 @@
         if (k === 'href') n.setAttribute('rel', 'noopener noreferrer');
       } else n.setAttribute(k, String(v));
     }
-    for (const e of enfants) n.appendChild(typeof e === 'string' ? doc.createTextNode(e) : e);
+    for (const e of enfants) n.appendChild(typeof e === 'object' && e !== null ? e : doc.createTextNode(String(e)));
     return n;
   }
 

@@ -55,6 +55,32 @@ test('données sensibles refusées (secret, e-mail, IP, IBAN, SIREN, /admin)', (
   assert.equal(C.valider(d, { refuserSensible: false }).ok, true);
 });
 
+test('liens : secrets, e-mails, adresses internes et /admin refusés', () => {
+  for (const u of ['https://x.fr/?token=abc', 'https://x.fr/?api_key=1', 'https://x.fr/a@b.fr', 'https://127.0.0.1/p', 'https://localhost/p', 'https://x.fr/admin']) {
+    const d = demo(); d.taches[0].lien = u; refuse(d, '$.taches[0].lien', 'sensible');
+  }
+});
+
+test('secrets usuels supplémentaires refusés', () => {
+  for (const t of ['mdp: hunter2', 'clé API abc', 'Bearer eyJhbGciOiJI', 'ghp_abcdefghijklmnopqrstuvwxyz0123', 'AKIAIOSFODNN7EXAMPLE', 'api key 1']) {
+    const d = demo(); d.equipe[0].bulle = t; refuse(d, '$.equipe[0].bulle', 'sensible');
+  }
+});
+
+test('faux positifs évités : référence produit, version, rôle admin', () => {
+  for (const t of ['Réf. commande FR12 ABCD EFGH IJKL', 'Version 1.2.3.4.5', 'Préparer le rôle user/admin', 'Version 300.2.3.4']) {
+    const d = demo(); d.equipe[0].bulle = t; assert.equal(C.valider(d).ok, true, t);
+  }
+  const d = demo(); d.equipe[0].bulle = 'IBAN FR7630006000011234567890189'; refuse(d, '$.equipe[0].bulle', 'sensible');
+});
+
+test('caractères invisibles et séparateurs refusés', () => {
+  for (const c of ['\u200E', '\u2028', '\u0085', '\uFEFF', '\u200B', '\uD800']) {
+    const d = demo(); d.taches[0].titre = 'a' + c + 'b'; refuse(d, '$.taches[0].titre', 'contrôle');
+  }
+  const d = demo(); d.taches[0].titre = 'Café 😀 ok'; assert.equal(C.valider(d).ok, true);
+});
+
 test('références, doublons et dates', () => {
   let d = demo(); d.taches[1].id = d.taches[0].id; refuse(d, '$.taches[1].id', 'double');
   d = demo(); d.taches[0].projet = 'fantome'; refuse(d, '$.taches[0].projet', 'inconnu');
@@ -99,6 +125,7 @@ test('el() : texte en nœud texte, on* et style ignorés, href https seulement',
   const doc = fauxDoc();
   const n = S.el(doc, 'div', { onclick: 'x()', style: 'x', class: 'c' }, '<script>alert(1)</script>');
   assert.deepEqual(n.attrs, { class: 'c' });
+  assert.deepEqual(S.el(doc, 'a', { formaction: 'x', srcset: 'y', 'data-k': 'v' }, 5).attrs, { 'data-k': 'v' });
   assert.deepEqual(n.kids, [{ texte: '<script>alert(1)</script>' }]);
   assert.equal(S.el(doc, 'a', { href: 'javascript:alert(1)' }, 't').attrs.href, undefined);
   const a = S.lien(doc, 'https://exemple.org', 'ok');
