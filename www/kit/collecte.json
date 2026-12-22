@@ -2,7 +2,7 @@
  "format": "xlndr-collecte/v1",
  "app": "party-quest",
  "nom": "Party Quest",
- "version": 2,
+ "version": 3,
  "envoi_auto_n1": true,
  "note": "Copie serveur du kit/collecte.json de l'app. Collecte de niveau 1 activée avec l'accord du pilote le 15/12/2026 (T-191). Un envoi par téléphone et par semaine terminée.",
  "donnees": [

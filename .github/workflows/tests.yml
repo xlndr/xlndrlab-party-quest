@@ -9,7 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node --test test/*.test.js
       - run: node www/kit/outils/index-themes.js --verifier
+      - run: node www/kit/outils/droits.js --verifier
+      - run: node www/kit/outils/heritage.js
+      - if: github.event_name == 'pull_request'
+        run: node www/kit/outils/voie.js --base "origin/${{ github.base_ref }}"

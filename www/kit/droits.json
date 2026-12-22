@@ -1,0 +1,17 @@
+{
+ "format": "xlndr-droits/v1",
+ "app": "party-quest",
+ "nom": "Party Quest",
+ "avantages": [
+  { "objet": "limite:cartes", "nom": "Cartes illimitées", "depuis": "0.1.0", "premium": true },
+  { "objet": "pack:qui-trash", "nom": "Qui pourrait… · pack Trash", "depuis": "0.1.0", "premium": true },
+  { "objet": "pack:qui-couple", "nom": "Qui pourrait… · pack Couple", "depuis": "0.1.0", "premium": true },
+  { "objet": "pack:qui-entre-collegues", "nom": "Qui pourrait… · pack Entre collègues", "depuis": "0.1.0", "premium": true },
+  { "objet": "pack:jamais-trash", "nom": "Je n'ai jamais · pack Trash", "depuis": "0.1.0", "premium": true },
+  { "objet": "pack:jamais-voyage", "nom": "Je n'ai jamais · pack Voyage", "depuis": "0.1.0", "premium": true },
+  { "objet": "pack:av-hardcore", "nom": "Action ou Vérité · pack Hardcore", "depuis": "0.1.0", "premium": true },
+  { "objet": "pack:av-couple", "nom": "Action ou Vérité · pack Couple", "depuis": "0.1.0", "premium": true },
+  { "objet": "theme:game-boy", "nom": "Thème Vert de poche", "depuis": "0.1.0", "premium": false },
+  { "objet": "theme:pastel", "nom": "Thème Pastel", "depuis": "0.1.0", "premium": false }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "format": "xlndr-app/v1",
+ "app": "party-quest",
+ "nom": "Party Quest",
+ "version": "0.3.5",
+ "adresse": "party-quest.xlndrlab.online",
+ "origines": [
+  "https://party-quest.xlndrlab.online"
+ ],
+ "theme": "party-quest",
+ "accent": "#ffd34e",
+ "options": [
+  "son"
+ ],
+ "son": {
+  "piste": "lanterne",
+  "bouton": "#bSound"
+ },
+ "exceptions": [
+  {
+   "piece": "consentement",
+   "raison": "Party Quest n'a que des totaux anonymes (niveau 1), sans rien à accepter. À revoir avec le pilote : il veut le consentement dans chaque app."
+  },
+  {
+   "piece": "installation",
+   "raison": "App sortie avant le socle, sans invitation iPhone. À ajouter à la prochaine version de l'app."
+  },
+  {
+   "piece": "branchement",
+   "raison": "App sortie avant le socle : elle branche elle-même compte, pixous et thèmes. À remplacer à la prochaine version de l'app."
+  }
+ ],
+ "passe": {
+  "ordre": 1
+ }
+}

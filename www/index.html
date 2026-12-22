@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Party Quest – MVP</title>
 <!-- Kit commun xlndr lab : thème (DA) choisi dans kit/themes/<id>/, saison, son. Changer de DA = changer data-theme. -->
-<script src="kit/modules/saison.js"></script>
-<script src="kit/xlndr-kit.js" data-app="party-quest" data-theme="party-quest"></script>
-<script src="kit/modules/xlndr-son.js" data-piste="lanterne" data-bouton="#bSound" defer></script>
-<script src="xlndr-compte.js" defer></script>
-<script src="kit/modules/xlndr-pixous.js" defer></script>
-<script src="kit/modules/xlndr-labo.js" data-app="party-quest" defer></script>
+<!-- socle:scripts:debut (posé par le socle, ne pas modifier ici) -->
+<script src="kit/modules/saison.js?v=cc540519"></script>
+<script src="kit/xlndr-kit.js?v=c3e05f47" data-app="party-quest" data-theme="party-quest"></script>
+<script src="xlndr-compte.js?v=98122feb" defer></script>
+<script src="kit/droits.js?v=2d9ee02e" defer></script>
+<script src="kit/modules/droits-calcul.js?v=b21f5e93" defer></script>
+<script src="kit/modules/xlndr-droits.js?v=a1ecc0c1" defer></script>
+<script src="kit/modules/xlndr-labo.js?v=af93bab4" data-app="party-quest" defer></script>
+<script src="kit/modules/xlndr-son.js?v=fdc19d37" data-piste="lanterne" data-bouton="#bSound" defer></script>
+<!-- socle:scripts:fin -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1036">
 <link rel="icon" href="icon-192.png">
@@ -131,7 +135,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.3.4 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.3.5 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -296,7 +300,7 @@ function tw(el,text){el.textContent='';let i=0;clearInterval(el._t);el._t=setInt
 (function(){const k=$('#kofi');if(KOFI_URL&&!IS_ANDROID_APP){k.href=KOFI_URL;k.hidden=false;k.onclick=e=>{e.stopPropagation();logEv('kofi_clic')}}})();
 $('#legal').onclick=e=>e.stopPropagation();
 $('#retour').onclick=e=>e.stopPropagation();
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!IS_ANDROID_APP)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!IS_ANDROID_APP)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 $('#title').onclick=()=>{SFX.select();if(st.players.length>=2){show('hub');startHub()}else{renderSetup();show('setup')}};
 
 /* ============ JOUEURS ============ */
@@ -329,21 +333,22 @@ const tranche=(n,t)=>{for(const [a,b] of t)if(n>=a&&n<=b)return a+'-'+(b===Infin
 function appliquerReglages(r){const v=r&&r.cartes_gratuites;if([8,12,20].includes(v)&&st.freeLimit!==v){st.freeLimit=v;save()}}
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrLabo)return;appliquerReglages(XlndrLabo.connus());XlndrLabo.reglages().then(appliquerReglages)});
 /* Compte xlndr lab (facultatif) : premium donné par l'admin, règle I-044 (contenu sorti au plus tard en v0.1.6). */
-const PREM=()=>!!(window.XlndrCompte&&XlndrCompte.aAcces('0.1.0'));
+const PREM=()=>!!window.XlndrPixous&&Object.values(XlndrPixous.droits()).includes('premium');
 function updCompte(){const b=$('#bCompte');if(!b||!window.XlndrCompte)return;b.textContent=PREM()?'Premium':'Compte'}
 $('#bCompte').onclick=()=>{SFX.select();if(window.XlndrCompte)XlndrCompte.ouvrir()};
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').hidden=true;return}XlndrCompte.init({app:'party-quest',nom:'Party Quest',accent:'#ffd34e',onChange:updCompte})});
 /* Pixous (kit commun) : le solde s'affiche pour une personne connectée qui en a. Rien n'est payant tant qu'aucune offre n'est ouverte côté serveur. */
-addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>{document.body.classList.toggle('px-on',!$('#bPixous').hidden);pxThemes()}})});
+addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>{document.body.classList.toggle('px-on',!$('#bPixous').hidden);pxThemes();updCompte()}})});
 /* Thèmes (kit commun) : un thème payant non possédé ouvre la fenêtre d'achat factice (mode mesure). */
 $('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteur()};
 /* Objets payants en pixous : « pack:<jeu>-<pack> » et « theme:<id> ». Sans offre ouverte côté serveur, rien ne change. */
 function pxObjet(type,nom){return type+':'+String(nom).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+/* Tous les droits (premium, achats, avantages offerts) passent par pxPossede : un seul calcul, d'après kit/droits.json. */
 const pxOffre=o=>window.XlndrPixous?XlndrPixous.offre(o):null,pxPossede=o=>!!(window.XlndrPixous&&XlndrPixous.possede(o));
 /* Un thème débloqué en pixous sur un autre appareil est rendu au kit dès que le compte est lu. */
 function pxThemes(){if(!window.XlndrPixous||!window.XK)return;XlndrPixous.etat().deblocages.forEach(d=>{if(d.app==='party-quest'&&d.objet.indexOf('theme:')===0)XK.debloquer(d.objet.slice(6))});
-  /* Thèmes offerts à la main : prêtés tant que l'avantage est là (retiré par l'admin, rendu ou déconnecté : le thème se referme). */
-  if(XK.preter&&XlndrPixous.cadeaux)XK.preter(XlndrPixous.cadeaux().map(d=>d.objet).filter(o=>o.indexOf('theme:')===0&&pxPossede(o)).map(o=>o.slice(6)))}
+  /* Thèmes offerts ou compris dans le premium : prêtés tant que le droit est là (retiré par l'admin, rendu ou déconnecté : le thème se referme). */
+  if(XK.preter)XK.preter(Object.entries(XlndrPixous.droits()).filter(([o,r])=>o.indexOf('theme:')===0&&r!=='achat').map(([o])=>o.slice(6)))}
 addEventListener('xk-achat',e=>{const id=e.detail.id,o=pxObjet('theme',id);logEv('theme_lock',id);
   if(pxPossede(o)){pxThemes();XK.choisir(id);return}
   if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('theme_pixous',id);XK.debloquer(id);XK.choisir(id)}});return}
@@ -447,11 +452,11 @@ function closeMode(){
   if(c.cards>=3&&!MODES[c.id].noRate)askRating(c.id);
 }
 function countCard(noPay){cur.cards++;M(cur.id).cards++;save();
-  if(!noPay&&!cur.unlocked&&!PREM()&&!pxPossede('limite:cartes')&&cur.cards===st.freeLimit+1){paywall('limite',()=>{});return false}return true}
+  if(!noPay&&!cur.unlocked&&!pxPossede('limite:cartes')&&cur.cards===st.freeLimit+1){paywall('limite',()=>{});return false}return true}
 function deckFor(id){const fr=CARDS[id].free;return shuffle(cur.pack==='Gratuit'?fr:(CARDS[id].packs[cur.pack]||fr))}
 function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
-  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!PREM()&&!acquis;b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
+  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!acquis;b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
     b.onclick=()=>{if(!locked){cur.pack=n;onChange();return}logEv('pack_lock',id+':'+n);
       /* offre ouverte en pixous : vrai déblocage, gardé dans le compte. Sinon la fenêtre de mesure d'avant. */
       if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('pack_pixous',id+':'+n);cur.pack=n;onChange()}});return}
@@ -542,9 +547,9 @@ function modeSons(){
 
 /* ============ PAYWALL FACTICE + PUB ============ */
 function paywall(ctxName,onDone,packName,item){
-  if(PREM()&&!item){ // premium : pas de fausse porte, on débloque ce qui existe déjà
+  if(PREM()&&!item){ // premium : pas de fausse porte
     if(ctxName==='boutique'){XlndrCompte.ouvrir();return}
-    if(ctxName==='limite'||(ctxName.startsWith('pack:')&&ctxName!=='pack:sons')){if(cur)cur.unlocked=true;onDone&&onDone();return}
+    if(ctxName==='limite'||(ctxName.startsWith('pack:')&&ctxName!=='pack:sons')){modal(`<div class="big">PAS COMPRIS</div><div style="font-size:17px;line-height:1.35;text-align:center">Cet avantage n'est pas dans ton premium.</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=closeModal;return}
     modal(`<div class="big">BIENTÔT ★</div><div style="font-size:17px;line-height:1.35;text-align:center">Ça n'existe pas encore. Merci d'être premium !</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=closeModal;return}
   st.paywall.views++;st.paywall.byCtx[ctxName]=(st.paywall.byCtx[ctxName]||0)+1;save();LB('paywall_vues');
   const P=PRICES[st.variant];SFX.piece();
