@@ -1,13 +1,13 @@
 {
  "format": "xlndr-socle-pose/v1",
- "version": "1.1.0",
+ "version": "1.1.1",
  "fichiers": {
   "kit/VERSION": "1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9",
   "kit/LISEZMOI.md": "9bd78bd5ec825c3c0ddc853a8c2d434b8d4252c5425ac2b3d316d4c42339020c",
   "kit/outils/index-themes.js": "dab9bd170397ff5a81c59d0319891a02f5313b63cb7607a8839f10abdf6bd99a",
   "kit/outils/droits.js": "33c124102d8a3f8bb5f16ba03d2609a1d2267038f4f1b0f122e0a81789741e71",
   "kit/outils/heritage.js": "935baf7834cc30756531cd202b7c6f7b5766b7f7ca530a1a21ba64bd1bed8740",
-  "kit/outils/voie.js": "a50fce743dc5b9cbd49048ae5b57931ff2e5916a104cae01e40f3c771b1cbdd1",
+  "kit/outils/voie.js": "e48847479d782130e2308b884d281b4e8939bf310e8039438a137206c1073a3b",
   "kit/themes/noel/theme.json": "59e7151b207b60f3864f680500ef8d962f696b060c9a443654ef9cb3d2163f59",
   "kit/themes/noel/theme.css": "d2f709ef4e2cd20beb9ba429d8a65d263763676e1cbc4a8c7d19a11f0f532391",
   "kit/themes/pastel/theme.json": "9c42a7a8fc84cadef742ae40b3a55e4d969a0ccbf2455c58998578965362ac62",

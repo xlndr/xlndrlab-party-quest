@@ -128,7 +128,9 @@ if (require.main === module) {
   const opt = n => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1]; };
   const type = opt('--type') || (fs.existsSync('app/pb_hooks') ? 'compte' : fs.existsSync('socle.json') ? 'socle' : 'app');
   if (!REGLES[type]) { console.error('type inconnu : ' + type); process.exit(2); }
+  if (execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()) { console.error('❌ Des changements ne sont pas enregistrés dans git (commit) : la voie ne les verrait pas.'); process.exit(1); }
   const changements = lireGit(opt('--base') || 'origin/main'), r = classer(type, changements);
+  if (!changements.length) { console.error('❌ Aucun changement trouvé : rien à classer.'); process.exit(1); }
   if (process.argv.includes('--json')) console.log(JSON.stringify(r));
   else {
     const utiles = r.raisons.filter(x => x.voie === r.voie), groupes = {}; utiles.forEach(x => (groupes[x.dit] = groupes[x.dit] || []).push(x.fichier));
