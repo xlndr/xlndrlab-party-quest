@@ -72,6 +72,16 @@ let pb, nav;
     // 5. Tout retirer depuis l'atelier
     await ad.click('tr[data-droits] >> text=Tout retirer'); await ad.waitForFunction(() => !document.querySelector('tr[data-droits] input:checked'));
     await ouvrir(); assert.strictEqual(await a('limite:cartes'), false); assert.notStrictEqual(await theme(), 'pastel'); assert.strictEqual(await bloque(), true);
+    // 5 bis. Acheté en pixous : marqué « Payé », pas de case à décocher, « Tout retirer » n'y touche pas ; retrait exceptionnel avec raison
+    await api('POST', '/api/pixous/admin/donner', { user: lea.record.id, montant: 200, cle: 'droits-nav-' + cle }, adm);
+    assert.strictEqual((await api('POST', '/api/pixous/debloquer', { app: 'party-quest', objet: 'pack:qui-trash', prix: 200 }, lea.token)).status, 200);
+    await ad.reload(); await ad.click('#lignes tr:has-text("lea@exemple.fr") >> text=Avantages'); await ad.click('tr[data-droits] >> text=Donner « Confort »'); await ad.waitForSelector('tr[data-droits] >> text=Tout retirer');
+    const paye = ad.locator('tr[data-droits] .payee'); assert.strictEqual(await paye.count(), 1); assert.strictEqual(await paye.locator('input[type=checkbox]').count(), 0);
+    await paye.locator('summary').click(); await cap(ad, 'atelier-paye-' + cle);
+    await ad.click('tr[data-droits] >> text=Tout retirer'); await ad.waitForFunction(() => !document.querySelector('tr[data-droits] input:checked'));
+    await ouvrir(); assert.ok(await a('pack:qui-trash'), 'achat gardé');
+    await paye.locator('summary').click(); await paye.locator('input').fill('essai'); await paye.locator('text=Retirer et rendre 200 pixous').click(); await ad.waitForFunction(() => !document.querySelector('.payee'));
+    await ouvrir(); assert.strictEqual(await a('pack:qui-trash'), false); await api('POST', '/api/pixous/admin/donner', { user: lea.record.id, montant: -200, cle: 'droits-nav-fin-' + cle }, adm);
     // 6. Niveau créé puis supprimé dans l'atelier
     await ad.click('#drNiveaux summary'); const f = ad.locator('#drNiveaux details form'); await f.locator('input[aria-label]').fill('Essai ' + cle); await f.locator('.case', { hasText: 'Thème Pastel' }).click(); await f.locator('text=Créer le niveau').click();
     await ad.waitForFunction(n => [...document.querySelectorAll('#drNiveaux > form input[aria-label]')].some(i => i.value === n), 'Essai ' + cle);
