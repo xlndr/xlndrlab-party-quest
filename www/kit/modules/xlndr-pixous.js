@@ -1,4 +1,4 @@
-/* xlndr lab · kit commun · module « Pixous » v0.1.0 (identique dans chaque app).
+/* xlndr lab · kit commun · module « Pixous » v0.2.0 (identique dans chaque app).
  * Les pixous sont la monnaie des apps xlndr lab. Ils ne s'achètent pas : ils sont offerts (mode mesure, avant le SIREN).
  * Tout le calcul se fait sur le serveur du compte : ce module demande, affiche, et garde une copie pour le hors-ligne.
  * Il s'appuie sur xlndr-compte.js (v0.2.0 ou plus, fonction appelAuth) et ne lit jamais le jeton lui-même.
@@ -12,13 +12,16 @@
  *   XlndrPixous.debloquer('pack:soiree'); // fenêtre de confirmation puis appel serveur ; promesse -> true si débloqué
  *   XlndrPixous.ouvrir();                 // fenêtre « Mes pixous » (solde et historique)
  *   XlndrPixous.badge(bouton);            // affiche le solde dans ce bouton, caché tant qu'il n'y a rien à montrer
+ *   XlndrPixous.cadeaux();                // avantages offerts à la main par l'admin dans cette app (droits à la carte), même « rendus »
+ * v0.2.0 : possede() est vrai aussi pour un avantage offert, sauf si la personne a rendu ses cadeaux (« Rendre mon premium »).
+ *          Les achats en pixous ne sont jamais cachés. Un avantage offert peut être retiré par l'admin.
  * Un objet sans offre ouverte n'est pas payant : l'app le laisse ouvert comme avant.
  */
 (function () {
   'use strict';
   var CLE = 'xlndr_pixous_v1';
   var cfg = { app: '', nom: 'cette app', onChange: null };
-  var vide = function () { return { qui: '', solde: 0, deblocages: [], offres: [], mouvements: [] }; };
+  var vide = function () { return { qui: '', solde: 0, deblocages: [], offerts: [], offres: [], mouvements: [] }; };
   var API = window.XLNDR_COMPTE_API || 'https://compte.xlndrlab.online'; // surcharge réservée aux tests
   var d = lire(), ecouteurs = [], badges = [], enCours = null, pourQui = '';
   var C = function () { return window.XlndrCompte; };
@@ -31,6 +34,7 @@
       var j = JSON.parse(localStorage.getItem(CLE)) || {}, n = vide();
       n.qui = typeof j.qui === 'string' ? j.qui : ''; n.solde = j.solde | 0;
       if (Array.isArray(j.deblocages)) n.deblocages = j.deblocages.filter(function (x) { return x && typeof x.objet === 'string'; });
+      if (Array.isArray(j.offerts)) n.offerts = j.offerts.filter(function (x) { return x && typeof x.objet === 'string'; });
       if (Array.isArray(j.offres)) n.offres = j.offres.filter(function (x) { return x && typeof x.objet === 'string'; });
       return n;
     } catch (e) { return vide(); }
@@ -39,7 +43,7 @@
   function sansCompte() { var n = vide(); n.offres = d.offres; return n; }
   function ecrire(n) {
     d = n;
-    try { if (n.qui || n.offres.length) localStorage.setItem(CLE, JSON.stringify({ qui: n.qui, solde: n.solde, deblocages: n.deblocages, offres: n.offres })); else localStorage.removeItem(CLE); } catch (e) {}
+    try { if (n.qui || n.offres.length) localStorage.setItem(CLE, JSON.stringify({ qui: n.qui, solde: n.solde, deblocages: n.deblocages, offerts: n.offerts, offres: n.offres })); else localStorage.removeItem(CLE); } catch (e) {}
     prevenir();
   }
   function etat() { return { connecte: !!moiEmail(), solde: solde(), offres: offres(), deblocages: d.deblocages.slice() }; }
@@ -56,13 +60,18 @@
   function offre(objet) { var l = offres(); for (var i = 0; i < l.length; i++) if (l[i].objet === objet) return l[i]; return null; }
   function possede(objet) {
     if (!aMoi()) return false;
-    return d.deblocages.some(function (x) { return x.app === cfg.app && x.objet === objet; });
+    return d.deblocages.some(function (x) { return x.app === cfg.app && x.objet === objet; }) || (!caches() && offert(objet));
   }
+  // Avantages offerts à la main : à part des achats, pour pouvoir être rendus par la personne ou retirés par l'admin.
+  function cadeaux() { return aMoi() ? d.offerts.filter(function (x) { return x.app === cfg.app; }) : []; }
+  function offert(objet) { return cadeaux().some(function (x) { return x.objet === objet; }); }
+  function caches() { var e = C() && C().etat(); return !!(e && e.cadeauxRendus); }
 
-  function recu(m, sol, debl, off, mouv) {
+  function recu(m, sol, debl, off, mouv, cad) {
     // les offres des autres apps déjà connues sont gardées ; celles de cette app sont remplacées
+    if (m && Array.isArray(cad) && !cad.some(function (x) { return x && x.app === cfg.app; }) && C() && C().plusDeCadeaux) C().plusDeCadeaux();
     var autres = d.offres.filter(function (o) { return o.app !== cfg.app; });
-    ecrire({ qui: m, solde: sol, deblocages: debl, offres: autres.concat(Array.isArray(off) ? off : []), mouvements: mouv });
+    ecrire({ qui: m, solde: sol, deblocages: debl, offerts: Array.isArray(cad) ? cad : [], offres: autres.concat(Array.isArray(off) ? off : []), mouvements: mouv });
   }
   // Offres ouvertes : publiques, lues même sans compte, pour qu'un objet payant le reste pour tout le monde.
   function lireOffres() {
@@ -80,7 +89,7 @@
     pourQui = m;
     var moi = enCours = C().appelAuth('GET', '/api/pixous/moi?app=' + encodeURIComponent(cfg.app)).then(function (r) {
       if (enCours === moi) enCours = null;
-      if (r && r.status === 200 && r.json && moiEmail() === m) recu(m, r.json.solde | 0, Array.isArray(r.json.deblocages) ? r.json.deblocages : [], r.json.offres, Array.isArray(r.json.mouvements) ? r.json.mouvements : []);
+      if (r && r.status === 200 && r.json && moiEmail() === m) recu(m, r.json.solde | 0, Array.isArray(r.json.deblocages) ? r.json.deblocages : [], r.json.offres, Array.isArray(r.json.mouvements) ? r.json.mouvements : [], r.json.offerts);
       return etat();
     }, function () { if (enCours === moi) enCours = null; return etat(); }); // hors ligne : on garde la copie
     return moi;
@@ -157,7 +166,7 @@
     return new Promise(function (resoudre) {
       if (possede(objet)) return resoudre(true);
       // Premium rendu : on ne laisse pas dépenser des pixous pour ce qui se reprend gratuitement.
-      if (C() && C().etat().rendu) { window.alert('Tu as rendu ton premium : reprends-le (c’est gratuit) dans « Mon compte » avant de dépenser des pixous.'); return resoudre(false); }
+      if ((C() && C().etat().rendu) || (caches() && offert(objet))) { window.alert('Tu as rendu tes cadeaux : reprends-les (c’est gratuit) dans « Mon compte » avant de dépenser des pixous.'); return resoudre(false); }
       var o = offre(objet);
       if (!o) return resoudre(false); // pas d'offre ouverte : l'objet n'est pas payant
       montrer('Débloquer « ' + o.nom + ' »');
@@ -187,7 +196,7 @@
             // le débit est fait côté serveur : on le note même si la fenêtre a été fermée entre-temps
             if (moiEmail()) {
               var debl = d.deblocages.filter(function (x) { return !(x.app === cfg.app && x.objet === objet); }).concat([r.json.deblocage]);
-              ecrire({ qui: moiEmail(), solde: r.json.solde | 0, deblocages: debl, offres: d.offres, mouvements: d.mouvements });
+              ecrire({ qui: moiEmail(), solde: r.json.solde | 0, deblocages: debl, offerts: d.offerts, offres: d.offres, mouvements: d.mouvements });
               rafraichir();
             }
             ok(true); return;
@@ -220,8 +229,8 @@
     init: function (o) {
       cfg.app = o.app; cfg.nom = o.nom || o.app; cfg.onChange = o.onChange || null;
       // connexion, déconnexion ou changement de compte : la copie suit le compte
-      var avant = moiEmail();
-      if (C() && C().surChangement) C().surChangement(function () { var m = moiEmail(); if (m !== avant) { avant = m; if (d.qui !== m) ecrire(sansCompte()); if (m) rafraichir(); } });
+      var avant = moiEmail(), rendus = caches();
+      if (C() && C().surChangement) C().surChangement(function () { var m = moiEmail(); if (m !== avant) { avant = m; if (d.qui !== m) ecrire(sansCompte()); if (m) rafraichir(); } else if (caches() !== rendus) prevenir(); rendus = caches(); });
       if (d.qui && d.qui !== moiEmail()) ecrire(sansCompte()); else prevenir();
       if (navigator.onLine !== false) rafraichir();
       // retour du réseau ou retour dans l'app : un don reçu entre-temps apparaît sans relancer l'app (au plus une fois par minute)
@@ -230,7 +239,7 @@
       if (typeof addEventListener === 'function') { addEventListener('online', function () { vu = 0; revoir(); }); if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', revoir); }
       return etat();
     },
-    etat: etat, solde: solde, offre: offre, possede: possede, debloquer: debloquer, ouvrir: ouvrir, fermer: fermer,
+    etat: etat, solde: solde, offre: offre, possede: possede, cadeaux: cadeaux, debloquer: debloquer, ouvrir: ouvrir, fermer: fermer,
     rafraichir: rafraichir, badge: badge,
     surChangement: function (f) { ecouteurs.push(f); }
   };

@@ -1,4 +1,5 @@
-/* xlndr lab · module commun « Compte xlndr lab » v0.4.0 (identique dans chaque app).
+/* xlndr lab · module commun « Compte xlndr lab » v0.5.0 (identique dans chaque app).
+ * v0.5.0 : droits à la carte. « Rendre mon premium » cache aussi les avantages offerts à la main (module Pixous v0.2.0), jamais les achats.
  * v0.4.0 : une seule connexion pour tout xlndr lab. Un témoin commun à *.xlndrlab.online (cookie xl_etat : « connecté·e ou non »
  *          et date de la dernière déconnexion, jamais le jeton) : une app ouverte se connecte seule par le Passe, ou se déconnecte.
  * v0.3.1 : « Me déconnecter » ferme aussi la session du Passe (sinon « Se connecter » reconnectait sans rien demander),
@@ -8,7 +9,7 @@
  * v0.2.0 : « Passe xlndr ». Connexion faite une fois sur compte.xlndrlab.online/passe/, puis un appui par app, sans nouveau code.
  * Compte facultatif : l'app marche sans. Connexion par un code reçu par email, sans mot de passe.
  * Serveur : https://compte.xlndrlab.online (PocketBase, VPS OVH en Europe).
- * Gardé côté serveur : email, pseudo facultatif, premium (+ versions figées, règle I-044), thèmes, médailles.
+ * Gardé côté serveur : email, pseudo facultatif, premium (+ versions figées, règle I-044), avantages offerts, thèmes, médailles.
  * Gardé sur le téléphone : le jeton de connexion et une copie du compte (pour marcher hors ligne).
  *
  * Usage :
@@ -116,19 +117,29 @@
   // « Rendre mon premium » : choix gardé sur cet appareil. Le droit reste sur le compte, on le reprend gratuitement.
   function cleRendu() { return 'xlndr_premium_rendu'; }
   function estRendu(id) { try { return localStorage.getItem(cleRendu()) === id; } catch (e) { return false; } }
+  // Avantages offerts rendus : clé à part, pour qu'un premium donné plus tard n'arrive pas « rendu ». Un premium rendu les cache aussi.
+  var CLE_CADEAUX = 'xlndr_cadeaux_rendus';
+  function cadeauxRendus(r) { try { return localStorage.getItem(CLE_CADEAUX) === r.id || (!!r.premium && estRendu(r.id)); } catch (e) { return false; } }
+  // Appelé par le module Pixous quand le serveur dit qu'il n'y a plus de cadeau ici : le prochain arrivera visible.
+  function plusDeCadeaux() { try { localStorage.removeItem(CLE_CADEAUX); } catch (e) {} }
   function rendrePremium(oui) {
     var r = donnees && donnees.record;
-    if (!r || !r.premium) return false;
-    try { if (oui) localStorage.setItem(cleRendu(), r.id); else localStorage.removeItem(cleRendu()); } catch (e) { return false; }
+    if (!r || (oui && !r.premium && !cadeaux().length)) return false;
+    try {
+      if (!oui) { localStorage.removeItem(cleRendu()); localStorage.removeItem(CLE_CADEAUX); }
+      else { if (r.premium) localStorage.setItem(cleRendu(), r.id); if (cadeaux().length) localStorage.setItem(CLE_CADEAUX, r.id); }
+    } catch (e) { return false; }
     prevenir();
     return true;
   }
+  // Avantages offerts à la main dans cette app (module Pixous). Ne pas appeler depuis etat() : le module Pixous le lit.
+  function cadeaux() { try { return (window.XlndrPixous && window.XlndrPixous.cadeaux) ? window.XlndrPixous.cadeaux() : []; } catch (e) { return []; } }
   function etat() {
     var r = donnees && donnees.record;
     if (!r) return { connecte: false, premium: false, versions: {}, themes: [], medailles: [] };
     return {
       connecte: true, email: r.email, pseudo: r.pseudo || '',
-      premium: !!r.premium && !estRendu(r.id), rendu: !!r.premium && estRendu(r.id), depuis: r.premium_depuis || '',
+      premium: !!r.premium && !estRendu(r.id), rendu: !!r.premium && estRendu(r.id), cadeauxRendus: cadeauxRendus(r), depuis: r.premium_depuis || '',
       versions: (r.premium_versions && typeof r.premium_versions === 'object') ? r.premium_versions : {},
       themes: Array.isArray(r.themes) ? r.themes : [], medailles: Array.isArray(r.medailles) ? r.medailles : []
     };
@@ -168,7 +179,10 @@
       if (perime(jeton)) return etat();
       suivreSortie();
       if (perime(jeton)) return etat();
-      if (r.status === 200 && r.json) { ecrire({ token: r.json.token, record: r.json.record }); poserTemoin(true); }
+      if (r.status === 200 && r.json) {
+        if (r.json.record && !r.json.record.premium) try { localStorage.removeItem(cleRendu()); } catch (e) {} // retiré par l'admin : redonné, il arrivera visible
+        ecrire({ token: r.json.token, record: r.json.record }); poserTemoin(true);
+      }
       else if (r.status === 401 || r.status === 404) ecrire(null); // compte supprimé ou session expirée
       return etat();
     }, function () { return etat(); });
@@ -221,7 +235,7 @@
     vider('Ton compte xlndr lab');
     boite.appendChild(el('p', { texte: 'Facultatif : ' + cfg.nom + ' marche très bien sans. Le compte garde ton premium, tes thèmes et tes médailles dans toutes les apps xlndr lab, sur tous tes appareils.' }));
     boite.appendChild(el('p', { classe: 'xc-petit' }, [
-      'On garde seulement ton email, un pseudo si tu en choisis un, ton premium, tes thèmes et tes médailles, sur notre serveur en Europe (OVH). Tes parties restent sur ton téléphone. Le code part par Brevo, notre service d’envoi d’emails. Pas de pub, rien n’est revendu. Tu peux tout effacer quand tu veux. ',
+      'On garde seulement ton email, un pseudo si tu en choisis un, ton premium, les avantages qu’on t’offre, tes thèmes et tes médailles, sur notre serveur en Europe (OVH). Tes parties restent sur ton téléphone. Le code part par Brevo, notre service d’envoi d’emails. Pas de pub, rien n’est revendu. Tu peux tout effacer quand tu veux. ',
       el('a', { href: cfg.legal, target: '_blank', rel: 'noopener', texte: 'Détails' })
     ]));
     if (passePossible()) {
@@ -282,7 +296,7 @@
   }
 
   function vueCompte(bravo) {
-    var e = etat();
+    var e = etat(), cad = cadeaux();
     vider('Ton compte xlndr lab');
     if (bravo) boite.appendChild(el('p', { classe: 'xc-ok', texte: bravo }));
     boite.appendChild(el('p', {}, ['Connecté·e : ', el('b', { texte: e.email })]));
@@ -293,11 +307,16 @@
         : '★ Premium xlndr lab. ' + cfg.nom + ' est sortie après ton premium : son contenu premium passera par la boutique.' }));
     } else if (e.rendu) {
       boite.appendChild(el('p', { classe: 'xc-ok', texte: 'Tu as rendu ton premium : tu vois ' + cfg.nom + ' sans. Le reprendre est gratuit.' }));
-    } else {
+    } else if (!cad.length) {
       boite.appendChild(el('p', { classe: 'xc-petit', texte: 'Pas de premium pour l’instant. Rien n’est en vente : le premium est offert à la main pendant le test.' }));
     }
-    if (e.premium || e.rendu) boite.appendChild(bouton(e.rendu ? 'Reprendre mon premium' : 'Rendre mon premium', 'xc-sec', function () {
-      if (rendrePremium(!e.rendu)) vueCompte(e.rendu ? '✨ Premium retrouvé, gratuitement.' : '🎁 Premium rendu. Quelle élégance.');
+    if (cad.length) boite.appendChild(el('p', { classe: 'xc-ok', texte: e.cadeauxRendus
+      ? 'Tu as rendu les avantages qu’on t’a offerts dans ' + cfg.nom + '. Les reprendre est gratuit.'
+      : '🎁 ' + (cad.length > 1 ? cad.length + ' avantages offerts' : '1 avantage offert') + ' dans ' + cfg.nom + '. Profites-en !' }));
+    var prem = e.premium || e.rendu, rendus = e.cadeauxRendus, quoi = prem ? 'mon premium' : 'mes avantages offerts';
+    if (prem || cad.length) boite.appendChild(bouton((rendus ? 'Reprendre ' : 'Rendre ') + quoi, 'xc-sec', function () {
+      if (rendrePremium(!rendus)) vueCompte(prem ? (rendus ? '✨ Premium retrouvé, gratuitement.' : '🎁 Premium rendu. Quelle élégance.')
+        : (rendus ? '✨ Avantages retrouvés, gratuitement.' : '🎁 Avantages rendus. Quelle élégance.'));
     }));
     // Pseudo
     var f = el('form');
@@ -318,7 +337,7 @@
     boite.appendChild(f);
     // Mes données (droit d'accès)
     var d = el('details', {}, [el('summary', { texte: 'Voir mes données' })]);
-    var r = donnees.record, vue = { email: r.email, pseudo: r.pseudo, premium: r.premium, premium_depuis: r.premium_depuis, premium_versions: r.premium_versions, themes: r.themes, medailles: r.medailles, derniere_visite: r.vu_le, cree_le: r.created };
+    var r = donnees.record, vue = { email: r.email, pseudo: r.pseudo, premium: r.premium, premium_depuis: r.premium_depuis, premium_versions: r.premium_versions, themes: r.themes, medailles: r.medailles, avantages_offerts_ici: cad, derniere_visite: r.vu_le, cree_le: r.created };
     d.appendChild(el('pre', { texte: JSON.stringify(vue, null, 2) }));
     boite.appendChild(d);
     boite.appendChild(bouton('Fermer', '', fermer));
@@ -332,13 +351,13 @@
 
   function vueSuppression() {
     vider('Supprimer ton compte ?');
-    boite.appendChild(el('p', { texte: 'On efface tout de suite, sur notre serveur, ton email, ton pseudo, ton premium, tes thèmes et tes médailles. Ce n’est pas réversible. Tes parties sur ce téléphone restent.' }));
+    boite.appendChild(el('p', { texte: 'On efface tout de suite, sur notre serveur, ton email, ton pseudo, ton premium, tes avantages offerts, tes thèmes et tes médailles. Ce n’est pas réversible. Tes parties sur ce téléphone restent.' }));
     var err = el('p', { classe: 'xc-err', role: 'alert' });
     boite.appendChild(err);
     boite.appendChild(bouton('Oui, tout effacer', 'xc-rouge', function () {
       this.disabled = true;
       appel('DELETE', '/api/collections/users/records/' + donnees.record.id, null, donnees.token).then(function (r) {
-        if (r.status === 204 || r.status === 404) { ecrire(null); try { localStorage.removeItem(cleRendu()); } catch (e) {} poserTemoin(false, Date.now()); vider('Compte supprimé'); boite.appendChild(el('p', { texte: 'C’est fait : toutes tes données de compte sont effacées.' })); boite.appendChild(bouton('Fermer', '', fermer)); }
+        if (r.status === 204 || r.status === 404) { ecrire(null); try { localStorage.removeItem(cleRendu()); localStorage.removeItem(CLE_CADEAUX); } catch (e) {} poserTemoin(false, Date.now()); vider('Compte supprimé'); boite.appendChild(el('p', { texte: 'C’est fait : toutes tes données de compte sont effacées.' })); boite.appendChild(bouton('Fermer', '', fermer)); }
         else err.textContent = messageErreur(r);
       }, function () { err.textContent = messageErreur(null); });
     }));
@@ -396,7 +415,7 @@
     oublier: function () { if (surPasse()) { ecrire(null); poserTemoin(false, Date.now()); } },
     // Réservé à la page du Passe : personne n'y est connecté, les apps n'ont plus à y passer seules.
     pasConnecte: function () { if (surPasse()) poserTemoin(false); },
-    ouvrir: ouvrir, fermer: fermer, etat: etat, aAcces: aAcces, rendrePremium: rendrePremium, rafraichir: rafraichir,
+    ouvrir: ouvrir, fermer: fermer, etat: etat, aAcces: aAcces, rendrePremium: rendrePremium, plusDeCadeaux: plusDeCadeaux, rafraichir: rafraichir,
     surChangement: function (f) { ecouteurs.push(f); },
     _cmp: cmp
   };
