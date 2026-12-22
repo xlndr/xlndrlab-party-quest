@@ -31,7 +31,7 @@ test('kit/droits.js est à jour, chargé avant Pixous et gardé hors ligne', () 
   for (const f of ['kit/droits.js', 'kit/modules/droits-calcul.js']) assert.ok(lire('sw.js').includes("'" + f + "'"), f);
 });
 test('aucun droit n’est décidé en dehors de pxPossede', () => {
-  const l = html.split('\n').filter(x => /PREM\(\)|aAcces\(|etat\(\)\.premium/.test(x));
+  const l = html.split('\n').filter(x => /\bPREM\b|aAcces\(|etat\(\)\.premium/.test(x));
   assert.strictEqual(l.length, 3, 'PREM() ne sert qu’à sa définition, au libellé du bouton Compte et à la fenêtre d’achat :\n' + l.join('\n'));
 });
 test('ancien et nouveau calcul : zéro différence sur tous les cas (premium, version, achat, cadeau, rendu)', () => {

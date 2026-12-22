@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Party Quest – MVP</title>
 <!-- Kit commun xlndr lab : thème (DA) choisi dans kit/themes/<id>/, saison, son. Changer de DA = changer data-theme. -->
+<!-- socle:scripts:debut (posé par le socle, ne pas modifier ici) -->
 <script src="kit/modules/saison.js"></script>
 <script src="kit/xlndr-kit.js" data-app="party-quest" data-theme="party-quest"></script>
-<script src="kit/modules/xlndr-son.js" data-piste="lanterne" data-bouton="#bSound" defer></script>
 <script src="xlndr-compte.js" defer></script>
 <script src="kit/droits.js" defer></script>
 <script src="kit/modules/droits-calcul.js" defer></script>
 <script src="kit/modules/xlndr-pixous.js" defer></script>
 <script src="kit/modules/xlndr-labo.js" data-app="party-quest" defer></script>
+<script src="kit/modules/xlndr-son.js" data-piste="lanterne" data-bouton="#bSound" defer></script>
+<!-- socle:scripts:fin -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1036">
 <link rel="icon" href="icon-192.png">
@@ -331,12 +333,12 @@ const tranche=(n,t)=>{for(const [a,b] of t)if(n>=a&&n<=b)return a+'-'+(b===Infin
 function appliquerReglages(r){const v=r&&r.cartes_gratuites;if([8,12,20].includes(v)&&st.freeLimit!==v){st.freeLimit=v;save()}}
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrLabo)return;appliquerReglages(XlndrLabo.connus());XlndrLabo.reglages().then(appliquerReglages)});
 /* Compte xlndr lab (facultatif) : premium donné par l'admin, règle I-044 (contenu sorti au plus tard en v0.1.6). */
-const PREM=()=>!!(window.XlndrCompte&&XlndrCompte.aAcces('0.1.0'));
+const PREM=()=>!!window.XlndrPixous&&Object.values(XlndrPixous.droits()).includes('premium');
 function updCompte(){const b=$('#bCompte');if(!b||!window.XlndrCompte)return;b.textContent=PREM()?'Premium':'Compte'}
 $('#bCompte').onclick=()=>{SFX.select();if(window.XlndrCompte)XlndrCompte.ouvrir()};
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').hidden=true;return}XlndrCompte.init({app:'party-quest',nom:'Party Quest',accent:'#ffd34e',onChange:updCompte})});
 /* Pixous (kit commun) : le solde s'affiche pour une personne connectée qui en a. Rien n'est payant tant qu'aucune offre n'est ouverte côté serveur. */
-addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>{document.body.classList.toggle('px-on',!$('#bPixous').hidden);pxThemes()}})});
+addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>{document.body.classList.toggle('px-on',!$('#bPixous').hidden);pxThemes();updCompte()}})});
 /* Thèmes (kit commun) : un thème payant non possédé ouvre la fenêtre d'achat factice (mode mesure). */
 $('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteur()};
 /* Objets payants en pixous : « pack:<jeu>-<pack> » et « theme:<id> ». Sans offre ouverte côté serveur, rien ne change. */
