@@ -141,12 +141,13 @@
   }
   function ecouterAppuis() {
     if (AMB.appuis) return; AMB.appuis = true;
-    addEventListener('pointerdown', e => {
+    addEventListener('pointerup', e => { // pointerup : sur iPhone, c'est lui qui débloque le son (pointerdown ne compte pas comme geste)
       if (!AMB.id || !AMB.cv || !AMB.cv.isConnected || e.button > 0) return;
       if (e.target && e.target.closest && e.target.closest(INTERACTIF)) return; // on n'éclate pas un flocon en visant un bouton
       const f = floconProche(AMB.flocons, innerWidth / AMB.cv.width, e.clientX, e.clientY, 22);
       if (!f) return;
       f.mort = true; f.pop = 0; bruitPop(Math.random() < .5);
+      setTimeout(() => { if (f.mort) { f.mort = false; f.y = -2; f.x = Math.random() * (AMB.cv ? AMB.cv.width : 100); AMB.dessiner && AMB.dessiner(); } }, 4000); // filet : revient aussi si les animations sont réduites
       AMB.dessiner && AMB.dessiner();
     }, { passive: true });
   }
