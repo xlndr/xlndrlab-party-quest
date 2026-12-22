@@ -41,7 +41,7 @@ function monde(hote) {
       history: { replaceState() {} }, URLSearchParams, crypto: require('node:crypto').webcrypto, fetch: () => Promise.resolve({ status: 200, json: () => Promise.resolve({ ok: true }) }), setTimeout: () => 0, clearTimeout });
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'www', 'xlndr-compte.js'), 'utf8'), ctx);
     window.XlndrCompte.init(Object.assign({ app: 'demo' }, options));
-    return window.XlndrCompte;
+    return Object.assign(window.XlndrCompte, { _fenetre: window });
   }
   return { etat, ouvrir };
 }
@@ -86,4 +86,21 @@ test('rendre son premium : rien à rendre sans premium', () => {
   const C = charger(rec({})); C.init({ app: 'demo' });
   assert.equal(C.rendrePremium(true), false);
   assert.equal(C.etat().rendu, false);
+});
+
+test('sans premium mais avec un avantage offert : on peut le rendre et le reprendre', () => {
+  const m = monde('party-quest.xlndrlab.online'); const s = stock(Date.now()); const C = m.ouvrir(s, new Map());
+  assert.strictEqual(C.rendrePremium(true), false, 'rien à rendre');
+  C._fenetre.XlndrPixous = { cadeaux: () => [{ app: 'demo', objet: 'limite:cartes' }] };
+  assert.strictEqual(C.rendrePremium(true), true); assert.strictEqual(C.etat().cadeauxRendus, true); assert.strictEqual(C.etat().rendu, false);
+  assert.strictEqual(C.rendrePremium(false), true); assert.strictEqual(C.etat().cadeauxRendus, false);
+});
+
+test('avantages rendus : un premium donné plus tard arrive visible, et un nouveau cadeau aussi', () => {
+  const m = monde('party-quest.xlndrlab.online'); const s = stock(Date.now()); let C = m.ouvrir(s, new Map());
+  C._fenetre.XlndrPixous = { cadeaux: () => [{ app: 'demo', objet: 'limite:cartes' }] }; C.rendrePremium(true);
+  const j = JSON.parse(s.get('xlndr_compte_v1')); j.record.premium = true; s.set('xlndr_compte_v1', JSON.stringify(j));
+  C = m.ouvrir(s, new Map()); assert.strictEqual(C.etat().premium, true); assert.strictEqual(C.etat().rendu, false); assert.strictEqual(C.etat().cadeauxRendus, true);
+  C.plusDeCadeaux(); assert.strictEqual(C.etat().cadeauxRendus, false);
+  C.rendrePremium(true); assert.strictEqual(C.etat().rendu, true); assert.strictEqual(C.etat().cadeauxRendus, true, 'premium rendu : cadeaux cachés aussi');
 });

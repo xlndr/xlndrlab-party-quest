@@ -11,7 +11,7 @@ function charger({ email, cache, reponse, enLigne, offresPubliques }) {
   const ctx = vm.createContext({ window, fetch, Date, navigator: { onLine: enLigne !== false }, document: {}, setTimeout, clearTimeout,
     localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) } });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'www', 'kit', 'modules', 'xlndr-pixous.js'), 'utf8'), ctx);
-  return { P: window.XlndrPixous, compte, store, appels, changer: e => { compte.email = e; ecoute.forEach(f => f(compte.etat())); } };
+  return { P: window.XlndrPixous, window, compte, store, appels, changer: e => { compte.email = e; ecoute.forEach(f => f(compte.etat())); } };
 }
 const tic = () => new Promise(r => setTimeout(r, 5));
 const moi = (solde, debl, offres) => ({ status: 200, json: { solde, deblocages: debl || [], offres: offres || [], mouvements: [] } });
@@ -76,4 +76,30 @@ test('changement de compte pendant un appel en vol : le nouveau compte est bien 
   const t = charger({ email: 'a@b.fr', reponse: () => new Promise(r => { const moi_ = ++n; setTimeout(() => r(moi(moi_ === 1 ? 111 : 222)), moi_ === 1 ? 20 : 1); }) });
   t.P.init({ app: 'demo' }); t.changer('c@d.fr'); await new Promise(r => setTimeout(r, 40));
   assert.strictEqual(t.P.solde(), 222);
+});
+
+// Droits à la carte : avantages offerts à la main (champ « offerts » du serveur).
+const G = { app: 'demo', objet: 'limite:cartes', niveau: 'Confort' };
+const moiG = (debl, off, offres) => ({ status: 200, json: { solde: 0, deblocages: debl, offerts: off, offres: offres || [], mouvements: [] } });
+test('avantage offert : possédé, gardé hors ligne, perdu quand l’admin le retire', async () => {
+  const t = charger({ email: 'a@b.fr', reponse: moiG([], [G]) }); t.P.init({ app: 'demo' }); await tic();
+  assert.ok(t.P.possede('limite:cartes')); assert.strictEqual(t.P.cadeaux().length, 1);
+  const cache = JSON.parse(t.store.get('xlndr_pixous_v1'));
+  const h = charger({ email: 'a@b.fr', enLigne: false, cache }); h.P.init({ app: 'demo' }); assert.ok(h.P.possede('limite:cartes'), 'hors ligne');
+  const r = charger({ email: 'a@b.fr', cache, reponse: moiG([], []) }); r.P.init({ app: 'demo' }); await tic();
+  assert.ok(!r.P.possede('limite:cartes'), 'retiré');
+});
+test('avantage offert dans une autre app, ou à un autre compte : rien ici', async () => {
+  const t = charger({ email: 'a@b.fr', reponse: moiG([], [{ app: 'autre', objet: 'limite:cartes' }]) }); t.P.init({ app: 'demo' }); await tic();
+  assert.ok(!t.P.possede('limite:cartes')); assert.strictEqual(t.P.cadeaux().length, 0);
+  const u = charger({ email: 'c@d.fr', enLigne: false, cache: { qui: 'a@b.fr', offerts: [G] } }); u.P.init({ app: 'demo' }); assert.ok(!u.P.possede('limite:cartes'));
+});
+test('cadeaux rendus : cachés, l’app est prévenue, les achats restent, pas de dépense pour un cadeau', async () => {
+  const t = charger({ email: 'a@b.fr', reponse: moiG([D], [G, { app: 'demo', objet: 'pack:b' }], [{ app: 'demo', objet: 'pack:b', nom: 'B', prix: 5 }]) });
+  let rendus = false, vus = 0; const e0 = t.compte.etat; t.compte.etat = () => Object.assign(e0(), { cadeauxRendus: rendus });
+  t.P.init({ app: 'demo', onChange: () => vus++ }); await tic();
+  const n = vus; rendus = true; t.changer('a@b.fr');
+  assert.ok(vus > n, 'app prévenue'); assert.ok(!t.P.possede('limite:cartes')); assert.ok(t.P.possede('pack:a'), 'achat gardé'); assert.strictEqual(t.P.cadeaux().length, 2);
+  t.window.alert = () => {}; const a = t.appels.length; assert.strictEqual(await t.P.debloquer('pack:b'), false); assert.strictEqual(t.appels.length, a);
+  rendus = false; t.changer('a@b.fr'); assert.ok(t.P.possede('limite:cartes'));
 });

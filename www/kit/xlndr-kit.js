@@ -20,7 +20,7 @@
 })(typeof self !== 'undefined' ? self : this, function (g) {
   'use strict';
 
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
   /** Variables qu'un thème doit toutes définir. Une app ne lit que celles-ci. */
   var JETONS = ['--xk-fond', '--xk-fond-2', '--xk-encre', '--xk-texte', '--xk-papier', '--xk-accent',
     '--xk-accent-2', '--xk-accent-3', '--xk-accent-4', '--xk-succes', '--xk-alerte'];
@@ -135,10 +135,19 @@
     return id;
   }
 
+  /** Thèmes utilisables : possédés (gardés) et prêtés (avantage offert : l'app donne la liste à jour, elle peut raccourcir). */
+  var memoire = { possedes: [], pretes: null }; // si le téléphone refuse d'écrire (stockage plein ou bloqué), le choix marche quand même
+  function pretes() { return memoire.pretes || lire('pretes', []); }
+  function possedesTous() { return lire('possedes', []).concat(memoire.possedes, pretes()); }
+  function preter(ids) {
+    var l = (ids || []).slice().sort(); if (JSON.stringify(l) === JSON.stringify(pretes())) return;
+    memoire.pretes = l; ecrire('pretes', l); if (etat.themes.length) resoudre();
+  }
+
   function resoudre() {
     if (etat.essai) return appliquer(etat.essai);
     return appliquer(choisirTheme({ defaut: conf.defaut, pref: lire('pref', null), prefCle: lire('pref-saison', null), themes: etat.themes,
-      possedes: lire('possedes', []), date: new Date() }));
+      possedes: possedesTous(), date: new Date() }));
   }
 
   function chargerIndex() {
@@ -159,7 +168,7 @@
       etat.essai = null; ecrire('pref', 'base'); ecrire('pref-saison', s ? cleSaison(s, new Date()) : null); return resoudre();
     }
     if (!t) return etat.id;
-    if (t.acces === 'payant' && lire('possedes', []).indexOf(id) < 0) {
+    if (t.acces === 'payant' && possedesTous().indexOf(id) < 0) {
       var c = lire('clics', {}); c[id] = (c[id] || 0) + 1; ecrire('clics', c); // mesure locale (Porte mystère)
       try { g.dispatchEvent(new CustomEvent('xk-achat', { detail: { id: id, nom: t.nom, prix: t.prix } })); } catch (e) {}
       return etat.id;
@@ -182,7 +191,7 @@
     return false;
   }
 
-  function debloquer(id) { var p = lire('possedes', []); if (p.indexOf(id) < 0) { p.push(id); ecrire('possedes', p); } return p; }
+  function debloquer(id) { if (memoire.possedes.indexOf(id) < 0) memoire.possedes.push(id); var p = lire('possedes', []); if (p.indexOf(id) < 0) { p.push(id); ecrire('possedes', p); } return p; }
 
   /* ---------- Sélecteur de thèmes (fenêtre simple, styles posés par JS : compatible CSP) ---------- */
   function el(tag, styles, texte) {
@@ -204,7 +213,7 @@
         boxShadow: '0 5px 0 var(--xk-encre)', width: '100%', maxWidth: '420px', maxHeight: '86vh', overflow: 'auto',
         padding: '14px', fontFamily: 'inherit' });
       boite.appendChild(el('div', { fontWeight: '700', fontSize: '18px', marginBottom: '10px' }, '🎨 Thèmes'));
-      var possedes = lire('possedes', []), maintenant = new Date(), pref = lire('pref', null);
+      var possedes = possedesTous(), maintenant = new Date(), pref = lire('pref', null);
       var liste = themes.filter(function (t) { return !t.saison || saisonOuverte(t, maintenant); });
       liste.sort(function (a, b) { return (a.id === conf.defaut ? -1 : 0) - (b.id === conf.defaut ? -1 : 0); });
       liste.forEach(function (t) {
@@ -245,7 +254,7 @@
   });
   setInterval(function () { chargerIndex().then(resoudreSiIndex); }, 60000); // fin de saison app ouverte (27/12)
 
-  API.conf = conf; API.choisir = choisir; API.debloquer = debloquer; API.essayer = essayer; API.accessoire = accessoire; API.dessinerAccessoire = dessinerAccessoire; API.ouvrirSelecteur = ouvrirSelecteur;
+  API.conf = conf; API.choisir = choisir; API.debloquer = debloquer; API.preter = preter; API.essayer = essayer; API.accessoire = accessoire; API.dessinerAccessoire = dessinerAccessoire; API.ouvrirSelecteur = ouvrirSelecteur;
   API.fermerSelecteur = fermerSelecteur; API.actuel = function () { return etat.id; };
   API.themes = function () { return chargerIndex(); };
   return API;
