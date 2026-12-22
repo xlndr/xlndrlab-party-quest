@@ -14,6 +14,7 @@
 <script src="kit/modules/xlndr-droits.js?v=a1ecc0c1" defer></script>
 <script src="kit/modules/xlndr-labo.js?v=af93bab4" data-app="party-quest" defer></script>
 <script src="kit/modules/xlndr-son.js?v=fdc19d37" data-piste="lanterne" data-bouton="#bSound" defer></script>
+<script src="pixel-rave.js" defer></script>
 <!-- socle:scripts:fin -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1036">
@@ -135,7 +136,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.3.5 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.3.7 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -157,11 +158,13 @@ tr.win td{background:#fff3b0}
       <div class="t">PARTY QUEST</div>
       <button class="btn sm cream" id="bPlayers">Joueurs</button>
       <button class="btn sm cream" id="bSound">Son</button>
+      <button class="btn sm cream" id="bMusique" aria-label="Lancer la musique Pixel Rave">▶ Rave</button>
       <button class="btn sm cream" id="bCompte" aria-label="Mon compte xlndr lab">Compte</button>
       <button class="btn sm cream" id="bPixous" aria-label="Mes pixous" hidden></button>
       <button class="btn sm cream" id="bTheme" aria-label="Thèmes">🎨</button>
       <button class="btn sm purple" id="bLab" aria-label="Mes données">Données</button>
     </div>
+    <div id="raveMsg" class="hint" role="status" aria-live="polite" hidden></div>
     <div id="stage"><canvas id="cv" class="px" width="320" height="200"></canvas></div>
     <div class="menu" id="menu"></div>
     <div class="tip">Touche une borne ou une mascotte.</div>
