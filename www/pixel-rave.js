@@ -1,4 +1,4 @@
-/* Pixel Rave : musique à l'écoute, à la demande (v0.3.8).
+/* Pixel Rave : musique à l'écoute, à la demande (v0.3.9).
  * - Coupée par défaut, jamais de lecture automatique (iPhone/Safari l'interdit sans appui).
  * - Rien n'est téléchargé avant le premier appui sur « Rave » (~0,9 Mo en tout).
  * - Mise en cache seulement après ce premier appui, dans un cache à part (le socle ne l'efface pas).
