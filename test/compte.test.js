@@ -28,7 +28,6 @@ test('premium pris avant la sortie de l’app : rien d’acquis dans cette app',
   assert.strictEqual(C.aAcces('0.1.0'), false);
 });
 
-<<<<<<< Updated upstream
 /* Connexion et déconnexion communes (témoin xl_etat). */
 function monde(hote) {
   const etat = { cookie: '', allees: [], stock: new Map(), session: new Map() };
@@ -70,7 +69,8 @@ test('app isolée (isole: true) : ni passage automatique ni déconnexion venue d
   m.ouvrir(new Map(), new Map(), { isole: true }); assert.strictEqual(m.etat.allees.length, 0);
   m.etat.cookie = 'xl_etat=0.2000';
   assert.strictEqual(m.ouvrir(stock(1000), new Map(), { isole: true }).etat().connecte, true);
-=======
+});
+
 test('rendre son premium : vu sans, le droit reste, reprise gratuite', () => {
   const C = charger(rec({ premium: true, premium_versions: { demo: '0.1.6' } })); C.init({ app: 'demo' });
   assert.equal(C.rendrePremium(true), true);
@@ -86,5 +86,4 @@ test('rendre son premium : rien à rendre sans premium', () => {
   const C = charger(rec({})); C.init({ app: 'demo' });
   assert.equal(C.rendrePremium(true), false);
   assert.equal(C.etat().rendu, false);
->>>>>>> Stashed changes
 });

@@ -338,11 +338,7 @@
     boite.appendChild(bouton('Oui, tout effacer', 'xc-rouge', function () {
       this.disabled = true;
       appel('DELETE', '/api/collections/users/records/' + donnees.record.id, null, donnees.token).then(function (r) {
-<<<<<<< Updated upstream
-        if (r.status === 204 || r.status === 404) { ecrire(null); poserTemoin(false, Date.now()); vider('Compte supprimé'); boite.appendChild(el('p', { texte: 'C’est fait : toutes tes données de compte sont effacées.' })); boite.appendChild(bouton('Fermer', '', fermer)); }
-=======
-        if (r.status === 204 || r.status === 404) { ecrire(null); try { localStorage.removeItem(cleRendu()); } catch (e) {} vider('Compte supprimé'); boite.appendChild(el('p', { texte: 'C’est fait : toutes tes données de compte sont effacées.' })); boite.appendChild(bouton('Fermer', '', fermer)); }
->>>>>>> Stashed changes
+        if (r.status === 204 || r.status === 404) { ecrire(null); try { localStorage.removeItem(cleRendu()); } catch (e) {} poserTemoin(false, Date.now()); vider('Compte supprimé'); boite.appendChild(el('p', { texte: 'C’est fait : toutes tes données de compte sont effacées.' })); boite.appendChild(bouton('Fermer', '', fermer)); }
         else err.textContent = messageErreur(r);
       }, function () { err.textContent = messageErreur(null); });
     }));
@@ -396,15 +392,11 @@
         return null;
       }, function () { return null; });
     },
-<<<<<<< Updated upstream
     // Réservé à la page du Passe : une app demande la déconnexion.
     oublier: function () { if (surPasse()) { ecrire(null); poserTemoin(false, Date.now()); } },
     // Réservé à la page du Passe : personne n'y est connecté, les apps n'ont plus à y passer seules.
     pasConnecte: function () { if (surPasse()) poserTemoin(false); },
-    ouvrir: ouvrir, fermer: fermer, etat: etat, aAcces: aAcces, rafraichir: rafraichir,
-=======
     ouvrir: ouvrir, fermer: fermer, etat: etat, aAcces: aAcces, rendrePremium: rendrePremium, rafraichir: rafraichir,
->>>>>>> Stashed changes
     surChangement: function (f) { ecouteurs.push(f); },
     _cmp: cmp
   };
