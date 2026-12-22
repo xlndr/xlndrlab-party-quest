@@ -31,38 +31,50 @@
       });
     });
   }
-  function preparer() {
-    if (audio) return Promise.resolve(audio);
-    return blobDepuisCache().then(function (b) { return b || telecharger(); }).then(function (b) {
-      audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.src = URL.createObjectURL(b);
-      audio.addEventListener('pause', function () { if (etat === 'joue' && !voulue) { etat = 'pause'; peindre(); } });
-      return audio;
-    });
+  // Safari/iPhone : play() doit partir du geste. On crée l'élément et on le « débloque » avec un silence minuscule dans le clic,
+  // puis on lui donne le vrai son une fois téléchargé (un élément déjà débloqué peut changer de source).
+  var SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  var enCours = null;
+  function elementDebloque() {
+    if (audio) return audio;
+    audio = new Audio(); audio.loop = true; audio.preload = 'none'; audio.src = SILENCE;
+    var p = audio.play(); if (p && p.catch) p.catch(function () {});
+    audio.addEventListener('pause', function () { if (etat === 'joue' && !audio.ended && !document.hidden) { voulue = false; etat = 'pause'; peindre(); synthe(true); } });
+    return audio;
   }
+  function preparer(a) {
+    if (a.dataset.pret) return Promise.resolve(a);
+    if (enCours) return enCours;
+    enCours = blobDepuisCache().then(function (b) { return b || telecharger(); }).then(function (b) {
+      a.src = URL.createObjectURL(b); a.dataset.pret = '1'; enCours = null; return a;
+    }, function (e) { enCours = null; throw e; });
+    return enCours;
+  }
+  function echec(texte) { voulue = false; etat = 'pause'; peindre(); synthe(true); if (texte) msg(texte); }
   function lire() {
     if (coupe()) { msg('Le son est coupé : touche « Son » pour le remettre.'); return; }
     voulue = true; etat = 'charge'; peindre();
-    preparer().then(function (a) {
+    var a = elementDebloque();
+    preparer(a).then(function () {
       if (!voulue) { etat = 'pause'; peindre(); return; }
+      if (coupe()) { echec('Le son est coupé : touche « Son » pour le remettre.'); return; }
       synthe(false);
       return a.play().then(function () { etat = 'joue'; peindre(); });
     }).catch(function () {
-      voulue = false; etat = 'pause'; peindre(); synthe(true);
-      msg(navigator.onLine === false ? 'Pas de réseau : écoute-la une première fois en ligne.' : 'Impossible de lire la musique pour l\'instant.');
+      echec(navigator.onLine === false ? 'Pas de réseau : écoute-la une première fois en ligne.' : 'Impossible de lire la musique pour l\'instant.');
     });
   }
   function pause(rendre) {
     voulue = false; if (audio) audio.pause(); etat = 'pause'; peindre(); if (rendre !== false) synthe(true);
   }
-  btn.addEventListener('click', function (e) { e.stopPropagation(); if (voulue) pause(); else lire(); });
+  btn.addEventListener('click', function (e) { e.stopPropagation(); if (etat === 'pause') lire(); else pause(); });
   addEventListener('xlndr-son', function (e) {
-    if (e.detail && e.detail.coupe) { if (audio) audio.pause(); if (etat === 'joue') etat = 'pause'; peindre(); }
-    else if (voulue && audio) { audio.play().then(function () { etat = 'joue'; peindre(); synthe(false); }).catch(function () { voulue = false; etat = 'pause'; peindre(); }); }
+    if (e.detail && e.detail.coupe) { voulue = false; if (audio) audio.pause(); etat = 'pause'; peindre(); }
   });
   document.addEventListener('visibilitychange', function () {
-    if (!audio) return;
-    if (document.hidden) { if (etat === 'joue') audio.pause(); }
-    else if (voulue && !coupe()) audio.play().then(function () { etat = 'joue'; peindre(); }).catch(function () { voulue = false; etat = 'pause'; peindre(); synthe(true); });
+    if (!audio || !voulue) return;
+    if (document.hidden) audio.pause();
+    else if (!coupe()) audio.play().then(function () { etat = 'joue'; peindre(); }).catch(function () { echec(); });
   });
   peindre();
   window.PixelRave = { joue: function () { return etat === 'joue'; }, lire: lire, pause: pause };
