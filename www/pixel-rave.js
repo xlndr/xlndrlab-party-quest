@@ -61,6 +61,7 @@
       synthe(false);
       return a.play().then(function () { etat = 'joue'; peindre(); });
     }).catch(function () {
+      if (!voulue) return; // pause demandée pendant le chargement : pas une erreur
       echec(navigator.onLine === false ? 'Pas de réseau : écoute-la une première fois en ligne.' : 'Impossible de lire la musique pour l\'instant.');
     });
   }
@@ -72,7 +73,7 @@
     if (e.detail && e.detail.coupe) { voulue = false; if (audio) audio.pause(); etat = 'pause'; peindre(); }
   });
   document.addEventListener('visibilitychange', function () {
-    if (!audio || !voulue) return;
+    if (!audio || !voulue || etat === 'charge') return;
     if (document.hidden) audio.pause();
     else if (!coupe()) audio.play().then(function () { etat = 'joue'; peindre(); }).catch(function () { echec(); });
   });
