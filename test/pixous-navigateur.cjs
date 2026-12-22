@@ -34,6 +34,8 @@ let pb, nav;
   n = mails.length; const u = await api('POST', '/api/collections/users/request-otp', { email: 'lea@exemple.fr' }); await mail(n);
   const lea = (await api('POST', '/api/collections/users/auth-with-otp', { otpId: u.json.otpId, password: code(6) })).json;
   assert.ok(lea.token, 'compte créé');
+  // Depuis le serveur v0.1.5, des offres Party Quest sont ouvertes d'origine : on les ferme pour partir d'une app sans offre.
+  for (const x of (await api('GET', '/api/pixous/offres?app=party-quest')).json.offres) assert.strictEqual((await api('POST', '/api/pixous/admin/offre', { app: 'party-quest', objet: x.objet, nom: x.nom, prix: x.prix, actif: false }, adm)).status, 200);
 
   nav = await chromium.launch();
   const bilan = [];

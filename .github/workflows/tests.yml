@@ -13,3 +13,4 @@ jobs:
         with: { node-version: 22 }
       - run: node --test test/*.test.js
       - run: node www/kit/outils/index-themes.js --verifier
+      - run: node www/kit/outils/droits.js --verifier

@@ -54,7 +54,12 @@ Thème à 0,99 €, pack de saison à 1,99 € (grille du socle design § 4). Ac
 - Les dessins en canvas (mascottes, salle) gardent leurs couleurs : un thème change l'interface et peut ajouter un accessoire, pas encore recolorer les sprites.
 - Le kit vit pour l'instant dans le dépôt Party Quest (1re app branchée) ; il passera dans son propre dépôt `xlndrlab-kit` quand le monorepo sera créé (T-005).
 
-## Pixous (module `modules/xlndr-pixous.js`, v0.2.0)
+## Droits (`droits.json`)
+Le catalogue de l'app : une ligne par avantage, avec sa version de sortie (`depuis`) et s'il est compris dans le premium. Un seul calcul, `modules/droits-calcul.js`, identique ici et sur le serveur du compte.
+- Ajouter un avantage : une ligne dans `kit/droits.json`, puis `node www/kit/outils/droits.js`, puis la même copie dans `pb_hooks/catalogue/<app>.json` du dépôt `xlndrlab-compte`.
+- Dans l'app, une seule question : `XlndrPixous.possede('pack:x')`. Ne jamais tester le premium à la main.
+
+## Pixous (module `modules/xlndr-pixous.js`, v0.3.0)
 Les pixous sont la monnaie commune des apps. Le pilote les donne depuis l'admin du compte ; ils ne se vendent pas (mode mesure jusqu'au SIREN). Le registre vit sur le serveur du compte : l'app ne fait que demander.
 ```html
 <script src="xlndr-compte.js" defer></script>            <!-- v0.2.0 ou plus (appelAuth) -->
@@ -72,5 +77,5 @@ if (XlndrPixous.offre('pack:soiree') && !XlndrPixous.possede('pack:soiree')) {
 - Safari iPhone peut effacer le stockage : tout revient à la reconnexion, le serveur fait foi.
 - Chaque offre ouverte dans une app = décision de monétisation, donc accord du pilote, app par app.
 - Brancher une app : copier le module, ajouter le bouton, le mettre dans le cache du service worker, ajouter le paragraphe « Pixous » à la politique de confidentialité.
-- Party Quest (15/12/2026, choix du pilote) : objets `pack:<jeu>-<pack>` (ex. `pack:qui-trash`) et `theme:<id>` (ex. `theme:pastel`). Avec une offre ouverte, le verrou devient un vrai déblocage en pixous ; sans offre, la fenêtre de mesure d'avant reste. Le premium ouvre toujours les packs.
+- Party Quest (15/12/2026, choix du pilote) : objets `pack:<jeu>-<pack>` (ex. `pack:qui-trash`) et `theme:<id>` (ex. `theme:pastel`). Avec une offre ouverte, le verrou devient un vrai déblocage en pixous ; sans offre, la fenêtre de mesure d'avant reste. Le premium ouvre ce que `droits.json` marque `premium`.
 - Droits à la carte (22/12/2026, T-235) : l'admin offre un avantage ou un niveau par personne et par app (atelier-c7 › « Avantages »). `possede(objet)` devient vrai ; `cadeaux()` donne la liste. Un avantage offert se retire : l'app demande `possede()` au moment d'ouvrir un verrou et ne recopie jamais la réponse. Thèmes offerts : `XK.preter(ids)`, pas `XK.debloquer`. Avantage sans offre en pixous (ex. `limite:cartes`) : le déclarer dans `droits-apps.js` du serveur du compte.

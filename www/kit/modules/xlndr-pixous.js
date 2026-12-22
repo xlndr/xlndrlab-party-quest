@@ -1,4 +1,4 @@
-/* xlndr lab · kit commun · module « Pixous » v0.2.0 (identique dans chaque app).
+/* xlndr lab · kit commun · module « Pixous » v0.3.0 (identique dans chaque app).
  * Les pixous sont la monnaie des apps xlndr lab. Ils ne s'achètent pas : ils sont offerts (mode mesure, avant le SIREN).
  * Tout le calcul se fait sur le serveur du compte : ce module demande, affiche, et garde une copie pour le hors-ligne.
  * Il s'appuie sur xlndr-compte.js (v0.2.0 ou plus, fonction appelAuth) et ne lit jamais le jeton lui-même.
@@ -15,6 +15,9 @@
  *   XlndrPixous.cadeaux();                // avantages offerts à la main par l'admin dans cette app (droits à la carte), même « rendus »
  * v0.2.0 : possede() est vrai aussi pour un avantage offert, sauf si la personne a rendu ses cadeaux (« Rendre mon premium »).
  *          Les achats en pixous ne sont jamais cachés. Un avantage offert peut être retiré par l'admin.
+ *   XlndrPixous.droits();                 // tout ce que la personne a ici : { 'pack:x': 'achat' | 'premium' | 'offert' }
+ * v0.3.0 : avec kit/droits.js et kit/modules/droits-calcul.js, possede() compte aussi le premium, d'après le catalogue de l'app.
+ *          Le même calcul tourne sur le serveur. Sans ces deux fichiers, rien ne change (achats et cadeaux seulement).
  * Un objet sans offre ouverte n'est pas payant : l'app le laisse ouvert comme avant.
  */
 (function () {
@@ -59,8 +62,17 @@
   function offres() { return d.offres.filter(function (o) { return o.app === cfg.app; }); }
   function offre(objet) { var l = offres(); for (var i = 0; i < l.length; i++) if (l[i].objet === objet) return l[i]; return null; }
   function possede(objet) {
-    if (!aMoi()) return false;
-    return d.deblocages.some(function (x) { return x.app === cfg.app && x.objet === objet; }) || (!caches() && offert(objet));
+    return Object.prototype.hasOwnProperty.call(droits(), objet);
+  }
+  // Un seul calcul (droits-calcul.js). etat() du compte tient déjà compte de « Rendre mon premium ».
+  function droits() {
+    var m = aMoi(), e = (C() && C().etat()) || {}, D = window.XlndrDroits;
+    if (D) return D.calculer({ app: cfg.app, catalogue: window.XLNDR_DROITS, premium: e.premium === true, versions: e.versions, achats: m ? d.deblocages : [], offerts: m ? d.offerts : [], cadeauxRendus: caches() });
+    var out = {};
+    if (!m) return out;
+    if (!caches()) cadeaux().forEach(function (x) { out[x.objet] = 'offert'; });
+    d.deblocages.forEach(function (x) { if (x.app === cfg.app) out[x.objet] = 'achat'; });
+    return out;
   }
   // Avantages offerts à la main : à part des achats, pour pouvoir être rendus par la personne ou retirés par l'admin.
   function cadeaux() { return aMoi() ? d.offerts.filter(function (x) { return x.app === cfg.app; }) : []; }
@@ -229,8 +241,8 @@
     init: function (o) {
       cfg.app = o.app; cfg.nom = o.nom || o.app; cfg.onChange = o.onChange || null;
       // connexion, déconnexion ou changement de compte : la copie suit le compte
-      var avant = moiEmail(), rendus = caches();
-      if (C() && C().surChangement) C().surChangement(function () { var m = moiEmail(); if (m !== avant) { avant = m; if (d.qui !== m) ecrire(sansCompte()); if (m) rafraichir(); } else if (caches() !== rendus) prevenir(); rendus = caches(); });
+      var avant = moiEmail(), signe = function () { return caches() + JSON.stringify(droits()); }, vus = signe();
+      if (C() && C().surChangement) C().surChangement(function () { var m = moiEmail(); if (m !== avant) { avant = m; if (d.qui !== m) ecrire(sansCompte()); if (m) rafraichir(); } else if (signe() !== vus) prevenir(); vus = signe(); });
       if (d.qui && d.qui !== moiEmail()) ecrire(sansCompte()); else prevenir();
       if (navigator.onLine !== false) rafraichir();
       // retour du réseau ou retour dans l'app : un don reçu entre-temps apparaît sans relancer l'app (au plus une fois par minute)
@@ -239,7 +251,7 @@
       if (typeof addEventListener === 'function') { addEventListener('online', function () { vu = 0; revoir(); }); if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', revoir); }
       return etat();
     },
-    etat: etat, solde: solde, offre: offre, possede: possede, cadeaux: cadeaux, debloquer: debloquer, ouvrir: ouvrir, fermer: fermer,
+    etat: etat, solde: solde, offre: offre, possede: possede, droits: droits, cadeaux: cadeaux, debloquer: debloquer, ouvrir: ouvrir, fermer: fermer,
     rafraichir: rafraichir, badge: badge,
     surChangement: function (f) { ecouteurs.push(f); }
   };
