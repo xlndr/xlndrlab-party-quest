@@ -3,16 +3,17 @@
  * Usage : node www/kit/outils/heritage.js [dossier web]     (sans dépendance ; tourne dans chaque dépôt d'app)
  * Une exception s'écrit dans la fiche de l'app (dépôt du socle), avec sa raison : { "piece": "consentement", "raison": "…" } */
 'use strict';
-const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
+const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), vm = require('node:vm');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 // Mécanismes communs qu'une app ne doit pas refaire. Cherchés seulement dans les fichiers propres à l'app.
 const REFAITS = [
   ['compte', /auth-with-otp|request-otp|\/api\/collections\/users/, 'connexion refaite à la main : passer par XlndrCompte'],
   ['droits', /\baAcces\s*\(|etat\(\)\.premium|\/api\/pixous|xlndr_pixous_v1|xlndr_compte_v1/, 'droits ou premium décidés à la main : passer par XlndrPixous.possede(…)'],
   ['mesure', /\/api\/donnees\/envoi|sendBeacon\s*\(/, 'mesure envoyée à la main : passer par XlndrLabo.compter(…)'],
-  ['mesure', /google-analytics|googletagmanager|gtag\s*\(|matomo|plausible\.io|posthog|sentry\.io|hotjar|facebook\.net|doubleclick/i, 'pisteur interdit'],
+  ['mesure', /google-analytics|googletagmanager|gtag\s*\(|matomo|plausible\.io|posthog|sentry\.io|hotjar|facebook\.net|doubleclick\.net/i, 'pisteur interdit'],
   ['consentement', /['"`]xlndr-consent-/, 'consentement lu ou écrit à la main : passer par XlndrConsent'],
-  ['hors-ligne', /serviceWorker\.register\s*\(/, 'hors ligne branché à la main : le socle s’en charge'],
+  ['branchement', /Xlndr(Compte|Pixous)\.init\s*\(/, 'compte ou droits branchés à la main : xlndr-socle.js s’en charge'],
+  ['branchement', /serviceWorker\.register\s*\(/, 'hors ligne branché à la main : le socle s’en charge'],
   ['vente', /js\.stripe\.com|checkout\.stripe|api\.revenuecat|buy\.stripe|paypal\.com/i, 'paiement réel : interdit tant que le mode mesure est actif'],
   ['secret', /-----BEGIN [A-Z ]*PRIVATE KEY|\bsk_(live|test)_\w{8}|\bAKIA[0-9A-Z]{16}|\bghp_\w{30}|\bxkeysib-\w{10}|AGE-SECRET-KEY-/, 'secret dans le code'],
 ];
@@ -41,22 +42,40 @@ function controler(web) {
     if (!b) e.push(f + ' manque'); else if (sha(b) !== h) e.push(f + ' a été modifié : changer le socle, pas la copie');
   }
   // 2. Chaque pièce est posée, chargée et utilisable
-  const code = lister(web).filter(f => /\.(html|js|mjs)$/.test(f) && !(f in socle.fichiers)), textes = code.map(f => [f, lire(f)]), tout = textes.map(x => x[1]).join('\n');
+  const page = html.replace(/<!--(?!\s*socle:)[\s\S]*?-->/g, ''); // une balise en commentaire ne compte pas
+  if (typeof socle.balises !== 'string' || !page.replace(/\r/g, '').includes(socle.balises)) e.push('index.html : le bloc de scripts du socle manque ou a été modifié (relancer poser.js)');
+  const sansV = f => f.replace(/\?.*$/, ''), srcs = [...page.matchAll(/<script[^>]+src=["']([^"']+)["']/g)].map(m => m[1]).filter(x => !/^[a-z]+:|^\/\//i.test(x));
+  const code = lister(web).filter(f => /\.(html|js|mjs|css|svg)$/.test(f) && !(f in socle.fichiers) && !['kit/droits.js', 'kit/sw-fichiers.js'].includes(f)), textes = code.map(f => [f, lire(f)]), tout = textes.map(x => x[1]).join('\n');
   for (const [id, p] of Object.entries(socle.pieces)) {
     if (exc[id]) continue;
     if (!p.posee) { if (!p.option) e.push('pièce manquante : ' + p.nom + ' (' + id + ')'); continue; }
-    if (id !== 'hors-ligne') for (const f of p.fichiers.concat(p.genere || [])) if (!html.includes('src="' + f + '"')) e.push(p.nom + ' : ' + f + ' n’est pas chargé dans index.html');
+    if (id !== 'hors-ligne') for (const f of p.fichiers.concat(p.genere || [])) if (!srcs.some(x => sansV(x) === f)) e.push(p.nom + ' : ' + f + ' n’est pas chargé dans index.html');
     if (p.ancre && !p.ancre.split('|').some(a => tout.includes(a))) e.push(p.nom + ' : rien dans l’app ne l’utilise (attendu : ' + p.ancre.split('|').join(' ou ') + ')');
   }
-  // 3. Hors ligne : tout ce que la page charge est gardé
-  const sw = lire('sw.js') || '', liste = lire('kit/sw-fichiers.js') || '';
-  if (!exc['hors-ligne'] && !/importScripts\([^)]*kit\/sw-socle\.js/.test(sw)) e.push('Hors ligne : sw.js ne passe pas par kit/sw-socle.js');
-  for (const m of html.matchAll(/<script[^>]+src=["']([^"':]+)["']/g)) if (!(sw + liste).includes("'" + m[1] + "'") && !(sw + liste).includes('"' + m[1] + '"')) e.push('Hors ligne : ' + m[1] + ' n’est pas gardé');
+  // 3. Hors ligne : sw.js est vraiment lu, et tout ce qu'il annonce et tout ce que la page charge est là
+  if (!exc['hors-ligne']) {
+    const self = {}, vus = []; let err = '';
+    try {
+      const ctx = vm.createContext({ self, importScripts: (...l) => l.forEach(f => { vus.push(f); if (f === 'kit/sw-fichiers.js') vm.runInContext(lire(f) || '', ctx, { timeout: 500 }); }) });
+      vm.runInContext(lire('sw.js') || '', ctx, { timeout: 500 });
+    } catch (x) { err = String(x && x.message); }
+    const A = self.XS_APP, S = self.XS_SOCLE;
+    if (err || !A || !S || vus.join() !== 'kit/sw-fichiers.js,kit/sw-socle.js') e.push('Hors ligne : sw.js ne passe pas par kit/sw-socle.js' + (err ? ' (' + err + ')' : ' (self.XS_APP, puis importScripts des deux fichiers du socle)'));
+    else {
+      if (A.nom !== fiche.app) e.push('Hors ligne : sw.js porte le nom « ' + A.nom + ' » au lieu de ' + fiche.app);
+      if (A.version !== fiche.version) e.push('Hors ligne : sw.js est en version ' + A.version + ', la fiche en ' + fiche.version + ' : sans la même version, les mises à jour n’arrivent pas');
+      const liste = ['index.html', 'legal.html', 'manifest.webmanifest'].concat(A.fichiers || [], S.fichiers).map(sansV);
+      for (const f of liste) if (f !== './' && !fs.existsSync(path.join(web, f))) e.push('Hors ligne : ' + f + ' est annoncé mais n’existe pas (rien ne serait gardé)');
+      const styles = [...page.matchAll(/<link\b[^>]*>/g)].map(m => m[0]).filter(l => /rel=["']?stylesheet/.test(l)).map(l => (l.match(/href=["']([^"']+)/) || [])[1]).filter(x => x && !/^[a-z]+:|^\/\//i.test(x));
+      for (const f of srcs.concat(styles)) if (!liste.includes(sansV(f).replace(/^\.\//, ''))) e.push('Hors ligne : ' + f + ' n’est pas gardé');
+    }
+  }
   // 4. Rien de refait, pas de secret, pas d'adresse inconnue
   for (const [f, t] of textes) {
     for (const [piece, re, dit] of REFAITS) if (!exc[piece] && re.test(t)) e.push(f + ' : ' + dit);
-    if (!exc.hote) for (const m of t.matchAll(/(?:src|href)=["']https?:\/\/([^/"']+)|(?:fetch|open|import|WebSocket|EventSource)\(\s*[`"'](?:https?|wss?):\/\/([^/`"']+)/g)) {
-      const h = m[1] || m[2]; if (!HOTES.includes(h) && !(f === 'legal.html' && m[1]) && h !== fiche.adresse) e.push(f + ' : adresse inconnue du socle (' + h + ')');
+    // Toute adresse absolue, où qu'elle soit écrite. Dans la page légale, les liens cliquables sont permis.
+    if (!exc.hote) for (const m of (f === 'legal.html' ? t.replace(/<a\b[^>]*>/g, '') : t).matchAll(/(?:https?|wss?):\/\/([a-z0-9.-]+)|(?:src|href)=["']\/\/([a-z0-9.-]+)|(?:@import\s*["']?|url\(\s*["']?)\/\/([a-z0-9.-]+)/gi)) {
+      const h = (m[1] || m[2] || m[3]).toLowerCase(); if (!HOTES.includes(h) && h !== fiche.adresse) e.push(f + ' : adresse inconnue du socle (' + h + ')');
     }
   }
   // 5. Fiche, collecte, droits, page légale
@@ -70,7 +89,7 @@ function controler(web) {
   else {
     for (const [mot, re] of [['éditeur', /Éditeur/i], ['hébergeur', /Hébergeur/i], ['données', /Tes données|Données/i]]) if (!re.test(legal)) e.push('legal.html : partie « ' + mot + ' » absente');
     if (!exc.compte && (socle.legal ? !legal.replace(/\r/g, '').includes(socle.legal) : !/id="compte"/.test(legal))) e.push('legal.html : le texte commun sur le compte manque ou a été modifié');
-    for (const n of socle.autres || []) if (n !== fiche.nom && legal.includes(n)) e.push('legal.html parle d’une autre app : ' + n);
+    for (const n of socle.autres || []) if (n !== fiche.nom && [n + ' marche', 'dans ' + n, 'de ' + n + ' '].concat(/\s/.test(n) ? [n] : []).some(x => legal.includes(x))) e.push('legal.html parle d’une autre app : ' + n);
   }
   return e;
 }

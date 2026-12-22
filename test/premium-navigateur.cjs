@@ -21,7 +21,7 @@ const site = http.createServer((q, r) => { const f = path.join(www, decodeURICom
       assert.strictEqual(await p.evaluate(() => XlndrPixous.possede('theme:pastel')), false, 'thème pas compris');
       // vrai hors ligne : page servie par le service worker, réseau coupé
       await p.evaluate(() => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => true)); // l’app ne l’enregistre qu’en https
-      await p.waitForFunction(async () => (await caches.match('kit/droits.js')) && (await caches.match('kit/modules/droits-calcul.js')));
+      await p.waitForFunction(async () => (await caches.match('kit/droits.js', { ignoreSearch: true })) && (await caches.match('kit/modules/droits-calcul.js', { ignoreSearch: true })));
       await p.reload(); await ctx.setOffline(true); await p.reload(); await p.waitForFunction(() => window.XlndrPixous && window.XLNDR_DROITS); assert.deepStrictEqual(await verrous(), [0, 0, 0], 'hors ligne'); await ctx.setOffline(false);
       await p.evaluate(() => XlndrCompte.rendrePremium(true)); assert.deepStrictEqual(await verrous(), fermes, 'premium rendu'); await p.evaluate(() => XlndrCompte.rendrePremium(false)); assert.deepStrictEqual(await verrous(), [0, 0, 0]);
       assert.deepStrictEqual(errs, [], nom); await ctx.close(); console.log('✅', nom);

@@ -15,7 +15,7 @@ function app({ record, pixous, cles }) {
   const ctx = vm.createContext({ window, addEventListener() {}, navigator: { onLine: false }, document: { addEventListener() {}, getElementById: () => null }, setTimeout, clearTimeout, fetch: () => Promise.reject(new Error('hors ligne')), atob, Date,
     localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) } });
   ctx.self = window;
-  for (const f of ['xlndr-compte.js', 'kit/droits.js', 'kit/modules/droits-calcul.js', 'kit/modules/xlndr-pixous.js']) vm.runInContext(lire(f), ctx);
+  for (const f of ['xlndr-compte.js', 'kit/droits.js', 'kit/modules/droits-calcul.js', 'kit/modules/xlndr-droits.js']) vm.runInContext(lire(f), ctx);
   window.XlndrCompte.init({ app: APP, nom: 'PQ' }); window.XlndrPixous.init({ app: APP });
   return window;
 }
@@ -26,9 +26,9 @@ test('chaque pack du jeu est au catalogue, compris dans le premium', () => {
 });
 test('kit/droits.js est à jour, chargé avant Pixous et gardé hors ligne', () => {
   execFileSync(process.execPath, [path.join(www, 'kit/outils/droits.js'), '--verifier']);
-  const i = f => html.indexOf('src="' + f + '"');
-  assert.ok(i('kit/droits.js') > 0 && i('kit/modules/droits-calcul.js') > 0 && i('kit/modules/xlndr-pixous.js') > Math.max(i('kit/droits.js'), i('kit/modules/droits-calcul.js')));
-  for (const f of ['kit/droits.js', 'kit/modules/droits-calcul.js']) assert.ok(lire('sw.js').includes("'" + f + "'"), f);
+  const i = f => html.indexOf('src="' + f + '?v=');
+  assert.ok(i('kit/droits.js') > 0 && i('kit/modules/droits-calcul.js') > 0 && i('kit/modules/xlndr-droits.js') > Math.max(i('kit/droits.js'), i('kit/modules/droits-calcul.js')));
+  for (const f of ['kit/droits.js', 'kit/modules/droits-calcul.js', 'kit/modules/xlndr-droits.js']) assert.ok(lire('kit/sw-fichiers.js').includes('"' + f + '?v='), f);
 });
 test('aucun droit n’est décidé en dehors de pxPossede', () => {
   const l = html.split('\n').filter(x => /\bPREM\b|aAcces\(|etat\(\)\.premium/.test(x));

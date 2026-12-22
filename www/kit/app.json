@@ -28,10 +28,6 @@
   {
    "piece": "branchement",
    "raison": "App sortie avant le socle : elle branche elle-même compte, pixous et thèmes. À remplacer à la prochaine version de l'app."
-  },
-  {
-   "piece": "hors-ligne",
-   "raison": "App sortie avant le socle : son sw.js fait la même chose. À remplacer à la prochaine version de l'app."
   }
  ],
  "passe": {

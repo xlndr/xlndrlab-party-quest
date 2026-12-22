@@ -4,7 +4,7 @@
  * Il s'appuie sur xlndr-compte.js (v0.2.0 ou plus, fonction appelAuth) et ne lit jamais le jeton lui-même.
  *
  * Usage :
- *   <script src="kit/modules/xlndr-pixous.js" defer></script>   (après xlndr-compte.js)
+ *   <script src="kit/modules/xlndr-droits.js" defer></script>   (après xlndr-compte.js)
  *   XlndrPixous.init({ app: 'party-quest', nom: 'Party Quest', onChange: etat => ... });
  *   XlndrPixous.solde();                  // dernier solde connu (0 sans compte)
  *   XlndrPixous.offre('pack:soiree');     // { objet, nom, prix } si l'objet est payant en ce moment, sinon null (connu même sans compte)
@@ -16,7 +16,8 @@
  * v0.2.0 : possede() est vrai aussi pour un avantage offert, sauf si la personne a rendu ses cadeaux (« Rendre mon premium »).
  *          Les achats en pixous ne sont jamais cachés. Un avantage offert peut être retiré par l'admin.
  *   XlndrPixous.droits();                 // tout ce que la personne a ici : { 'pack:x': 'achat' | 'premium' | 'offert' }
- * v0.3.0 : avec kit/droits.js et kit/modules/droits-calcul.js, possede() compte aussi le premium, d'après le catalogue de l'app.
+ * v0.3.0 : fichier renommé (xlndr-pixous.js avant), pour qu'une app déjà installée ne mélange pas la nouvelle page et l'ancien module.
+ *          avec kit/droits.js et kit/modules/droits-calcul.js, possede() compte aussi le premium, d'après le catalogue de l'app.
  *          Le même calcul tourne sur le serveur. Sans ces deux fichiers, rien ne change (achats et cadeaux seulement).
  * Un objet sans offre ouverte n'est pas payant : l'app le laisse ouvert comme avant.
  */

@@ -1,13 +1,13 @@
 {
  "format": "xlndr-socle-pose/v1",
- "version": "1.0.0",
+ "version": "1.1.0",
  "fichiers": {
   "kit/VERSION": "1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9",
-  "kit/LISEZMOI.md": "b56f95ec8a2fc828b827411301680057f1b9ba745d10659a02803fe50bf91482",
+  "kit/LISEZMOI.md": "9bd78bd5ec825c3c0ddc853a8c2d434b8d4252c5425ac2b3d316d4c42339020c",
   "kit/outils/index-themes.js": "dab9bd170397ff5a81c59d0319891a02f5313b63cb7607a8839f10abdf6bd99a",
   "kit/outils/droits.js": "33c124102d8a3f8bb5f16ba03d2609a1d2267038f4f1b0f122e0a81789741e71",
-  "kit/outils/heritage.js": "9793959b08fd12fdda7b7ef7c0d2fb33457096931b860328037c6f602aff9945",
-  "kit/outils/voie.js": "deb1984a4c45e0e5f9d80bf067eb2d57833a4594575fc524c6b9b9b1b2841ca9",
+  "kit/outils/heritage.js": "935baf7834cc30756531cd202b7c6f7b5766b7f7ca530a1a21ba64bd1bed8740",
+  "kit/outils/voie.js": "a50fce743dc5b9cbd49048ae5b57931ff2e5916a104cae01e40f3c771b1cbdd1",
   "kit/themes/noel/theme.json": "59e7151b207b60f3864f680500ef8d962f696b060c9a443654ef9cb3d2163f59",
   "kit/themes/noel/theme.css": "d2f709ef4e2cd20beb9ba429d8a65d263763676e1cbc4a8c7d19a11f0f532391",
   "kit/themes/pastel/theme.json": "9c42a7a8fc84cadef742ae40b3a55e4d969a0ccbf2455c58998578965362ac62",
@@ -18,8 +18,9 @@
   "kit/xlndr-kit.js": "c3e05f478f133df89c4a0d45787ace2b068493d596bb348f75d24b005d03dd17",
   "xlndr-compte.js": "98122feb2eb2e9d6c4068e67cb5c431c78b882e7543d416d3bc0c58406c78b91",
   "kit/modules/droits-calcul.js": "b21f5e9397df972ee499e1de6701f8f1cdf6dea34583e3124d99d54c91ee99a6",
-  "kit/modules/xlndr-pixous.js": "56306dcf475aa70193c24b711e0fced1307da1973841f72acfbc6944d68c6ca7",
+  "kit/modules/xlndr-droits.js": "a1ecc0c19016fabe20220df72da4156fcef7f165a2b7a9ef0fc184de3e205a11",
   "kit/modules/xlndr-labo.js": "af93bab463367b35ddcf749f448a790147bb30924df572b89a8f0372eeb37daf",
+  "kit/sw-socle.js": "f3ddbbad60aae812e4722426c998af633f570e5cb3aa1fadaf9679ad25d062af",
   "kit/modules/xlndr-son.js": "fdc19d37b2ffe01fdbe27561fd48cad4b9e06a5a97ff82e738f829879f34a649"
  },
  "pieces": {
@@ -44,7 +45,7 @@
    "nom": "Droits et pixous",
    "fichiers": [
     "kit/modules/droits-calcul.js",
-    "kit/modules/xlndr-pixous.js"
+    "kit/modules/xlndr-droits.js"
    ],
    "genere": [
     "kit/droits.js"
@@ -90,7 +91,7 @@
     "kit/sw-socle.js"
    ],
    "ancre": "",
-   "posee": false
+   "posee": true
   },
   "son": {
    "nom": "Musique et bouton son",
@@ -102,6 +103,7 @@
    "posee": true
   }
  },
+ "balises": "<script src=\"kit/modules/saison.js?v=cc540519\"></script>\n<script src=\"kit/xlndr-kit.js?v=c3e05f47\" data-app=\"party-quest\" data-theme=\"party-quest\"></script>\n<script src=\"xlndr-compte.js?v=98122feb\" defer></script>\n<script src=\"kit/droits.js?v=2d9ee02e\" defer></script>\n<script src=\"kit/modules/droits-calcul.js?v=b21f5e93\" defer></script>\n<script src=\"kit/modules/xlndr-droits.js?v=a1ecc0c1\" defer></script>\n<script src=\"kit/modules/xlndr-labo.js?v=af93bab4\" data-app=\"party-quest\" defer></script>\n<script src=\"kit/modules/xlndr-son.js?v=fdc19d37\" data-piste=\"lanterne\" data-bouton=\"#bSound\" defer></script>",
  "legal": "<h2 id=\"compte\">Compte xlndr lab (facultatif)</h2>\n<p>Tu peux créer un compte xlndr lab, commun à toutes les apps xlndr lab. Il est <b>facultatif</b> : Party Quest marche entièrement sans.</p>\n<ul>\n<li><b>À quoi il sert</b> : garder ton premium, tes thèmes et tes médailles dans toutes les apps xlndr lab et sur tous tes appareils. Pendant le test, rien n'est vendu : le premium est offert à la main. Règle du premium : il donne, à vie, tout ce qui existait dans chaque app au moment où tu l'as reçu ; la version de chaque app est notée ce jour-là.</li>\n<li><b>Ce qu'on garde</b> : ton adresse email, un pseudo si tu en choisis un, ton premium (oui ou non, sa date et les versions notées), les avantages qu'on t'a offerts à la main (app, avantage, niveau et date), tes thèmes, tes médailles, et le mois de ta dernière visite. Rien d'autre : pas de nom, pas de date de naissance, pas d'adresse IP, pas de contenu de tes parties (elles restent sur ton téléphone).</li>\n<li><b>Pixous</b> : les pixous sont la monnaie des apps xlndr lab. Si tu as un compte, on garde sur notre serveur ton solde de pixous, l'historique des pixous reçus et dépensés (montant, date, app et objet concernés) et ce que tu as débloqué, pour te les rendre sur tous tes appareils. Ton appareil en garde une copie (solde, objets débloqués et avantages offerts) pour marcher hors ligne ; elle s'efface quand tu te déconnectes. Les pixous sont offerts pendant la bêta : ils ne s'achètent pas, n'ont pas de valeur en argent, ne se revendent pas et ne s'échangent pas entre personnes. Tu vois tout dans l'app (bouton pixous → « Mes pixous »). Supprimer ton compte efface aussitôt solde, historique et objets débloqués.</li>\n<li><b>Connexion</b> : par un code à 6 chiffres envoyé à ton email, valable 10 minutes. Pas de mot de passe. Ton appareil garde un jeton de connexion (stockage local, pas un cookie publicitaire) pour rester connecté 90 jours ; il se renouvelle quand tu ouvres l'app. Si tu te connectes, un petit cookie commun aux adresses *.xlndrlab.online (<code>xl_etat</code>) note seulement « connecté·e ou non » et la date de ta dernière déconnexion, pour que la connexion et la déconnexion valent dans toutes nos apps. Il ne contient ni jeton, ni email, ni identifiant, et ne sert à aucune mesure.</li>\n<li><b>Passe xlndr</b> : si tu choisis « Se connecter avec le Passe xlndr », l'app t'envoie sur compte.xlndrlab.online/passe/, qui lui renvoie ton jeton de connexion dans l'adresse de retour (partie après #, jamais envoyée à un serveur). L'app l'efface aussitôt. Seules nos apps peuvent le recevoir. Rien de plus n'est gardé.</li>\n<li><b>Où</b> : sur notre serveur compte.xlndrlab.online, hébergé en Europe par OVH (France). L'email avec le code est envoyé par <b>Brevo</b> (Sendinblue SAS, France), notre prestataire d'envoi d'emails, qui ne s'en sert que pour cet envoi. Aucune publicité, aucun pisteur, rien n'est vendu ni partagé à d'autres.</li>\n<li><b>Pourquoi on a le droit</b> : le compte est un service que tu demandes (exécution du service, article 6.1.b du RGPD).</li>\n<li><b>Combien de temps</b> : tant que tu gardes ton compte. Un compte dont le code n'a jamais été validé est effacé sous 48 h. Un compte sans aucune visite pendant 2 ans est effacé.</li>\n<li><b>Tes droits</b> : dans l'app, « Compte » → « Voir mes données » et « Mes pixous » (accès), modifier ton pseudo (rectification), « Supprimer mon compte » (effacement immédiat et définitif, sur le serveur). Pour toute autre demande, écris-nous via <a href=\"https://ko-fi.com/xlndr\" target=\"_blank\" rel=\"noopener\">ko-fi.com/xlndr</a>. Tu peux aussi saisir la CNIL (cnil.fr).</li>\n<li><b>Âge</b> : si tu as moins de 15 ans, demande à un parent avant de créer un compte.</li>\n</ul>",
  "autres": [
   "Bestiole Focus",

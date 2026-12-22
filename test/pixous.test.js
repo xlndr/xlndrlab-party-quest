@@ -10,7 +10,7 @@ function charger({ email, cache, reponse, enLigne, offresPubliques }) {
   const fetch = () => offresPubliques ? Promise.resolve({ ok: true, json: () => Promise.resolve({ offres: offresPubliques }) }) : Promise.reject(new Error('réseau'));
   const ctx = vm.createContext({ window, fetch, Date, navigator: { onLine: enLigne !== false }, document: {}, setTimeout, clearTimeout,
     localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) } });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'www', 'kit', 'modules', 'xlndr-pixous.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'www', 'kit', 'modules', 'xlndr-droits.js'), 'utf8'), ctx);
   return { P: window.XlndrPixous, window, compte, store, appels, changer: e => { compte.email = e; ecoute.forEach(f => f(compte.etat())); } };
 }
 const tic = () => new Promise(r => setTimeout(r, 5));
