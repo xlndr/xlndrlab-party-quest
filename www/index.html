@@ -104,7 +104,7 @@ h2{font-family:'Press Start 2P';font-size:14px;color:var(--yellow);text-shadow:2
 .sb .btn{padding:18px 6px;font-size:9px}
 .big{font-family:'Press Start 2P';font-size:16px;text-align:center;color:var(--yellow);text-shadow:2px 2px 0 var(--ink);line-height:1.6}
 /* modal */
-#modal{position:absolute;inset:0;background:rgba(10,5,25,.82);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#modal{position:absolute;inset:0;background:rgba(10,5,25,.82);display:none;align-items:center;justify-content:center;z-index:9;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #modal.on{display:flex}
 #modal .box{width:100%;max-width:400px;padding:16px;display:flex;flex-direction:column;gap:10px;max-height:92%;overflow:auto}
 .offer{display:flex;align-items:center;gap:10px;padding:10px;border:3px solid var(--ink);background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
