@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minuteur à thé</title><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1f2a24"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#1f2a24;color:#f3ecd8;font-family:system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px calc(14px + env(safe-area-inset-bottom))}
+h1{font-size:1rem;opacity:.7;text-align:center;margin:12px 0}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+button{border:0;border-radius:22px;background:#e8d9b5;color:#1f2a24;font-size:1.3rem;font-weight:700;padding:10px}
+button small{display:block;font-weight:400;font-size:.9rem;opacity:.75}
+#run{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+#t{font-size:22vw;font-variant-numeric:tabular-nums;font-weight:700}
+#name{opacity:.8;font-size:1.3rem}
+#stop{background:#c0583f;color:#fff;width:70%;padding:22px}
+body.on #grid,body.on #more{display:none}body.on #run{display:flex}
+body.done{background:#9b2f1f;animation:b 1s infinite}@keyframes b{50%{background:#6b1a10}}@media(prefers-reduced-motion:reduce){body.done{animation:none}}
+#more{display:flex;gap:8px;margin-top:12px}#more input{flex:1;font-size:1.2rem;padding:12px;border-radius:14px;border:0;min-width:0}
+#more button{font-size:1.1rem;padding:12px 18px}
+</style></head><body>
+<h1>🍵 Minuteur à thé</h1>
+<div id="grid"></div>
+<div id="more"><input id="c" aria-label="Durée en minutes" type="number" inputmode="numeric" min="1" placeholder="minutes"><button id="go">Go</button></div>
+<div id="run"><div id="name"></div><div id="t" role="timer" aria-live="off">0:00</div><button id="stop">Stop</button></div>
+<script>
+const P=[["Thé vert",120],["Thé noir",180],["Infusion",300],["Rooibos",420],["Oolong",240],["Œuf dur",360]];
+const g=document.getElementById('grid'),$=id=>document.getElementById(id);
+P.forEach(([n,s])=>{const b=document.createElement('button');b.innerHTML=n+'<small>'+s/60+' min</small>';b.onclick=()=>start(s,n);g.appendChild(b)});
+$('go').onclick=()=>{const m=parseFloat($('c').value);if(m>0)start(Math.round(m*60),'Minuteur')};
+let end=+localStorage.end||0,nm=localStorage.nm||'',tick,lock,ring;
+function start(s,n){end=Date.now()+s*1000;nm=n;localStorage.end=end;localStorage.nm=n;
+ try{Notification.requestPermission()}catch(e){}try{(ac=ac||new (window.AudioContext||webkitAudioContext)()).resume()}catch(e){}beep(0,.001);run()}
+async function run(){document.body.classList.remove('done');document.body.classList.add('on');$('name').textContent=nm;
+ try{lock&&lock.release();lock=await navigator.wakeLock.request('screen')}catch(e){}
+ clearInterval(tick);tick=setInterval(upd,250);upd()}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function upd(){const r=Math.ceil((end-Date.now())/1000);if(r>0){$('t').textContent=fmt(r);return}
+ clearInterval(tick);clearInterval(ring);localStorage.end=0;const late=-r;end=0;if(late>60){$('t').textContent='Fini';$('name').textContent=nm+' · il y a '+Math.round(late/60)+' min';$('stop').textContent='OK';return}
+$('t').textContent='Prêt !';document.body.classList.add('done');$('stop').textContent='OK';
+ ring=setInterval(()=>{beep(880,.4);navigator.vibrate&&navigator.vibrate([300,150,300])},1200);beep(880,.4);
+ try{if(Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('🍵 '+nm+' prêt !',{vibrate:[300,150,300],tag:'the'}))}catch(e){}}
+let ac;function beep(f,d){try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f||1;o.connect(v);v.connect(ac.destination);v.gain.value=f?.4:0;o.start();o.stop(ac.currentTime+d)}catch(e){}}
+$('stop').onclick=()=>{clearInterval(tick);clearInterval(ring);localStorage.end=0;end=0;try{lock&&lock.release()}catch(e){}
+ document.body.classList.remove('on','done');$('stop').textContent='Stop'};
+document.addEventListener('visibilitychange',()=>{if(end>Date.now()&&!document.hidden)run()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+const q=Math.min(+new URLSearchParams(location.search).get('t'),21600);
+if(q>0){history.replaceState(0,'','./');start(q,'Minuteur '+Math.round(q/6)/10+' min')}else if(end>0)run();
+</script></body></html>
