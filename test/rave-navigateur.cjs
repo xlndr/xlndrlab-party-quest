@@ -1,0 +1,42 @@
+// Test navigateur de la musique Pixel Rave. Usage : node test/rave-navigateur.cjs (serveur sur :8080, ex. python3 -m http.server 8080 -d www)
+const { chromium } = require('playwright');
+const ok = (c, m) => { if (!c) throw new Error(m); };
+(async () => {
+  const b = await chromium.launch({ args: ['--autoplay-policy=document-user-activation-required'] }); const p = await b.newPage({ viewport: { width: 390, height: 800 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const reqs = []; p.on('request', r => { if (/\.mp3/.test(r.url())) reqs.push(r.url()); });
+  await p.goto('http://localhost:8080/index.html'); await p.waitForTimeout(1200);
+  await p.click('#title'); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#goHub') && document.querySelector('#goHub').click()); await p.waitForTimeout(500);
+  const btn = '#bMusique';
+  ok(await p.isVisible(btn) || (await p.$(btn)), 'bouton Rave absent');
+  ok(reqs.length === 0, 'musique préchargée : ' + reqs);
+  ok(await p.evaluate(() => !window.PixelRave.joue()), 'lecture automatique');
+  // son coupé : rien ne joue
+  await p.evaluate(() => localStorage.setItem('xlndr-son-muet', '1'));
+  await p.evaluate(() => document.querySelector('#bMusique').click()); await p.waitForTimeout(500);
+  ok(reqs.length === 0 && !(await p.evaluate(() => window.PixelRave.joue())), 'joue alors que le son est coupé');
+  await p.evaluate(() => localStorage.setItem('xlndr-son-muet', '0'));
+  // lecture
+  await p.evaluate(() => document.querySelector('#bMusique').click()); await p.waitForTimeout(2500);
+  ok(reqs.length === 1, 'un seul téléchargement attendu : ' + reqs.length);
+  ok(await p.evaluate(() => window.PixelRave.joue()), 'ne joue pas après appui');
+  ok((await p.textContent(btn)).includes('⏸'), 'libellé pause absent');
+  // pause
+  await p.evaluate(() => document.querySelector('#bMusique').click()); await p.waitForTimeout(300);
+  ok(!(await p.evaluate(() => window.PixelRave.joue())), 'toujours en lecture après pause');
+  // cache posé après la première écoute
+  ok(await p.evaluate(async () => !!(await (await caches.open('xs-musique:party-quest')).match('musique/pixel-rave.mp3'))), 'pas mise en cache après écoute');
+  // 2e lecture : sans nouveau téléchargement
+  await p.evaluate(() => document.querySelector('#bMusique').click()); await p.waitForTimeout(800);
+  ok(reqs.length === 1, 'retéléchargée');
+  // bouton « Son » du kit : coupe la Rave
+  await p.evaluate(() => window.XlndrSon.couper(true)); await p.waitForTimeout(300);
+  ok(!(await p.evaluate(() => window.PixelRave.joue())), 'joue après « couper le son »');
+  await p.evaluate(() => window.XlndrSon.couper(false)); await p.waitForTimeout(800);
+  ok(!(await p.evaluate(() => window.PixelRave.joue())), 'reprend seule au retour du son');
+  await p.evaluate(() => document.querySelector('#bMusique').click()); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => window.PixelRave.joue()), 'un seul appui doit relancer après le retour du son');
+  if (errs.length) throw new Error(errs.join('\n'));
+  await b.close(); console.log('Rave OK (coupée par défaut, pas de préchargement, cache après écoute, suit « Son »)');
+})().catch(e => { console.error(e.message); process.exit(1); });
