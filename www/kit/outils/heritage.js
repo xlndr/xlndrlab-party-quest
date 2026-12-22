@@ -82,13 +82,13 @@ function controler(web) {
   const col = json('kit/collecte.json'), dr = json('kit/droits.json');
   if (!col || col.app !== fiche.app || col.format !== 'xlndr-collecte/v1') e.push('kit/collecte.json manque ou n’est pas celui de ' + fiche.app);
   else for (const m of tout.matchAll(/(?:XlndrLabo\.compter|\bLB)\(\s*['"]([a-z0-9_-]+)(\.|['"])/g)) if (!col.donnees.some(d => d.niveau === 1 && d.cle === m[1])) e.push('donnée comptée mais pas déclarée : ' + m[1]);
-  if (!exc.droits && (!dr || dr.app !== fiche.app)) e.push('kit/droits.json manque ou n’est pas celui de ' + fiche.app);
-  if (!exc.droits && dr) { const er = require('../modules/droits-calcul.js').controler(dr); er.forEach(x => e.push('kit/droits.json : ' + x)); }
+  if (!exc.droits && socle.pieces.droits.posee && (!dr || dr.app !== fiche.app)) e.push('kit/droits.json manque ou n’est pas celui de ' + fiche.app);
+  if (!exc.droits && socle.pieces.droits.posee && dr) { const er = require('../modules/droits-calcul.js').controler(dr); er.forEach(x => e.push('kit/droits.json : ' + x)); }
   const legal = lire('legal.html');
   if (!legal) e.push('legal.html manque');
   else {
     for (const [mot, re] of [['éditeur', /Éditeur/i], ['hébergeur', /Hébergeur/i], ['données', /Tes données|Données/i]]) if (!re.test(legal)) e.push('legal.html : partie « ' + mot + ' » absente');
-    if (!exc.compte && (socle.legal ? !legal.replace(/\r/g, '').includes(socle.legal) : !/id="compte"/.test(legal))) e.push('legal.html : le texte commun sur le compte manque ou a été modifié');
+    if (!exc.compte && socle.pieces.compte.posee && (socle.legal ? !legal.replace(/\r/g, '').includes(socle.legal) : !/id="compte"/.test(legal))) e.push('legal.html : le texte commun sur le compte manque ou a été modifié');
     for (const n of socle.autres || []) if (n !== fiche.nom && [n + ' marche', 'dans ' + n, 'de ' + n + ' '].concat(/\s/.test(n) ? [n] : []).some(x => legal.includes(x))) e.push('legal.html parle d’une autre app : ' + n);
   }
   return e;

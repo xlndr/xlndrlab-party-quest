@@ -1,12 +1,13 @@
 {
  "format": "xlndr-socle-pose/v1",
- "version": "1.1.1",
+ "version": "1.3.2",
  "fichiers": {
   "kit/VERSION": "1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9",
   "kit/LISEZMOI.md": "9bd78bd5ec825c3c0ddc853a8c2d434b8d4252c5425ac2b3d316d4c42339020c",
+  "kit/legal.css": "563a7957f5d5c14ea3c4318c05de98bd0d3806650784fa0c77e3dd064b112c04",
   "kit/outils/index-themes.js": "dab9bd170397ff5a81c59d0319891a02f5313b63cb7607a8839f10abdf6bd99a",
   "kit/outils/droits.js": "33c124102d8a3f8bb5f16ba03d2609a1d2267038f4f1b0f122e0a81789741e71",
-  "kit/outils/heritage.js": "935baf7834cc30756531cd202b7c6f7b5766b7f7ca530a1a21ba64bd1bed8740",
+  "kit/outils/heritage.js": "007a3b03c270c37918a8ef876110d530d1a07af2d38c1aa5bcb7c4cac85a38eb",
   "kit/outils/voie.js": "e48847479d782130e2308b884d281b4e8939bf310e8039438a137206c1073a3b",
   "kit/themes/noel/theme.json": "59e7151b207b60f3864f680500ef8d962f696b060c9a443654ef9cb3d2163f59",
   "kit/themes/noel/theme.css": "d2f709ef4e2cd20beb9ba429d8a65d263763676e1cbc4a8c7d19a11f0f532391",
@@ -26,23 +27,28 @@
  "pieces": {
   "themes": {
    "nom": "Thèmes et saison",
+   "local": true,
    "fichiers": [
     "kit/modules/saison.js",
     "kit/xlndr-kit.js"
    ],
    "ancre": "XK.ouvrirSelecteur(|data-xs=\"themes\"",
+   "option": false,
    "posee": true
   },
   "compte": {
    "nom": "Compte xlndr lab",
+   "local": true,
    "fichiers": [
     "xlndr-compte.js"
    ],
    "ancre": "XlndrCompte.ouvrir(|data-xs=\"compte\"",
+   "option": false,
    "posee": true
   },
   "droits": {
    "nom": "Droits et pixous",
+   "local": true,
    "fichiers": [
     "kit/modules/droits-calcul.js",
     "kit/modules/xlndr-droits.js"
@@ -51,6 +57,7 @@
     "kit/droits.js"
    ],
    "ancre": "XlndrPixous.possede(|xlndr-socle.js",
+   "option": false,
    "posee": true
   },
   "mesure": {
@@ -59,6 +66,7 @@
     "kit/modules/xlndr-labo.js"
    ],
    "ancre": "XlndrLabo.compter(",
+   "option": false,
    "posee": true
   },
   "consentement": {
@@ -67,6 +75,7 @@
     "kit/modules/xlndr-consent.js"
    ],
    "ancre": "XlndrConsent.ouvrir(|data-xs=\"choix\"",
+   "option": false,
    "posee": false
   },
   "installation": {
@@ -75,6 +84,7 @@
     "kit/modules/xlndr-install.js"
    ],
    "ancre": "",
+   "option": false,
    "posee": false
   },
   "branchement": {
@@ -83,6 +93,7 @@
     "kit/modules/xlndr-socle.js"
    ],
    "ancre": "",
+   "option": false,
    "posee": false
   },
   "hors-ligne": {
@@ -91,6 +102,7 @@
     "kit/sw-socle.js"
    ],
    "ancre": "",
+   "option": false,
    "posee": true
   },
   "son": {
@@ -108,12 +120,12 @@
  "autres": [
   "Bestiole Focus",
   "Bingo famille",
-  "Bouton",
-  "Caillou",
-  "Compteur",
+  "Bouton interdit",
+  "Caillou de compagnie",
+  "Compteur de petits riens",
   "Courses à deux",
-  "Échéancier",
-  "Excuse",
+  "Échéancier de poche",
+  "Excuse de poche",
   "Feuille de score",
   "Gourde pixel",
   "Page liens",
