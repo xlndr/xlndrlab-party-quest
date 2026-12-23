@@ -6,26 +6,28 @@
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#1f2a24;color:#f3ecd8;font-family:system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px calc(14px + env(safe-area-inset-bottom))}
 h1{font-size:1rem;opacity:.7;text-align:center;margin:12px 0}
-#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}#grid button{font-size:2.4rem}#other{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}#other button{font-size:1rem;padding:10px 14px;border-radius:14px;background:#3a4a41;color:#f3ecd8}
 button{border:0;border-radius:22px;background:#e8d9b5;color:#1f2a24;font-size:1.3rem;font-weight:700;padding:10px}
 button small{display:block;font-weight:400;font-size:.9rem;opacity:.75}
 #run{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:24px}
 #t{font-size:22vw;font-variant-numeric:tabular-nums;font-weight:700}
 #name{opacity:.8;font-size:1.3rem}
 #stop{background:#c0583f;color:#fff;width:70%;padding:22px}
-body.on #grid,body.on #more{display:none}body.on #run{display:flex}
+body.on #grid,body.on #more,body.on #other{display:none}body.on #run{display:flex}
 body.done{background:#9b2f1f;animation:b 1s infinite}@keyframes b{50%{background:#6b1a10}}@media(prefers-reduced-motion:reduce){body.done{animation:none}}
 #more{display:flex;gap:8px;margin-top:12px}#more input{flex:1;font-size:1.2rem;padding:12px;border-radius:14px;border:0;min-width:0}
 #more button{font-size:1.1rem;padding:12px 18px}
 </style></head><body>
 <h1>🍵 Minuteur à thé</h1>
 <div id="grid"></div>
+<div id="other"></div>
 <div id="more"><input id="c" aria-label="Durée en minutes" type="number" inputmode="numeric" min="1" placeholder="minutes"><button id="go">Go</button></div>
 <div id="run"><div id="name"></div><div id="t" role="timer" aria-live="off">0:00</div><button id="stop">Stop</button></div>
 <script>
-const P=[["Thé vert",120],["Thé noir",180],["Infusion",300],["Rooibos",420],["Oolong",240],["Œuf dur",360]];
+const P=[["2 min",120],["3 min",180],["4 min",240],["5 min",300]],O=[["Rooibos",420],["Infusion 6 min",360],["Œuf dur",480]];
 const g=document.getElementById('grid'),$=id=>document.getElementById(id);
-P.forEach(([n,s])=>{const b=document.createElement('button');b.innerHTML=n+'<small>'+s/60+' min</small>';b.onclick=()=>start(s,n);g.appendChild(b)});
+P.forEach(([n,s])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>start(s,n);g.appendChild(b)});
+const oo=$('other');O.forEach(([n,s])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>start(s,n);oo.appendChild(b)});
 $('go').onclick=()=>{const m=parseFloat($('c').value);if(m>0)start(Math.round(m*60),'Minuteur')};
 let end=+localStorage.end||0,nm=localStorage.nm||'',tick,lock,ring;
 function start(s,n){end=Date.now()+s*1000;nm=n;localStorage.end=end;localStorage.nm=n;
