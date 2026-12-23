@@ -2,7 +2,7 @@
  "format": "xlndr-app/v1",
  "app": "party-quest",
  "nom": "Party Quest",
- "version": "0.3.10",
+ "version": "0.3.11",
  "adresse": "party-quest.xlndrlab.online",
  "origines": [
   "https://party-quest.xlndrlab.online"
@@ -10,7 +10,15 @@
  "theme": "party-quest",
  "accent": "#ffd34e",
  "options": [
+  "nouveautes",
   "son"
+ ],
+ "nouveautes": [
+  [
+   "2026-12-23",
+   "🆕",
+   "Ce panneau « Quoi de neuf ? » : retrouve ici les nouveautés de l'app."
+  ]
  ],
  "son": {
   "piste": "lanterne",
@@ -32,5 +40,14 @@
  ],
  "passe": {
   "ordre": 1
+ },
+ "lab": {
+  "url": "https://party-quest.xlndrlab.online/",
+  "texte": "Des jeux de soirée sur un seul téléphone.",
+  "cat": [
+   "jeux"
+  ],
+  "util": "peu",
+  "icone": "img/party-quest.png"
  }
 }
