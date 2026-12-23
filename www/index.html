@@ -13,6 +13,8 @@
 <script src="kit/modules/droits-calcul.js?v=b21f5e93" defer></script>
 <script src="kit/modules/xlndr-droits.js?v=a1ecc0c1" defer></script>
 <script src="kit/modules/xlndr-labo.js?v=af93bab4" data-app="party-quest" defer></script>
+<script src="kit/nouveautes.js?v=474992de" defer></script>
+<script src="kit/modules/xlndr-nouveautes.js?v=242d730b" data-app="party-quest" defer></script>
 <script src="kit/modules/xlndr-son.js?v=fdc19d37" data-piste="lanterne" data-bouton="#bSound" defer></script>
 <!-- socle:scripts:fin -->
 <script src="pixel-rave.js" defer></script>
@@ -143,7 +145,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.3.9 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.3.9 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -336,6 +338,8 @@ $('#addP').onclick=()=>{if(st.players.length<10){st.players.push(newPlayer(''));
 $('#demoP').onclick=()=>{st.players=['Léa','Hugo','Inès','Sam'].map(n=>newPlayer(n));st.players.forEach((p,i)=>p.pal=i*2+1);renderSetup()};
 $('#goHub').onclick=()=>{st.players.forEach((p,i)=>{p.name=(p.name||'').trim()||('Joueur '+(i+1))});if(st.players.length<2)return;save();SFX.select();show('hub');startHub()};
 $('#bPlayers').onclick=()=>{SFX.blip();renderSetup();show('setup')};
+/* Quoi de neuf ? : module commun du socle (liste dans kit/nouveautes.js, état « lu » sur l'appareil). */
+addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bNeuf');if(!b)return;if(!window.XlndrNouveautes){b.hidden=true;return}XlndrNouveautes.badge(b);b.onclick=()=>XlndrNouveautes.ouvrir()});
 /* Son : le module commun xlndr-son.js gère #bSound (musique + effets, réglage mémorisé « xlndr-son-muet »). */
 addEventListener('xlndr-son',e=>{st.sound=!e.detail.coupe;save();if(st.sound)SFX.select()});
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrSon){$('#bSound').onclick=()=>{st.sound=!st.sound;save();updSound();SFX.select()};updSound();return}
