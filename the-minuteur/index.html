@@ -24,7 +24,7 @@ body.done{background:#9b2f1f;animation:b 1s infinite}@keyframes b{50%{background
 <div id="more"><input id="c" aria-label="Durée en minutes" type="number" inputmode="numeric" min="1" placeholder="minutes"><button id="go">Go</button></div>
 <div id="run"><div id="name"></div><div id="t" role="timer" aria-live="off">0:00</div><button id="stop">Stop</button></div>
 <script>
-const P=[["2 min",120],["3 min",180],["4 min",240],["5 min",300]],O=[["Rooibos",420],["Infusion 6 min",360],["Œuf dur",480]];
+const P=[["2 min",120],["3 min",180],["4 min",240],["5 min",300]],O=[["Rooibos 7 min",420],["Infusion 6 min",360],["Œuf dur 8 min",480]];
 const g=document.getElementById('grid'),$=id=>document.getElementById(id);
 P.forEach(([n,s])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>start(s,n);g.appendChild(b)});
 const oo=$('other');O.forEach(([n,s])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>start(s,n);oo.appendChild(b)});
