@@ -103,3 +103,12 @@ test('cadeaux rendus : cachés, l’app est prévenue, les achats restent, pas d
   t.window.alert = () => {}; const a = t.appels.length; assert.strictEqual(await t.P.debloquer('pack:b'), false); assert.strictEqual(t.appels.length, a);
   rendus = false; t.changer('a@b.fr'); assert.ok(t.P.possede('limite:cartes'));
 });
+
+test('jetons : textes sans « pixous », bouton d’achat inerte, aucun prix en euros', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'www', 'kit', 'modules', 'xlndr-droits.js'), 'utf8');
+  const chaines = (src.match(/'(?:[^'\\\n]|\\.)*'/g) || []).filter(s => /\s/.test(s) && !/\/api\/|xlndr_pixous|xlndr-pixous|XlndrPixous|pixous_manque/.test(s));
+  assert.ok(!chaines.some(s => /pixous?\b/i.test(s) && /[a-zé]+ [a-zé]+/i.test(s) && !/^'(?:\/\*|\/\/)/.test(s)), 'un texte affiché dit encore « pixous »');
+  assert.ok(!/€|euros?\b/i.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), 'aucun prix en argent affiché');
+  const b = src.slice(src.indexOf('function boutonAchat'), src.indexOf('// Débloquer'));
+  assert.ok(/compter\('jetons_achat_clic'\)/.test(b) && !/appelAuth|fetch\(|location/.test(b), 'le bouton d’achat ne fait rien d’autre que compter l’appui sur le téléphone');
+});

@@ -70,7 +70,7 @@ h2{font-family:'Press Start 2P';font-size:14px;color:var(--yellow);text-shadow:2
 .top .t{flex:1 1 0;min-width:0;font-family:'Press Start 2P';font-size:11px;color:var(--yellow);text-shadow:2px 2px 0 var(--ink)}
 @media(max-width:399px){.top{gap:4px;padding:8px 6px 6px}.top .btn.sm{padding:6px 5px}.top .t{font-size:8px}}
 @media(max-width:339px){.top .t{visibility:hidden}}
-/* Petits écrans : quand le bouton pixous est affiché, il remplace « Compte » (le compte s'ouvre depuis « Mes pixous ») pour que la barre tienne sur une ligne. */
+/* Petits écrans : quand le bouton jetons est affiché, il remplace « Compte » (le compte s'ouvre depuis « Mes jetons ») pour que la barre tienne sur une ligne. */
 @media(max-width:399px){.px-on #bCompte{display:none}}
 #stage{position:relative;width:100%;aspect-ratio:320/200;flex:none}
 #stage canvas{width:100%;height:100%;display:block;cursor:pointer}
@@ -169,7 +169,7 @@ tr.win td{background:#fff3b0}
       <button class="btn sm cream" id="bSound">Son</button>
       <button class="btn sm cream" id="bMusique" aria-label="Lancer la musique Pixel Rave">▶ Rave</button>
       <button class="btn sm cream" id="bCompte" aria-label="Mon compte xlndr lab">Compte</button>
-      <button class="btn sm cream" id="bPixous" aria-label="Mes pixous" hidden></button>
+      <button class="btn sm cream" id="bPixous" aria-label="Mes jetons" hidden></button>
       <button class="btn sm cream" id="bTheme" aria-label="Thèmes">🎨</button>
       <button class="btn sm purple" id="bLab" aria-label="Mes données">Données</button>
     </div>
@@ -363,11 +363,11 @@ addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').h
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>{document.body.classList.toggle('px-on',!$('#bPixous').hidden);pxThemes();updCompte()}})});
 /* Thèmes (kit commun) : un thème payant non possédé ouvre la fenêtre d'achat factice (mode mesure). */
 $('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteur()};
-/* Objets payants en pixous : « pack:<jeu>-<pack> » et « theme:<id> ». Sans offre ouverte côté serveur, rien ne change. */
+/* Objets payants en jetons : « pack:<jeu>-<pack> » et « theme:<id> ». Sans offre ouverte côté serveur, rien ne change. */
 function pxObjet(type,nom){return type+':'+String(nom).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 /* Tous les droits (premium, achats, avantages offerts) passent par pxPossede : un seul calcul, d'après kit/droits.json. */
 const pxOffre=o=>window.XlndrPixous?XlndrPixous.offre(o):null,pxPossede=o=>!!(window.XlndrPixous&&XlndrPixous.possede(o));
-/* Un thème débloqué en pixous sur un autre appareil est rendu au kit dès que le compte est lu. */
+/* Un thème débloqué en jetons sur un autre appareil est rendu au kit dès que le compte est lu. */
 function pxThemes(){if(!window.XlndrPixous||!window.XK)return;XlndrPixous.etat().deblocages.forEach(d=>{if(d.app==='party-quest'&&d.objet.indexOf('theme:')===0)XK.debloquer(d.objet.slice(6))});
   /* Thèmes offerts ou compris dans le premium : prêtés tant que le droit est là (retiré par l'admin, rendu ou déconnecté : le thème se referme). */
   if(XK.preter)XK.preter(Object.entries(XlndrPixous.droits()).filter(([o,r])=>o.indexOf('theme:')===0&&r!=='achat').map(([o])=>o.slice(6)))}
@@ -480,7 +480,7 @@ function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
   ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!acquis;b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
     b.onclick=()=>{if(!locked){cur.pack=n;onChange();return}logEv('pack_lock',id+':'+n);
-      /* offre ouverte en pixous : vrai déblocage, gardé dans le compte. Sinon la fenêtre de mesure d'avant. */
+      /* offre ouverte en jetons : vrai déblocage, gardé dans le compte. Sinon la fenêtre de mesure d'avant. */
       if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('pack_pixous',id+':'+n);cur.pack=n;onChange()}});return}
       paywall('pack:'+n,()=>{cur.pack=n;onChange()},n)};w.appendChild(b)});
   return w;
