@@ -1,4 +1,4 @@
-/* Contenu des jeux : chaque pack payant a au moins 55 cartes (cahier des charges : ≥ 60), sans doublon, sans alcool. */
+/* Contenu des jeux : chaque pack payant a au moins 60 cartes (cahier des charges : ≥ 60), sans doublon, sans alcool. */
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const s = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
 const a = s.indexOf('const CARDS={'), b = s.indexOf('const MODES');
@@ -11,7 +11,7 @@ for (const [jeu, d] of Object.entries(CARDS))
   }
 test('chaque pack a assez de cartes (Action ou Vérité : vérités et actions séparées)', () => {
   for (const [n, l] of listes) {
-    const min = /\/(v|a)$/.test(n) ? 28 : 55;
+    const min = /\/(v|a)$/.test(n) ? 28 : 60;
     assert.ok(l.length >= min, n + ' : ' + l.length + ' cartes');
   }
 });
