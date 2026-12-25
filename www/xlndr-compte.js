@@ -1,4 +1,5 @@
-/* xlndr lab · module commun « Compte xlndr lab » v0.5.0 (identique dans chaque app).
+/* xlndr lab · module commun « Compte xlndr lab » v0.6.0 (identique dans chaque app).
+ * v0.6.0 : progression des jeux dite dans les textes et montrée dans « Voir mes données » ; data-sans : ce qu'on a sans compte.
  * v0.5.0 : droits à la carte. « Rendre mon premium » cache aussi les avantages offerts à la main (module Pixous v0.2.0), jamais les achats.
  * v0.4.0 : une seule connexion pour tout xlndr lab. Un témoin commun à *.xlndrlab.online (cookie xl_etat : « connecté·e ou non »
  *          et date de la dernière déconnexion, jamais le jeton) : une app ouverte se connecte seule par le Passe, ou se déconnecte.
@@ -233,9 +234,9 @@
 
   function vueEmail(erreur, sansPasse) {
     vider('Ton compte xlndr lab');
-    boite.appendChild(el('p', { texte: 'Facultatif : ' + cfg.nom + ' marche très bien sans. Le compte garde ton premium, tes thèmes et tes médailles dans toutes les apps xlndr lab, sur tous tes appareils.' }));
+    boite.appendChild(el('p', { texte: (cfg.sans ? 'Gratuit. Sans compte, tu as ' + cfg.sans + ' ; avec, tu as tout ' + cfg.nom + '.' : 'Facultatif : ' + cfg.nom + ' marche très bien sans.') + ' Le compte garde ton premium, tes thèmes et tes médailles dans toutes les apps xlndr lab, sur tous tes appareils.' }));
     boite.appendChild(el('p', { classe: 'xc-petit' }, [
-      'On garde seulement ton email, un pseudo si tu en choisis un, ton premium, les avantages qu’on t’offre, tes thèmes et tes médailles, sur notre serveur en Europe (OVH). Tes parties restent sur ton téléphone. Le code part par Brevo, notre service d’envoi d’emails. Pas de pub, rien n’est revendu. Tu peux tout effacer quand tu veux. ',
+      'On garde seulement ton email, un pseudo si tu en choisis un, ton premium, les avantages qu’on t’offre, tes thèmes, tes médailles et ta progression dans les jeux qui la gardent, sur notre serveur en Europe (OVH). Le reste de tes parties reste sur ton téléphone. Le code part par Brevo, notre service d’envoi d’emails. Pas de pub, rien n’est revendu. Tu peux tout effacer quand tu veux. ',
       el('a', { href: cfg.legal, target: '_blank', rel: 'noopener', texte: 'Détails' })
     ]));
     if (passePossible()) {
@@ -338,7 +339,16 @@
     // Mes données (droit d'accès)
     var d = el('details', {}, [el('summary', { texte: 'Voir mes données' })]);
     var r = donnees.record, vue = { email: r.email, pseudo: r.pseudo, premium: r.premium, premium_depuis: r.premium_depuis, premium_versions: r.premium_versions, themes: r.themes, medailles: r.medailles, avantages_offerts_ici: cad, derniere_visite: r.vu_le, cree_le: r.created };
-    d.appendChild(el('pre', { texte: JSON.stringify(vue, null, 2) }));
+    var brut = el('pre', { texte: JSON.stringify(vue, null, 2) });
+    d.appendChild(brut);
+    d.addEventListener('toggle', function () { // la progression vit dans sa propre table : lue seulement si la personne ouvre ses données
+      if (!d.open || vue.progressions || !donnees) return;
+      var jeton = donnees.token;
+      appel('GET', '/api/progression', null, jeton).then(function (x) {
+        if (perime(jeton) || x.status !== 200 || !x.json) return;
+        vue.progressions = x.json.progressions; brut.textContent = JSON.stringify(vue, null, 2);
+      }, function () {});
+    });
     boite.appendChild(d);
     boite.appendChild(bouton('Fermer', '', fermer));
     boite.appendChild(bouton('Me déconnecter de cet appareil', 'xc-sec', deconnecter));
@@ -351,7 +361,7 @@
 
   function vueSuppression() {
     vider('Supprimer ton compte ?');
-    boite.appendChild(el('p', { texte: 'On efface tout de suite, sur notre serveur, ton email, ton pseudo, ton premium, tes avantages offerts, tes thèmes et tes médailles. Ce n’est pas réversible. Tes parties sur ce téléphone restent.' }));
+    boite.appendChild(el('p', { texte: 'On efface tout de suite, sur notre serveur, ton email, ton pseudo, ton premium, tes avantages offerts, tes thèmes, tes médailles et ta progression. Ce n’est pas réversible. Tes parties sur ce téléphone restent.' }));
     var err = el('p', { classe: 'xc-err', role: 'alert' });
     boite.appendChild(err);
     boite.appendChild(bouton('Oui, tout effacer', 'xc-rouge', function () {
@@ -369,7 +379,7 @@
 
   window.XlndrCompte = {
     init: function (o) {
-      cfg.app = o.app; cfg.nom = o.nom || o.app; cfg.onChange = o.onChange || null; cfg.isole = o.isole === true; if (o.legal) cfg.legal = o.legal;
+      cfg.app = o.app; cfg.nom = o.nom || o.app; cfg.onChange = o.onChange || null; cfg.sans = o.sans || ''; cfg.isole = o.isole === true; if (o.legal) cfg.legal = o.legal;
       if (o.accent) document.documentElement.style.setProperty('--xc-accent', o.accent);
       suivreSortie();
       prevenir();

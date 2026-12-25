@@ -2,7 +2,7 @@
  "format": "xlndr-app/v1",
  "app": "party-quest",
  "nom": "Party Quest",
- "version": "0.3.12",
+ "version": "0.3.13",
  "adresse": "party-quest.xlndrlab.online",
  "origines": [
   "https://party-quest.xlndrlab.online"

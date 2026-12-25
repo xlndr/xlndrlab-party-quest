@@ -9,6 +9,10 @@
  *   <script src="kit/modules/xlndr-labo.js" data-app="party-quest" defer></script>
  *   XlndrLabo.compter('parties.a');                 // +1 pour la semaine en cours
  *   XlndrLabo.reglages().then(r => r.cartes_gratuites); // dernière valeur connue ({} si jamais reçue)
+ * "envoi_direct": true dans kit/collecte.json (accord du pilote, app par app) : la semaine en cours part aussi quand on quitte l'app,
+ * au plus une fois toutes les 15 minutes. Le téléphone dit quelles clés il a déjà envoyées cette semaine (« deja ») : le serveur compte des téléphones, pas des envois.
+ * Refus (« Ne pas me compter », xlndr-n1.js) : plus rien n'est compté ni envoyé.
+ *
  *   XlndrLabo.effacer();                            // « Tout remettre à zéro » : efface les totaux pas encore envoyés
  */
 (function () {
@@ -16,7 +20,7 @@
   var API = window.XLNDR_COMPTE_API || 'https://compte.xlndrlab.online'; // surcharge réservée aux tests
   var MOI = document.currentScript, APP = (MOI && MOI.dataset.app) || '';
   var BASE = MOI && MOI.src ? MOI.src.replace(/modules\/xlndr-labo\.js.*$/, '') : 'kit/';
-  var CLE = 'xlndr-labo-' + APP, CLE_R = 'xlndr-reglages-' + APP, MAX = 1000, FENETRE = 5;
+  var CLE = 'xlndr-labo-' + APP, CLE_R = 'xlndr-reglages-' + APP, MAX = 1000, FENETRE = 5, CLE_D = CLE + '-deja', PAUSE = 15 * 60000;
   var decl = null, envoiEnCours = false;
 
   function semaineIso(d) {
@@ -28,8 +32,9 @@
   function lire(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function ecrire(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
 
+  function refuse() { try { return localStorage.getItem('xlndr-n1-' + APP) === 'non'; } catch (e) { return false; } }
   function compter(cle, n) {
-    if (!APP || !/^[a-z0-9_.-]{1,80}$/.test(String(cle))) return;
+    if (!APP || refuse() || !/^[a-z0-9_.-]{1,80}$/.test(String(cle))) return;
     var o = lire(CLE), s = semaineIso(new Date());
     var w = o[s] || (o[s] = {});
     w[cle] = Math.min(MAX, (w[cle] || 0) + Math.max(1, Math.floor(n || 1)));
@@ -52,29 +57,40 @@
       .then(function (d) { if (d && d.app === APP && d.format === 'xlndr-collecte/v1') decl = d; return decl; }, function () { return null; });
   }
 
-  // Envoie les semaines terminées, une par une ; garde ce qui n'est pas parti à cause du réseau.
-  function envoyer() {
-    if (envoiEnCours || !APP || (navigator.onLine === false)) return Promise.resolve(false);
+  // Envoie les semaines terminées, une par une (et la semaine en cours si « direct ») ; garde ce qui n'est pas parti à cause du réseau.
+  function envoyer(direct) {
+    if (envoiEnCours || !APP || refuse() || (navigator.onLine === false)) return Promise.resolve(false);
     envoiEnCours = true;
     return declaration().then(function (d) {
       var o = lire(CLE), courante = semaineIso(new Date()), limite = semaineIso(new Date(Date.now() - FENETRE * 7 * 86400000));
-      var semaines = Object.keys(o).filter(function (s) { return s < courante; }).sort();
+      var semaines = Object.keys(o).filter(function (s) { return s < courante; }).sort(), dejas = lire(CLE_D);
       semaines.forEach(function (s) { if (s < limite) delete o[s]; });
       ecrire(CLE, o);
+      Object.keys(dejas).forEach(function (s) { if (s < limite) delete dejas[s]; });
       if (!d || d.envoi_auto_n1 !== true) return false;
+      if (direct === true && d.envoi_direct === true && o[courante] && Math.abs(Date.now() - ((dejas[courante] || {}).t || 0)) > PAUSE) semaines.push(courante);
       var ok = permis(d);
       var suivante = function (i) {
         var s = semaines[i]; if (s === undefined) return true;
         if (s < limite) return suivante(i + 1);
         var c = {}, w = o[s] || {};
         Object.keys(w).forEach(function (k) { if (ok[k] === 1 && w[k] >= 1) c[k] = Math.min(MAX, Math.floor(w[k])); });
-        var jeter = function () { var x = lire(CLE); delete x[s]; ecrire(CLE, x); return suivante(i + 1); };
+        // Ce qui a été compté pendant l'envoi reste pour le prochain.
+        var jeter = function () {
+          var x = lire(CLE), y = x[s] || {};
+          Object.keys(w).forEach(function (k) { if (y[k] > w[k]) y[k] -= w[k]; else delete y[k]; });
+          if (Object.keys(y).length) x[s] = y; else delete x[s];
+          ecrire(CLE, x); return suivante(i + 1);
+        };
+        var deja = ((dejas[s] || {}).k || []).filter(function (k) { return ok[k] === 1; }), envoi = { format: 'xlndr-mesure/v1', app: APP, semaine: s, compteurs: c };
+        if (deja.length) envoi.deja = deja;
         if (!Object.keys(c).length) return jeter();
         return fetch(API + '/api/donnees/envoi', {
           method: 'POST', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ format: 'xlndr-mesure/v1', app: APP, semaine: s, compteurs: c })
+          body: JSON.stringify(envoi)
         }).then(function (r) {
           // 200 : reçu. 400/403/404/422 : refusé pour de bon (rien ne repartira). 429, 5xx : on réessaiera plus tard.
+          if (r.ok && d.envoi_direct === true) { dejas[s] = { k: deja.concat(Object.keys(c).filter(function (k) { return deja.indexOf(k) < 0; })), t: Date.now() }; ecrire(CLE_D, dejas); }
           if (r.ok || [400, 403, 404, 422].indexOf(r.status) >= 0) return jeter();
           return false;
         }, function () { return false; });
@@ -105,4 +121,6 @@
   window.XlndrLabo = { compter: compter, envoyer: envoyer, reglages: reglages, connus: connus, effacer: effacer, semaineIso: semaineIso };
   // Envoi quelques secondes après l'ouverture (rien à faire la plupart du temps : une fois par semaine terminée).
   setTimeout(envoyer, 5000);
+  // On quitte l'app (autre onglet, écran éteint, fermeture) : ne fait quelque chose que si l'app a « envoi_direct ».
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') envoyer(true); });
 })();
