@@ -1,5 +1,5 @@
-/* xlndr lab · socle · hors ligne v1.1.0 (identique dans chaque app). sw.js de l'app tient en deux lignes :
- *   self.XS_APP = { nom: 'feuille-de-score', version: '0.2.0', fichiers: ['icon-192.png'] };   // même version que la fiche ; anciens: ['pq-'] = débuts des vieux noms de cache à effacer
+/* xlndr lab · socle · hors ligne v1.2.0 (identique dans chaque app). sw.js de l'app tient en deux lignes :
+ *   self.XS_APP = { nom: 'feuille-de-score', version: '0.2.0', fichiers: ['icon-192.png'] };   // même version que la fiche ; anciens: ['pq-'] = débuts des vieux noms de cache à effacer ; reseau: ['/api/'] = chemins jamais mis en cache (app avec serveur)
  *   importScripts('kit/sw-fichiers.js', 'kit/sw-socle.js');
  * Pages : réseau d'abord, copie si hors ligne. Le reste : copie d'abord. Les modules du socle portent ?v=<empreinte> : une page neuve ne tourne jamais
  * avec un ancien module. Chaque app n'efface que ses propres copies (plusieurs apps peuvent partager une adresse). Seulement les fichiers de l'app, jamais le compte. */
@@ -16,7 +16,8 @@
   self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) {
     return Promise.all(k.filter(function (n) { return n !== NOM && [MOI].concat(A.anciens || []).some(function (d) { return n.indexOf(d) === 0; }); }).map(function (n) { return caches.delete(n); })); }).then(function () { return self.clients.claim(); })); });
   self.addEventListener('fetch', function (e) {
-    var q = e.request; if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return;
+    var q = e.request, chemin = new URL(q.url).pathname; if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return;
+    if ((A.reseau || []).some(function (d) { return chemin.indexOf(d) === 0; })) return;   // app avec serveur : ces chemins (ex. /api/) ne passent jamais par le cache
     var garde = function (quoi, o) { return caches.open(NOM).then(function (c) { return c.match(quoi, o); }); }, large = function () { return garde(q, { ignoreSearch: true }); };
     if (q.mode === 'navigate' || q.destination === 'document') {
       e.respondWith(fetch(q).then(function (r) { if (r.ok && r.type === 'basic') { var c = r.clone(); e.waitUntil(caches.open(NOM).then(function (k) { return k.put(q, c); })); } return r; })

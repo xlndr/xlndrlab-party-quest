@@ -7,7 +7,7 @@ kit/
   xlndr-kit.js          cœur : choix du thème, saison, sélecteur « Thèmes », achat (mode mesure)
   modules/xlndr-son.js  musique douce + bouton couper le son
   modules/saison.js     décor de saison (guirlande, neige pixel, bonnet)
-  modules/xlndr-droits.js  pixous : solde, objets débloqués, fenêtre « Débloquer » (compte xlndr lab requis)
+  modules/xlndr-droits.js  jetons (code XlndrPixous) : solde, objets débloqués, fenêtre « Débloquer » (compte xlndr lab requis)
   themes/<id>/          une DA = un dossier : theme.json + theme.css (+ images si besoin)
   themes/themes.json    index des thèmes, regénéré par l'outil ci-dessous
   outils/index-themes.js
@@ -60,8 +60,8 @@ Le catalogue de l'app : une ligne par avantage, avec sa version de sortie (`depu
 - Ajouter un avantage : une ligne dans `kit/droits.json`, puis `node www/kit/outils/droits.js`, puis la même copie dans `pb_hooks/catalogue/<app>.json` du dépôt `xlndrlab-compte`.
 - Dans l'app, une seule question : `XlndrPixous.possede('pack:x')`. Ne jamais tester le premium à la main.
 
-## Pixous (module `modules/xlndr-droits.js`, v0.3.0)
-Les pixous sont la monnaie commune des apps. Le pilote les donne depuis l'admin du compte ; ils ne se vendent pas (mode mesure jusqu'au SIREN). Le registre vit sur le serveur du compte : l'app ne fait que demander.
+## Jetons (module `modules/xlndr-droits.js`, v0.4.0 ; le code garde le nom « Pixous »)
+Les jetons sont la monnaie commune des apps. Le pilote les donne depuis l'admin du compte ; ils ne s'achètent pas : « Acheter des jetons · bientôt » est inerte (mode mesure jusqu'au SIREN). Le registre vit sur le serveur du compte : l'app ne fait que demander.
 ```html
 <script src="xlndr-compte.js" defer></script>            <!-- v0.2.0 ou plus (appelAuth) -->
 <script src="kit/modules/xlndr-droits.js" defer></script>
@@ -77,6 +77,6 @@ if (XlndrPixous.offre('pack:soiree') && !XlndrPixous.possede('pack:soiree')) {
 - Hors ligne : ce qui est débloqué reste ouvert (copie sur le téléphone, liée au compte, effacée à la déconnexion). Débloquer demande le réseau.
 - Safari iPhone peut effacer le stockage : tout revient à la reconnexion, le serveur fait foi.
 - Chaque offre ouverte dans une app = décision de monétisation, donc accord du pilote, app par app.
-- Brancher une app : copier le module, ajouter le bouton, le mettre dans le cache du service worker, ajouter le paragraphe « Pixous » à la politique de confidentialité.
+- Brancher une app : copier le module, ajouter le bouton, le mettre dans le cache du service worker, ajouter le paragraphe « Jetons » à la politique de confidentialité.
 - Party Quest (15/12/2026, choix du pilote) : objets `pack:<jeu>-<pack>` (ex. `pack:qui-trash`) et `theme:<id>` (ex. `theme:pastel`). Avec une offre ouverte, le verrou devient un vrai déblocage en pixous ; sans offre, la fenêtre de mesure d'avant reste. Le premium ouvre ce que `droits.json` marque `premium`.
 - Droits à la carte (22/12/2026, T-235) : l'admin offre un avantage ou un niveau par personne et par app (atelier-c7 › « Avantages »). `possede(objet)` devient vrai ; `cadeaux()` donne la liste. Un avantage offert se retire : l'app demande `possede()` au moment d'ouvrir un verrou et ne recopie jamais la réponse. Thèmes offerts : `XK.preter(ids)`, pas `XK.debloquer`. Avantage sans offre en pixous (ex. `limite:cartes`) : le déclarer dans `droits-apps.js` du serveur du compte.

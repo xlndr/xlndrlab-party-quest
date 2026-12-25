@@ -225,9 +225,9 @@
         (t.apercu || []).forEach(function (c) { pastilles.appendChild(el('span', { width: '12px', height: '24px', background: c, display: 'inline-block' })); });
         var txt = el('span', { flex: '1' });
         txt.appendChild(el('b', null, t.nom));
-        // offre ouverte en pixous (module xlndr-pixous.js) : le prix affiché est celui en pixous
+        // offre ouverte en jetons (module xlndr-droits.js) : le prix affiché est celui en jetons
         var px = verrou && g.XlndrPixous && g.XlndrPixous.offre ? g.XlndrPixous.offre('theme:' + t.id) : null;
-        var etiquette = t.id === conf.defaut ? 'Thème de l\'app' : px ? '🔒 ' + px.prix + ' pixous' : verrou ? '🔒 ' + t.prix
+        var etiquette = t.id === conf.defaut ? 'Thème de l\'app' : px ? '🔒 ' + px.prix + ' jetons' : verrou ? '🔒 ' + t.prix
           : t.saison ? 'Offert · jusqu\'au ' + fin(t) : t.acces === 'payant' ? 'Débloqué' : 'Offert';
         txt.appendChild(el('small', { display: 'block', opacity: '.8' }, etiquette + (actuel ? ' · actuel' : '')));
         b.append(pastilles, txt);
