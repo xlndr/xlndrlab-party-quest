@@ -575,13 +575,13 @@ function paywall(ctxName,onDone,packName,item){
     modal(`<div class="big">BIENTÔT ★</div><div style="font-size:17px;line-height:1.35;text-align:center">Ça n'existe pas encore. Merci d'être premium !</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=closeModal;return}
   st.paywall.views++;st.paywall.byCtx[ctxName]=(st.paywall.byCtx[ctxName]||0)+1;save();LB('paywall_vues');
   const P=PRICES[st.variant];SFX.piece();
-  const title=ctxName==='limite'?'Tu as joué toutes les cartes gratuites de cette partie !':ctxName==='boutique'?'La boutique':item?'Nouveau thème':'Contenu premium';
+  const title=ctxName==='limite'?'Bravo, vous avez tout joué ! La soirée continue avec un pack ?':ctxName==='boutique'?'La boutique':item?'Nouveau thème':'Contenu premium';
   modal(`<div class="pf" style="font-size:11px;line-height:1.6">${esc(title)}</div>
    ${item?`<div class="offer" data-o="theme"><div class="o">Thème « ${esc(item.nom)} »<small>Toutes les couleurs de l'app changent</small></div><div class="p">${esc(item.prix)}</div></div>`
-   :`<div class="offer" data-o="pack"><div class="o">${packName?'Pack « '+esc(packName)+' »':'Un pack de cartes'}<small>+60 cartes pour un thème</small></div><div class="p">${P.pack}</div></div>`}
+   :`<div class="offer" data-o="pack"><div class="o">${packName?'Pack « '+esc(packName)+' »':'Un pack de cartes'}<small>Encore 60 cartes pour pimenter la soirée</small></div><div class="p">${P.pack}</div></div>`}
    <span class="ribbon">MEILLEURE OFFRE</span>
-   <div class="offer best" data-o="prem" style="margin-top:-10px"><div class="o">Premium à vie<small>Tous les packs, actuels et futurs, sans pub</small></div><div class="p">${P.prem}</div></div>
-   <button class="btn cream sm" data-o="non">Non merci</button>
+   <div class="offer best" data-o="prem" style="margin-top:-10px"><div class="o">Premium à vie<small>Une fois, pour toujours : tous les packs d'aujourd'hui, sans pub</small></div><div class="p">${P.prem}</div></div>
+   <button class="btn cream sm" data-o="non">Peut-être plus tard</button>
    <button class="btn cream sm" id="pwCompte" style="font-size:12px">Déjà premium ? Mon compte xlndr lab</button>`);
   const pc=$('#pwCompte');if(pc){if(!window.XlndrCompte)pc.hidden=true;else pc.onclick=()=>{closeModal();XlndrCompte.ouvrir()}}
   $('#mBox').querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{
@@ -590,7 +590,7 @@ function paywall(ctxName,onDone,packName,item){
     if(o==='non'){SFX.back();closeModal();if(ctxName==='limite'&&cur)cur.unlocked=true;return}
     if(o==='ad'){fakeAd(()=>{if(cur)cur.unlocked=true;onDone&&onDone()});return}
     SFX.victoire();
-    modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">L'achat n'existe pas encore : c'est un test.<br>Ton clic nous aide à choisir le bon prix.<br><b>Tout est débloqué pour cette partie.</b></div><button class="btn pink" id="okP">Continuer</button>`);
+    modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">Test : rien n'est vendu pour l'instant.<br>Ton clic nous aide à choisir le bon prix.<br><b>Tout est débloqué pour cette partie.</b></div><button class="btn pink" id="okP">Continuer</button>`);
     $('#okP').onclick=()=>{closeModal();if(cur)cur.unlocked=true;onDone&&onDone()};
   });
 }
