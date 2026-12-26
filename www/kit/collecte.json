@@ -2,7 +2,7 @@
  "format": "xlndr-collecte/v1",
  "app": "party-quest",
  "nom": "Party Quest",
- "version": 3,
+ "version": 4,
  "envoi_auto_n1": true,
  "note": "Copie serveur du kit/collecte.json de l'app. Collecte de niveau 1 activée avec l'accord du pilote le 15/12/2026 (T-191). Un envoi par téléphone et par semaine terminée.",
  "donnees": [
@@ -87,6 +87,20 @@
    ],
    "finalite": "améliorer l'app",
    "decision": "choisir le prix (clics × prix net)",
+   "duree": "24 mois"
+  },
+  {
+   "cle": "prix_juste",
+   "niveau": 1,
+   "libelle": "Tranche de prix jugée juste, après un clic sur une offre (choix parmi 4, sans texte libre)",
+   "valeurs": [
+    "lt1",
+    "1a2",
+    "2a3",
+    "gt3"
+   ],
+   "finalite": "améliorer l'app",
+   "decision": "choisir le prix du pack et du premium",
    "duree": "24 mois"
   },
   {

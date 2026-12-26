@@ -28,3 +28,13 @@ test('paywall : textes « chaleureux », sans promesse de packs futurs (mentions
   assert.ok(!/futurs|de demain/i.test(s.slice(s.indexOf('function paywall'), s.indexOf('function fakeAd'))));
   assert.ok(s.includes('Peut-être plus tard') && s.includes('Bravo, vous avez tout joué'));
 });
+test('prix juste : 4 tranches déclarées en niveau 1 dans collecte.json, masqué si refus', () => {
+  const c = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'www', 'kit', 'collecte.json'), 'utf8'));
+  const d = c.donnees.find(x => x.cle === 'prix_juste');
+  assert.ok(d && d.niveau === 1 && d.duree === '24 mois');
+  assert.deepStrictEqual(d.valeurs, ['lt1', '1a2', '2a3', 'gt3']);
+  for (const [k] of [['lt1'], ['1a2'], ['2a3'], ['gt3']]) assert.ok(s.includes("['" + k + "',"), k);
+  assert.ok(/function prixJusteOk\(\)\{[^}]*xlndr-n1-party-quest/.test(s));
+  const legal = fs.readFileSync(path.join(__dirname, '..', 'www', 'legal.html'), 'utf8');
+  assert.ok(legal.includes('tranche de prix que tu juges juste'));
+});
