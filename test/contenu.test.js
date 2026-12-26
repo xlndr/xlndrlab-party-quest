@@ -24,3 +24,7 @@ test('pas de doublon ni de carte vide, pas d\'alcool', () => {
     }
   }
 });
+test('paywall : textes « chaleureux », sans promesse de packs futurs (mentions légales : le premium couvre ce qui existe à l\'achat)', () => {
+  assert.ok(!/futurs|de demain/i.test(s.slice(s.indexOf('function paywall'), s.indexOf('function fakeAd'))));
+  assert.ok(s.includes('Peut-être plus tard') && s.includes('Bravo, vous avez tout joué'));
+});
