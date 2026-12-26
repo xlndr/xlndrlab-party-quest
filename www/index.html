@@ -568,6 +568,12 @@ function modeSons(){
 }
 
 /* ============ PAYWALL FACTICE + PUB ============ */
+/* Écran « prix juste » (T-019) : 4 tranches, un total par semaine (niveau 1, clé « prix_juste » de kit/collecte.json), jamais de texte libre.
+   Masqué si la personne a refusé la mesure (« Ne pas me compter ») ou si le module Labo est absent. */
+const PRIX_JUSTE=[['lt1','Moins de 1 €'],['1a2','1 à 2 €'],['2a3','2 à 3 €'],['gt3','Plus de 3 €']];
+function prixJusteOk(){try{return !!window.XlndrLabo&&localStorage.getItem('xlndr-n1-party-quest')!=='non'}catch(e){return false}}
+function prixJusteHtml(){return `<div id="pj" style="margin:10px 0;text-align:center"><div style="font-size:15px;margin-bottom:6px">Quel prix te paraîtrait juste ?</div>${PRIX_JUSTE.map(([k,t])=>`<button class="btn cream sm" data-pj="${k}" style="margin:2px">${t}</button>`).join('')}</div>`}
+function prixJusteBranche(){const z=$('#pj');if(!z)return;z.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{LB('prix_juste.'+b.dataset.pj);z.innerHTML='<div style="font-size:15px">Merci, c\'est noté ! (anonyme)</div>'})}
 function paywall(ctxName,onDone,packName,item){
   if(PREM()&&!item){ // premium : pas de fausse porte
     if(ctxName==='boutique'){XlndrCompte.ouvrir();return}
@@ -590,7 +596,7 @@ function paywall(ctxName,onDone,packName,item){
     if(o==='non'){SFX.back();closeModal();if(ctxName==='limite'&&cur)cur.unlocked=true;return}
     if(o==='ad'){fakeAd(()=>{if(cur)cur.unlocked=true;onDone&&onDone()});return}
     SFX.victoire();
-    modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">Test : rien n'est vendu pour l'instant.<br>Ton clic nous aide à choisir le bon prix.<br><b>Tout est débloqué pour cette partie.</b></div><button class="btn pink" id="okP">Continuer</button>`);
+    modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">Test : rien n'est vendu pour l'instant.<br>Ton clic nous aide à choisir le bon prix.<br><b>Tout est débloqué pour cette partie.</b></div>${(o==='pack'||o==='prem')&&prixJusteOk()?prixJusteHtml():''}<button class="btn pink" id="okP">Continuer</button>`);prixJusteBranche();
     $('#okP').onclick=()=>{closeModal();if(cur)cur.unlocked=true;onDone&&onDone()};
   });
 }
