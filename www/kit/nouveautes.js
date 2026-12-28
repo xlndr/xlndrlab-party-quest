@@ -1,2 +1,2 @@
 /* Fabriqué par l’outil du socle depuis la fiche (nouveautes). Ne pas modifier à la main. */
-window.XS_NOUVEAUTES=[["2026-12-23","🆕","Ce panneau « Quoi de neuf ? » : retrouve ici les nouveautés de l'app."]];
+window.XS_NOUVEAUTES=[["2026-12-28","📱","Un souci sur iPhone ? Le bouton « Ça marche pas sur mon iPhone » te mène à la page d'avis (rien n'est envoyé depuis l'app)."],["2026-12-26","💶","Après un clic sur une offre, tu peux dire quel prix te paraît juste (anonyme, 4 choix)."],["2026-12-26","💬","Nouveaux textes pour les offres : plus simples et plus chaleureux."],["2026-12-25","🃏","Les packs « Trash » et « Entre collègues » de Qui pourrait… passent à 65 cartes."],["2026-12-23","🆕","Ce panneau « Quoi de neuf ? » : retrouve ici les nouveautés de l'app."]];

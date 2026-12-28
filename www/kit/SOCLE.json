@@ -1,6 +1,6 @@
 {
  "format": "xlndr-socle-pose/v1",
- "version": "1.13.1",
+ "version": "1.14.0",
  "fichiers": {
   "kit/VERSION": "1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9",
   "kit/LISEZMOI.md": "853d114faabe7261845746909ca7cc34f3ae08b0f0242c0f91f4b53fc10e1895",
@@ -22,6 +22,7 @@
   "kit/modules/xlndr-droits.js": "d65e65043ba2ede06492489ee0365c26c2eefd9a17a592404f7b81f548b1662c",
   "kit/modules/xlndr-labo.js": "84f8bf19d77a11a295a50b59e59fb65decebfd772671db5a4a2b230eb4012e4d",
   "kit/modules/xlndr-nouveautes.js": "242d730b15b2cec70aa72290bdf832d271c60af4b8a85dae2047cad34932f5ba",
+  "kit/modules/xlndr-signal.js": "af685eccbe939e84669ee28677331cca38c628678f9cb1c513edf466a683c846",
   "kit/sw-socle.js": "b52e75f7da68e036ed6f4a43c099a40494c8a044c6a7f05df05664c6d4d96ab5",
   "kit/modules/xlndr-son.js": "fdc19d37b2ffe01fdbe27561fd48cad4b9e06a5a97ff82e738f829879f34a649"
  },
@@ -127,6 +128,15 @@
    "ancre": "data-xs=\"nouveautes\"|XlndrNouveautes.ouvrir(",
    "posee": true
   },
+  "signalement": {
+   "nom": "Signalement iPhone",
+   "option": true,
+   "fichiers": [
+    "kit/modules/xlndr-signal.js"
+   ],
+   "ancre": "data-xs=\"signaler\"|XlndrSignal.ouvrir(",
+   "posee": true
+  },
   "branchement": {
    "nom": "Branchement automatique",
    "fichiers": [
@@ -155,7 +165,7 @@
    "posee": true
   }
  },
- "balises": "<script src=\"kit/modules/saison.js?v=a8e57c0f\"></script>\n<script src=\"kit/xlndr-kit.js?v=8db5f84a\" data-app=\"party-quest\" data-theme=\"party-quest\"></script>\n<script src=\"xlndr-compte.js?v=772f9f65\" defer></script>\n<script src=\"kit/droits.js?v=2d9ee02e\" defer></script>\n<script src=\"kit/modules/droits-calcul.js?v=b21f5e93\" defer></script>\n<script src=\"kit/modules/xlndr-droits.js?v=d65e6504\" defer></script>\n<script src=\"kit/modules/xlndr-labo.js?v=84f8bf19\" data-app=\"party-quest\" defer></script>\n<script src=\"kit/nouveautes.js?v=474992de\" defer></script>\n<script src=\"kit/modules/xlndr-nouveautes.js?v=242d730b\" data-app=\"party-quest\" defer></script>\n<script src=\"kit/modules/xlndr-son.js?v=fdc19d37\" data-piste=\"lanterne\" data-bouton=\"#bSound\" defer></script>",
+ "balises": "<script src=\"kit/modules/saison.js?v=a8e57c0f\"></script>\n<script src=\"kit/xlndr-kit.js?v=8db5f84a\" data-app=\"party-quest\" data-theme=\"party-quest\"></script>\n<script src=\"xlndr-compte.js?v=772f9f65\" defer></script>\n<script src=\"kit/droits.js?v=2d9ee02e\" defer></script>\n<script src=\"kit/modules/droits-calcul.js?v=b21f5e93\" defer></script>\n<script src=\"kit/modules/xlndr-droits.js?v=d65e6504\" defer></script>\n<script src=\"kit/modules/xlndr-labo.js?v=84f8bf19\" data-app=\"party-quest\" defer></script>\n<script src=\"kit/nouveautes.js?v=37617826\" defer></script>\n<script src=\"kit/modules/xlndr-nouveautes.js?v=242d730b\" data-app=\"party-quest\" defer></script>\n<script src=\"kit/modules/xlndr-signal.js?v=af685ecc\" data-app=\"party-quest\" defer></script>\n<script src=\"kit/modules/xlndr-son.js?v=fdc19d37\" data-piste=\"lanterne\" data-bouton=\"#bSound\" defer></script>",
  "legal": "<h2 id=\"compte\">Compte xlndr lab (facultatif)</h2>\n<p>Tu peux créer un compte xlndr lab, commun à toutes les apps xlndr lab. Il est <b>facultatif</b> : Party Quest marche entièrement sans.</p>\n<ul>\n<li><b>À quoi il sert</b> : garder ton premium, tes thèmes, tes médailles et ta progression dans toutes les apps xlndr lab et sur tous tes appareils. Pendant le test, rien n'est vendu : le premium est offert à la main. Règle du premium : il donne, à vie, tout ce qui existait dans chaque app au moment où tu l'as reçu ; la version de chaque app est notée ce jour-là.</li>\n<li><b>Ce qu'on garde</b> : ton adresse email, un pseudo si tu en choisis un, ton premium (oui ou non, sa date et les versions notées), les avantages qu'on t'a offerts à la main (app, avantage, niveau et date), tes thèmes, tes médailles, ta progression dans les jeux qui la gardent (par exemple les fleurs gagnées à chaque niveau : ni date, ni durée de jeu), et le mois de ta dernière visite. Rien d'autre : pas de nom, pas de date de naissance, pas d'adresse IP, rien d'autre de tes parties (elles restent sur ton téléphone).</li>\n<li><b>Jetons</b> : les jetons sont la monnaie des apps xlndr lab. Si tu as un compte, on garde sur notre serveur ton solde de jetons, l'historique des jetons reçus et dépensés (montant, date, app et objet concernés) et ce que tu as débloqué, pour te les rendre sur tous tes appareils. Ton appareil en garde une copie (solde, objets débloqués et avantages offerts) pour marcher hors ligne ; elle s'efface quand tu te déconnectes. Les jetons sont offerts pendant la bêta : ils ne s'achètent pas, n'ont pas de valeur en argent, ne se revendent pas et ne s'échangent pas entre personnes. Tu vois tout dans l'app (bouton jetons → « Mes jetons »). Supprimer ton compte efface aussitôt solde, historique et objets débloqués.</li>\n<li><b>Connexion</b> : par un code à 6 chiffres envoyé à ton email, valable 10 minutes. Pas de mot de passe. Ton appareil garde un jeton de connexion (stockage local, pas un cookie publicitaire) pour rester connecté 90 jours ; il se renouvelle quand tu ouvres l'app. Si tu te connectes, un petit cookie commun aux adresses *.xlndrlab.online (<code>xl_etat</code>) note seulement « connecté·e ou non » et la date de ta dernière déconnexion, pour que la connexion et la déconnexion valent dans toutes nos apps. Il ne contient ni jeton, ni email, ni identifiant, et ne sert à aucune mesure.</li>\n<li><b>Passe xlndr</b> : si tu choisis « Se connecter avec le Passe xlndr », l'app t'envoie sur compte.xlndrlab.online/passe/, qui lui renvoie ton jeton de connexion dans l'adresse de retour (partie après #, jamais envoyée à un serveur). L'app l'efface aussitôt. Seules nos apps peuvent le recevoir. Rien de plus n'est gardé.</li>\n<li><b>Où</b> : sur notre serveur compte.xlndrlab.online, hébergé en Europe par OVH (France). L'email avec le code est envoyé par <b>Brevo</b> (Sendinblue SAS, France), notre prestataire d'envoi d'emails, qui ne s'en sert que pour cet envoi. Aucune publicité, aucun pisteur, rien n'est vendu ni partagé à d'autres.</li>\n<li><b>Pourquoi on a le droit</b> : le compte est un service que tu demandes (exécution du service, article 6.1.b du RGPD).</li>\n<li><b>Combien de temps</b> : tant que tu gardes ton compte. Un compte dont le code n'a jamais été validé est effacé sous 48 h. Un compte sans aucune visite pendant 2 ans est effacé.</li>\n<li><b>Tes droits</b> : dans l'app, « Compte » → « Voir mes données » et « Mes jetons » (accès), modifier ton pseudo (rectification), « Supprimer mon compte » (effacement immédiat et définitif, sur le serveur). Pour toute autre demande, écris-nous via <a href=\"https://ko-fi.com/xlndr\" target=\"_blank\" rel=\"noopener\">ko-fi.com/xlndr</a>. Tu peux aussi saisir la CNIL (cnil.fr).</li>\n<li><b>Âge</b> : si tu as moins de 15 ans, demande à un parent avant de créer un compte.</li>\n</ul>",
  "autres": [
   "Bestiole Focus",
@@ -174,6 +184,7 @@
   "Où c’est ?",
   "Potachaz",
   "Proutcast",
+  "Sac d’aventurier",
   "Minuteur à thé"
  ]
 }
