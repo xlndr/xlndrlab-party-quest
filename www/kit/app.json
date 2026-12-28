@@ -2,7 +2,7 @@
  "format": "xlndr-app/v1",
  "app": "party-quest",
  "nom": "Party Quest",
- "version": "0.3.16",
+ "version": "0.3.17",
  "adresse": "party-quest.xlndrlab.online",
  "origines": [
   "https://party-quest.xlndrlab.online"
@@ -11,9 +11,15 @@
  "accent": "#ffd34e",
  "options": [
   "nouveautes",
-  "son"
+  "son",
+  "signalement"
  ],
  "nouveautes": [
+  [
+   "2026-12-28",
+   "📱",
+   "Un souci sur iPhone ? Le bouton « Ça marche pas sur mon iPhone » te mène à la page d'avis (rien n'est envoyé depuis l'app)."
+  ],
   [
    "2026-12-26",
    "💶",
