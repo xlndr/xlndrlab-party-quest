@@ -44,3 +44,16 @@ jobs:
             echo "== $t"; node "test/$t.cjs" || { echo "ÉCHEC $t"; echec=1; }
           done
           exit $echec
+
+  # Parcours complet et achat en mode mesure (T-009), sur le moteur de Safari (WebKit) et sur Chromium.
+  parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps webkit chromium
+      - run: node test/parcours-navigateur.cjs
+        env: { WEBKIT: '1' }
