@@ -5,7 +5,7 @@ const www = path.join(__dirname, '..', 'www'), types = { '.html': 'text/html', '
 const site = http.createServer((q, r) => { const f = path.join(www, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!f.startsWith(www) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 (async () => {
   await new Promise(r => site.listen(0, '127.0.0.1', r)); const SITE = 'http://127.0.0.1:' + site.address().port;
-  const nav = await pw.chromium.launch();
+  const nav = await pw[process.env.NAVIGATEUR || 'chromium'].launch();
   try {
     for (const nom of ['iPhone SE', 'Pixel 5']) {
       const ctx = await nav.newContext({ ...devices[nom] }), errs = [];

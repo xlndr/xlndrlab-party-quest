@@ -1,7 +1,8 @@
 // Test navigateur du kit. Usage : node test/kit-navigateur.cjs (serveur sur :8080, ex. python3 -m http.server 8080 -d www)
-const { chromium } = require('playwright');
+const moteur = require('playwright')[process.env.NAVIGATEUR || 'chromium'];
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await moteur.launch(); const p = await b.newPage({ serviceWorkers: 'block' });
+  await p.route(u => !String(u).startsWith('http://localhost:8080'), r => r.abort()); // rien vers la prod depuis les tests
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const fond = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--xk-fond').trim());
   await p.goto('http://localhost:8080/index.html'); await p.waitForTimeout(1200);

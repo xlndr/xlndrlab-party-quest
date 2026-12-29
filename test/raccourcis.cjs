@@ -1,8 +1,9 @@
 // Test navigateur des raccourcis d’icône. Usage : node test/raccourcis.cjs (serveur sur :8080, ex. npx http-server www -p 8080)
-const { chromium } = require('playwright');
+const moteur = require('playwright')[process.env.NAVIGATEUR || 'chromium'];
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
-  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const b = await moteur.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await p.route(u => !String(u).startsWith('http://localhost:8080'), r => r.abort()); // rien vers la prod depuis les tests
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/Failed to load resource|access control|Fetch API cannot load/i.test(m.text()) && errs.push(m.text()));
   const vis = async id => p.evaluate(i => { const e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none' && !e.hidden; }, id);
   await p.goto('http://localhost:8080/?action=partie'); await p.waitForTimeout(600);
   if (!(await vis('setup'))) throw new Error('0 joueur·se : écran des joueur·ses attendu');

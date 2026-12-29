@@ -1,8 +1,10 @@
 // Test navigateur de la musique Pixel Rave. Usage : node test/rave-navigateur.cjs (serveur sur :8080, ex. python3 -m http.server 8080 -d www)
-const { chromium } = require('playwright');
+const moteur = require('playwright')[process.env.NAVIGATEUR || 'chromium'];
 const ok = (c, m) => { if (!c) throw new Error(m); };
 (async () => {
-  const b = await chromium.launch({ args: ['--autoplay-policy=document-user-activation-required'] }); const p = await b.newPage({ viewport: { width: 390, height: 800 } });
+  const b = await moteur.launch(moteur.name() === 'chromium' ? { args: ['--autoplay-policy=document-user-activation-required'] } : {});
+  const p = await b.newPage({ viewport: { width: 390, height: 800 } });
+  await p.route(u => !String(u).startsWith('http://localhost:8080'), r => r.abort()); // rien vers la prod depuis les tests
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const reqs = []; p.on('request', r => { if (/\.mp3/.test(r.url())) reqs.push(r.url()); });
   await p.goto('http://localhost:8080/index.html'); await p.waitForTimeout(1200);
