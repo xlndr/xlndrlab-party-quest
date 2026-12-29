@@ -20,9 +20,9 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   ok(reqs.length === 0 && !(await p.evaluate(() => window.PixelRave.joue())), 'joue alors que le son est coupé');
   await p.evaluate(() => localStorage.setItem('xlndr-son-muet', '0'));
   // lecture
-  await p.evaluate(() => document.querySelector('#bMusique').click()); await p.waitForTimeout(2500);
+  await p.click(btn); await p.waitForTimeout(2500);
   ok(reqs.length === 1, 'un seul téléchargement attendu : ' + reqs.length);
-  ok(await p.evaluate(() => window.PixelRave.joue()), 'ne joue pas après appui');
+  ok(await p.evaluate(() => window.PixelRave.joue()), 'ne joue pas après appui ; bouton « ' + await p.textContent(btn) + ' », message « ' + await p.evaluate(() => (document.querySelector('#raveMsg') || {}).textContent) + ' », MP3 lisible : « ' + await p.evaluate(() => new Audio().canPlayType('audio/mpeg')) + ' »');
   ok((await p.textContent(btn)).includes('⏸'), 'libellé pause absent');
   // pause
   await p.evaluate(() => document.querySelector('#bMusique').click()); await p.waitForTimeout(300);
