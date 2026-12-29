@@ -3,7 +3,7 @@ const moteur = require('playwright')[process.env.NAVIGATEUR || 'chromium'];
 (async () => {
   const b = await moteur.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await p.route(u => !String(u).startsWith('http://localhost:8080'), r => r.abort()); // rien vers la prod depuis les tests
-  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/Failed to load resource|access control|Fetch API cannot load/i.test(m.text()) && errs.push(m.text()));
+  const errs = []; p.on('pageerror', e => /due to access control checks/.test(e.message) || errs.push(e.message)) /* WebKit : requête coupée par un rechargement */; p.on('console', m => m.type() === 'error' && !/Failed to load resource|access control|Fetch API cannot load/i.test(m.text()) && errs.push(m.text()));
   const vis = async id => p.evaluate(i => { const e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none' && !e.hidden; }, id);
   await p.goto('http://localhost:8080/?action=partie'); await p.waitForTimeout(600);
   if (!(await vis('setup'))) throw new Error('0 joueur·se : écran des joueur·ses attendu');

@@ -5,7 +5,7 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   const b = await moteur.launch(moteur.name() === 'chromium' ? { args: ['--autoplay-policy=document-user-activation-required'] } : {});
   const p = await b.newPage({ viewport: { width: 390, height: 800 } });
   await p.route(u => !String(u).startsWith('http://localhost:8080'), r => r.abort()); // rien vers la prod depuis les tests
-  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const errs = []; p.on('pageerror', e => /due to access control checks/.test(e.message) || errs.push(e.message)) /* WebKit : requête coupée par un rechargement */;
   const reqs = []; p.on('request', r => { if (/\.mp3/.test(r.url())) reqs.push(r.url()); });
   await p.goto('http://localhost:8080/index.html'); await p.waitForTimeout(1200);
   await p.click('#title'); await p.waitForTimeout(300);

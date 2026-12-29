@@ -14,7 +14,7 @@ const site = http.createServer((q, r) => { const f = path.join(www, decodeURICom
   try {
     for (const nom of ['iPhone SE', 'Pixel 5']) {
       const ctx = await nav.newContext({ ...devices[nom] }), errs = []; await ctx.route(u => !String(u).startsWith(SITE), r => r.abort());
-      const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+      const p = await ctx.newPage(); p.on('pageerror', e => /due to access control checks/.test(e.message) || errs.push(e.message)) /* WebKit : requête coupée par un rechargement */;
       const ouvrir = async () => { await p.goto(SITE + '/index.html?' + Math.random()); await p.waitForFunction(() => window.XlndrPixous && window.XlndrCompte); };
       const installer = async () => { await p.evaluate(() => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {})); await p.waitForTimeout(1500); };
       const bon = async quand => { const r = await p.evaluate(() => { cur = { id: 'qui', cards: 0, pack: 'Gratuit' }; const n = packBar('qui', () => {}), b = n || document.querySelector('.packs'); cur.cards = st.freeLimit; const libre = countCard(); closeModal(); return [b.querySelectorAll('.lock').length, libre, document.querySelector('#bCompte').textContent]; }); assert.deepStrictEqual(r, [0, true, 'Premium'], nom + ', ' + quand); };

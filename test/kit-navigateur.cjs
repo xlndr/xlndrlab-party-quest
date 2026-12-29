@@ -3,7 +3,7 @@ const moteur = require('playwright')[process.env.NAVIGATEUR || 'chromium'];
 (async () => {
   const b = await moteur.launch(); const p = await b.newPage({ serviceWorkers: 'block' });
   await p.route(u => !String(u).startsWith('http://localhost:8080'), r => r.abort()); // rien vers la prod depuis les tests
-  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const errs = []; p.on('pageerror', e => /due to access control checks/.test(e.message) || errs.push(e.message)) /* WebKit : requête coupée par un rechargement */;
   const fond = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--xk-fond').trim());
   await p.goto('http://localhost:8080/index.html'); await p.waitForTimeout(1200);
   await p.evaluate(() => XK.choisir('party-quest')); await p.waitForTimeout(300);

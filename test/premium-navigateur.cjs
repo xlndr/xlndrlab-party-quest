@@ -10,7 +10,7 @@ const site = http.createServer((q, r) => { const f = path.join(www, decodeURICom
     for (const nom of ['iPhone SE', 'Pixel 5']) {
       const ctx = await nav.newContext({ ...devices[nom] }), errs = [];
       await ctx.route(u => !String(u).startsWith(SITE), r => r.abort());
-      const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+      const p = await ctx.newPage(); p.on('pageerror', e => /due to access control checks/.test(e.message) || errs.push(e.message)) /* WebKit : requête coupée par un rechargement */;
       const verrous = () => p.evaluate(() => ['qui', 'jamais', 'av'].map(id => { cur = { id, cards: 0, pack: 'Gratuit' }; const n = packBar(id, () => {}); const b = (n || document.querySelector('.packs')); return b ? b.querySelectorAll('.lock').length : -1; }));
       const libre = () => p.evaluate(() => { cur = { id: 'qui', cards: st.freeLimit, pack: 'Gratuit' }; const l = countCard(); closeModal(); return l; });
       const poser = r => p.evaluate(x => { x ? localStorage.setItem('xlndr_compte_v1', JSON.stringify(x)) : localStorage.removeItem('xlndr_compte_v1'); }, r && { token: 'x.' + Buffer.from('{"exp":9999999999}').toString('base64') + '.x', record: { id: 'u1', email: 'lea@exemple.fr', ...r } });
