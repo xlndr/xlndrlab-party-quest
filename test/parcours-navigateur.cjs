@@ -78,6 +78,13 @@ async function parcours(nom, SITE) {
       await retour(); if (await modale()) await clic('#skipR');
     }
 
+    // 4 bis. Sortir par « Déjà premium ? Mon compte » ne bloque pas la partie non plus
+    await p.evaluate(() => { window.ouvrirCompte = XlndrCompte.ouvrir; XlndrCompte.ouvrir = () => {}; });
+    await ouvrir('Action ou Vérité'); await p.evaluate(() => { cur.cards = st.freeLimit; });
+    await tourAV('Action'); await clic('#pwCompte'); assert.strictEqual(await p.locator('#pBody .card .tag').innerText(), 'ACTION');
+    await retour(); if (await modale()) await clic('#skipR');
+    await p.evaluate(() => { XlndrCompte.ouvrir = window.ouvrirCompte; });
+
     // 5. Compteur et boîte à sons : jamais de limite ; leurs offres ouvrent la fausse porte
     await ouvrir('Compteur');
     for (let i = 0; i < 15; i++) await txt('+1');
@@ -111,7 +118,7 @@ async function parcours(nom, SITE) {
     await p.goto(SITE + '/index.html?action=av'); await pret(); await p.locator('#panel.on').waitFor(); assert.match(await p.locator('#pTitle').innerText(), /Action ou Vérité/i);
     if (type === 'chromium') {
       await p.evaluate(() => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => true));
-      await p.waitForFunction(async () => (await caches.match('kit/xlndr-kit.js', { ignoreSearch: true })) && (await caches.match('pixel-rave.js', { ignoreSearch: true })));
+      await p.waitForFunction(() => { caches.match('kit/xlndr-kit.js', { ignoreSearch: true }).then(a => caches.match('pixel-rave.js', { ignoreSearch: true }).then(b => { window.enCache = !!(a && b); })); return window.enCache === true; });
       await p.reload(); await ctx.setOffline(true); await p.reload(); await pret();
       await p.locator('#title .logo').tap(); await p.locator('#hub.on').waitFor(); await ouvrir('Qui pourrait'); await txt(/Carte suivante/);
       await ctx.setOffline(false);
