@@ -146,7 +146,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.3.9 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.3.18 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -476,8 +476,9 @@ function closeMode(){
   if(['qui','jamais','av'].includes(c.id)&&c.cards>0)LB('cartes_avant_paywall.'+tranche(c.cards,[[0,8],[9,12],[13,20],[21,Infinity]]));
   if(c.cards>=3&&!MODES[c.id].noRate)askRating(c.id);
 }
-function countCard(noPay){cur.cards++;M(cur.id).cards++;save();
-  if(!noPay&&!cur.unlocked&&!pxPossede('limite:cartes')&&cur.cards===st.freeLimit+1){paywall('limite',()=>{});return false}return true}
+/* « suite » : ce qui doit s'afficher quand l'écran d'achat de la limite se ferme, quel que soit le bouton. */
+function countCard(noPay,suite){cur.cards++;M(cur.id).cards++;save();
+  if(!noPay&&!cur.unlocked&&!pxPossede('limite:cartes')&&cur.cards===st.freeLimit+1){paywall('limite',suite);return false}return true}
 function deckFor(id){const fr=CARDS[id].free;return shuffle(cur.pack==='Gratuit'?fr:(CARDS[id].packs[cur.pack]||fr))}
 function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
@@ -506,7 +507,7 @@ function modeQui(){
     const info=document.createElement('div');info.className='hint';info.style.textAlign='center';info.textContent='Comptez 3, 2, 1… et pointez ! Touchez le joueur le plus désigné.';B.appendChild(info);
     let voted=-1;const av=avPick(false,i=>{voted=i});B.appendChild(av);
     const n=document.createElement('button');n.className='btn pink';n.textContent='Carte suivante ▶';
-    n.onclick=()=>{if(voted>=0){tally[voted]++;SFX.piece()}idx++;if(countCard())draw()};B.appendChild(n);
+    n.onclick=()=>{if(voted>=0){tally[voted]++;SFX.piece()}idx++;if(countCard(false,draw))draw()};B.appendChild(n);
     const top=tally.indexOf(Math.max(...tally));if(Math.max(...tally)>0){const k=document.createElement('div');k.className='hint';k.style.textAlign='center';k.textContent='👑 Le plus désigné : '+st.players[top].name+' ('+tally[top]+')';B.appendChild(k)}
     av.querySelectorAll('.av b').forEach((b,i)=>b.textContent=tally[i]?tally[i]+' ★':'');
   }
@@ -523,7 +524,7 @@ function modeJamais(){
     const info=document.createElement('div');info.className='hint';info.style.textAlign='center';info.textContent='Ceux qui l\'ont déjà fait se dénoncent : touchez leur mascotte.';B.appendChild(info);
     const av=avPick(true);B.appendChild(av);av.querySelectorAll('.av b').forEach((b,i)=>b.textContent=pts[i]+' aveux');
     const n=document.createElement('button');n.className='btn cyan';n.textContent='Carte suivante ▶';
-    n.onclick=()=>{let any=0;av.querySelectorAll('.av').forEach((a,i)=>{if(a.classList.contains('sel')){pts[i]++;any=1}});if(any)SFX.piece();idx++;if(countCard())draw()};B.appendChild(n);
+    n.onclick=()=>{let any=0;av.querySelectorAll('.av').forEach((a,i)=>{if(a.classList.contains('sel')){pts[i]++;any=1}});if(any)SFX.piece();idx++;if(countCard(false,draw))draw()};B.appendChild(n);
   }
   render();
 }
@@ -541,10 +542,10 @@ function modeAV(){
     function choose(){spin.remove();const r=document.createElement('div');r.className='row';
       const v=document.createElement('button');v.className='btn cyan';v.textContent='Vérité';const a=document.createElement('button');a.className='btn pink';a.textContent='Action';
       r.append(v,a);B.appendChild(r);v.onclick=()=>pick('v');a.onclick=()=>pick('a');
-      function pick(t){r.remove();if(!countCard())return;SFX.select();
+      function pick(t){r.remove();if(countCard(false,montre))montre();function montre(){SFX.select();
         const pk=cur.pack==='Gratuit'?null:CARDS.av.packs[cur.pack];const pool=(pk&&pk[t])||CARDS.av.free[t];const txt=pool[Math.random()*pool.length|0];
         const c=cardEl(t==='v'?'VÉRITÉ':'ACTION',t==='v'?MODES.jamais.c[2]:MODES.qui.c[0]);B.appendChild(c);tw(c.querySelector('.tx'),txt);c.querySelector('.cnt').textContent=cur.cards+' cartes';
-        const n=document.createElement('button');n.className='btn';n.textContent='Joueur suivant ▶';n.onclick=draw;B.appendChild(n)}}
+        const n=document.createElement('button');n.className='btn';n.textContent='Joueur suivant ▶';n.onclick=draw;B.appendChild(n)}}}
   }
   draw();
 }
@@ -580,7 +581,7 @@ function prixJusteBranche(){const z=$('#pj');if(!z)return;z.querySelectorAll('[d
 function paywall(ctxName,onDone,packName,item){
   if(PREM()&&!item){ // premium : pas de fausse porte
     if(ctxName==='boutique'){XlndrCompte.ouvrir();return}
-    if(ctxName==='limite'||(ctxName.startsWith('pack:')&&ctxName!=='pack:sons')){modal(`<div class="big">PAS COMPRIS</div><div style="font-size:17px;line-height:1.35;text-align:center">Cet avantage n'est pas dans ton premium.</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=closeModal;return}
+    if(ctxName==='limite'||(ctxName.startsWith('pack:')&&ctxName!=='pack:sons')){modal(`<div class="big">PAS COMPRIS</div><div style="font-size:17px;line-height:1.35;text-align:center">Cet avantage n'est pas dans ton premium.</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=()=>{closeModal();if(ctxName==='limite'&&onDone)onDone()};return}
     modal(`<div class="big">BIENTÔT ★</div><div style="font-size:17px;line-height:1.35;text-align:center">Ça n'existe pas encore. Merci d'être premium !</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=closeModal;return}
   st.paywall.views++;st.paywall.byCtx[ctxName]=(st.paywall.byCtx[ctxName]||0)+1;save();LB('paywall_vues');
   const P=PRICES[st.variant];SFX.piece();
@@ -592,11 +593,11 @@ function paywall(ctxName,onDone,packName,item){
    <div class="offer best" data-o="prem" style="margin-top:-10px"><div class="o">Premium à vie<small>Une fois, pour toujours : tous les packs d'aujourd'hui, sans pub</small></div><div class="p">${P.prem}</div></div>
    <button class="btn cream sm" data-o="non">Peut-être plus tard</button>
    <button class="btn cream sm" id="pwCompte" style="font-size:12px">Déjà premium ? Mon compte xlndr lab</button>`);
-  const pc=$('#pwCompte');if(pc){if(!window.XlndrCompte)pc.hidden=true;else pc.onclick=()=>{closeModal();XlndrCompte.ouvrir()}}
+  const pc=$('#pwCompte');if(pc){if(!window.XlndrCompte)pc.hidden=true;else pc.onclick=()=>{closeModal();if(ctxName==='limite'&&onDone)onDone();XlndrCompte.ouvrir()}}
   $('#mBox').querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{
     const o=el.dataset.o,k=o+'_'+st.variant;st.paywall.clicks[k]=(st.paywall.clicks[k]||0)+1;logEv('paywall_click',{ctx:ctxName,o,v:st.variant});save();
     if(o==='pack'||o==='prem'){LB('clic_acheter.'+(o==='prem'?'premium':'pack'));LB('clic_prix.'+st.variant.toLowerCase())}
-    if(o==='non'){SFX.back();closeModal();if(ctxName==='limite'&&cur)cur.unlocked=true;return}
+    if(o==='non'){SFX.back();closeModal();if(ctxName==='limite'){if(cur)cur.unlocked=true;onDone&&onDone()}return}
     if(o==='ad'){fakeAd(()=>{if(cur)cur.unlocked=true;onDone&&onDone()});return}
     SFX.victoire();
     modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">Test : rien n'est vendu pour l'instant.<br>Ton clic nous aide à choisir le bon prix.<br><b>Tout est débloqué pour cette partie.</b></div>${(o==='pack'||o==='prem')&&prixJusteOk()?prixJusteHtml():''}<button class="btn pink" id="okP">Continuer</button>`);prixJusteBranche();
