@@ -127,7 +127,9 @@ async function parcours(nom, SITE) {
     // Aucun achat réel : rien ne part vers un service de paiement, aucun envoi (POST) pendant le parcours
     const lecture = s => ['reglages/', 'pixous/offres?'].some(c => s.startsWith('GET https://compte.xlndrlab.online/api/' + c));
     assert.deepStrictEqual(sorties.filter(s => !lecture(s)), [], 'requêtes sortantes');
-    assert.deepStrictEqual(errs, [], 'erreurs de page');
+    // WebKit signale comme erreur une lecture de fichier de l'app coupée par un rechargement ou un changement de page : sans effet.
+    const coupee = e => e.includes(SITE.split('//')[1]) && e.includes('due to access control checks');
+    assert.deepStrictEqual(errs.filter(e => !coupee(e)), [], 'erreurs de page');
     await ctx.close(); console.log('✅', nom, '(' + type + ')');
   } finally { await nav.close(); }
 }
