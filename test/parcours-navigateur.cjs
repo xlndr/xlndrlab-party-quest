@@ -114,6 +114,11 @@ async function parcours(nom, SITE) {
     assert.deepStrictEqual(await compteurs(), {}); assert.strictEqual(await p.evaluate(() => st.players.length), 4, 'joueur·ses gardés');
     await p.goto(SITE + '/legal.html'); assert.match(await p.locator('body').innerText(), /Aucun achat réel/);
 
+    // Ko-fi : visible sur le web, caché dans l'app Android (règle paiements de Google Play)
+    await p.goto(SITE + '/index.html'); await pret(); assert.strictEqual(await p.locator('#kofi').isVisible(), true, 'Ko-fi visible sur le web');
+    const andro = await ctx.newPage(); await andro.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; });
+    await andro.goto(SITE + '/index.html'); await andro.locator('#title .ver').waitFor(); assert.strictEqual(await andro.locator('#kofi').isVisible(), false, 'Ko-fi caché dans l’app Android'); await andro.close();
+
     // 9. Raccourci d'icône, puis hors ligne (Chromium seulement : le service worker de Playwright WebKit ne le permet pas)
     await p.goto(SITE + '/index.html?action=av'); await pret(); await p.locator('#panel.on').waitFor(); assert.match(await p.locator('#pTitle').innerText(), /Action ou Vérité/i);
     if (type === 'chromium') {
