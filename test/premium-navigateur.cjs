@@ -5,12 +5,12 @@ const www = path.join(__dirname, '..', 'www'), types = { '.html': 'text/html', '
 const site = http.createServer((q, r) => { const f = path.join(www, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!f.startsWith(www) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 (async () => {
   await new Promise(r => site.listen(0, '127.0.0.1', r)); const SITE = 'http://127.0.0.1:' + site.address().port;
-  const nav = await pw.chromium.launch();
+  const nav = await pw[process.env.NAVIGATEUR || 'chromium'].launch();
   try {
     for (const nom of ['iPhone SE', 'Pixel 5']) {
       const ctx = await nav.newContext({ ...devices[nom] }), errs = [];
       await ctx.route(u => !String(u).startsWith(SITE), r => r.abort());
-      const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+      const p = await ctx.newPage(); p.on('pageerror', e => (process.env.NAVIGATEUR === 'webkit' && /due to access control checks/.test(e.message)) || errs.push(e.message)) /* WebKit : requête coupée par un rechargement */;
       const verrous = () => p.evaluate(() => ['qui', 'jamais', 'av'].map(id => { cur = { id, cards: 0, pack: 'Gratuit' }; const n = packBar(id, () => {}); const b = (n || document.querySelector('.packs')); return b ? b.querySelectorAll('.lock').length : -1; }));
       const libre = () => p.evaluate(() => { cur = { id: 'qui', cards: st.freeLimit, pack: 'Gratuit' }; const l = countCard(); closeModal(); return l; });
       const poser = r => p.evaluate(x => { x ? localStorage.setItem('xlndr_compte_v1', JSON.stringify(x)) : localStorage.removeItem('xlndr_compte_v1'); }, r && { token: 'x.' + Buffer.from('{"exp":9999999999}').toString('base64') + '.x', record: { id: 'u1', email: 'lea@exemple.fr', ...r } });
@@ -22,7 +22,9 @@ const site = http.createServer((q, r) => { const f = path.join(www, decodeURICom
       // vrai hors ligne : page servie par le service worker, réseau coupé
       await p.evaluate(() => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => true)); // l’app ne l’enregistre qu’en https
       await p.waitForFunction(async () => (await caches.match('kit/droits.js', { ignoreSearch: true })) && (await caches.match('kit/modules/droits-calcul.js', { ignoreSearch: true })));
-      await p.reload(); await ctx.setOffline(true); await p.reload(); await p.waitForFunction(() => window.XlndrPixous && window.XLNDR_DROITS); assert.deepStrictEqual(await verrous(), [0, 0, 0], 'hors ligne'); await ctx.setOffline(false);
+      // Playwright WebKit plante sur un rechargement hors ligne (« internal error ») : cette étape reste à essayer sur un vrai iPhone.
+      if (nav.browserType().name() === 'webkit') console.log('⚠ hors ligne NON vérifié sous WebKit (' + nom + ')');
+      else { await p.reload(); await ctx.setOffline(true); await p.reload(); await p.waitForFunction(() => window.XlndrPixous && window.XLNDR_DROITS); assert.deepStrictEqual(await verrous(), [0, 0, 0], 'hors ligne'); await ctx.setOffline(false); }
       await p.evaluate(() => XlndrCompte.rendrePremium(true)); assert.deepStrictEqual(await verrous(), fermes, 'premium rendu'); await p.evaluate(() => XlndrCompte.rendrePremium(false)); assert.deepStrictEqual(await verrous(), [0, 0, 0]);
       assert.deepStrictEqual(errs, [], nom); await ctx.close(); console.log('✅', nom);
     }

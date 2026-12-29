@@ -18,6 +18,33 @@ jobs:
       - run: node www/kit/outils/heritage.js
       - if: github.event_name == 'pull_request'
         run: node www/kit/outils/voie.js --base "origin/${{ github.base_ref }}"
+  navigateurs:
+    # Les mêmes parcours sous le moteur de Chrome et celui de Safari (WebKit). Ne remplace pas un essai sur un vrai iPhone.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [chromium, webkit]
+    env: { NAVIGATEUR: "${{ matrix.navigateur }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global playwright@1.63.0
+      - run: playwright install --with-deps "$NAVIGATEUR"
+      - name: Parcours navigateur
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          python3 -m http.server 8080 -d www >/dev/null 2>&1 &
+          sleep 2
+          echec=0
+          for t in kit-navigateur montee-navigateur premium-navigateur raccourcis rave-navigateur; do
+            echo "== $t"; node "test/$t.cjs" || { echo "ÉCHEC $t"; echec=1; }
+          done
+          exit $echec
+
   # Parcours complet et achat en mode mesure (T-009), sur le moteur de Safari (WebKit) et sur Chromium.
   parcours:
     runs-on: ubuntu-latest
