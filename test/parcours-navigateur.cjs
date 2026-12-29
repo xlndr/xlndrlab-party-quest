@@ -58,7 +58,7 @@ async function parcours(nom, SITE) {
     await ouvrir("Je n'ai jamais");
     await txt(/🔒 Trash/); assert.match(await modale(), /Trash/); assert.match(await modale(), /1,99 €/); assert.match(await modale(), /4,99 €/);
     await clic('#mBox [data-o="pack"]');
-    assert.match(await modale(), /rien n'est vendu/i);
+    assert.match(await modale(), /rien n'est vendu/i); assert.match(await modale(), /Ce pack est débloqué pour cette partie/);
     for (const k of ['lt1', '1a2', '2a3', 'gt3']) await atteignable(`#mBox [data-pj="${k}"]`, 'prix ' + k);
     await clic('#mBox [data-pj="1a2"]'); assert.match(await modale(), /c'est noté/i);
     await clic('#okP'); assert.strictEqual(await modale(), null);
@@ -71,7 +71,7 @@ async function parcours(nom, SITE) {
       await ouvrir('Action ou Vérité');
       await p.evaluate(() => { cur.cards = st.freeLimit; });
       await tourAV('Action'); assert.match(await modale(), /tout joué/i);
-      await clic(`#mBox [data-o="${sortie}"]`); if (sortie !== 'non') await clic('#okP');
+      await clic(`#mBox [data-o="${sortie}"]`); if (sortie !== 'non') { assert.match(await modale(), /La partie continue/); await clic('#okP'); }
       assert.strictEqual(await p.locator('#pBody .card .tag').innerText(), 'ACTION', sortie + ' : la carte demandée s’affiche');
       await txt(/Joueur suivant/); await tourAV('Vérité'); assert.strictEqual(await modale(), null);
       assert.strictEqual(await p.locator('#pBody .card .tag').innerText(), 'VÉRITÉ');
@@ -97,7 +97,10 @@ async function parcours(nom, SITE) {
 
     // 6. Boutique, thèmes, porte mystère
     await p.locator('#menu button', { hasText: 'Boutique' }).tap(); assert.match(await modale(), /La boutique/i);
-    await clic('#mBox [data-o="prem"]'); assert.match(await modale(), /rien n'est vendu/i); await clic('#okP');
+    await clic('#mBox [data-o="prem"]'); assert.match(await modale(), /rien n'est vendu/i); assert.match(await modale(), /Rien n'est débloqué pour l'instant/); await clic('#okP');
+    // Thème payant : la phrase parle d'essai, pas de pack
+    await p.evaluate(() => paywall('theme:essai', () => {}, null, { nom: 'Essai', prix: '0,99 €' })); await clic('#mBox [data-o="theme"]');
+    assert.match(await modale(), /Tu peux essayer ce thème/); await clic('#okP');
     await clic('#bTheme'); await p.locator('button,[role="button"]', { hasText: /Game Boy|Pastel/i }).first().waitFor();
     await p.keyboard.press('Escape'); await p.reload(); await pret(); await p.locator('#title .logo').tap(); await p.locator('#hub.on').waitFor();
     await ouvrir('Porte mystère'); await p.getByRole('button', { name: /Je veux/ }).first().tap(); assert.match(await p.locator('#pBody').innerText(), /je veux ! \(1\)/i); await retour();
