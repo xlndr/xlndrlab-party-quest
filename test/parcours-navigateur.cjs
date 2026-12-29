@@ -63,7 +63,10 @@ async function parcours(nom, SITE) {
     await clic('#mBox [data-pj="1a2"]'); assert.match(await modale(), /c'est noté/i);
     await clic('#okP'); assert.strictEqual(await modale(), null);
     assert.strictEqual(await p.locator('#pBody .card .tag').innerText().then(s => s.toUpperCase()), 'TRASH');
+    // « Débloqué pour cette partie » : on change de pack, on revient, sans cadenas ni nouvel écran d'achat
+    await txt(/^Gratuit$/); await txt(/^Trash$/); assert.strictEqual(await modale(), null, 'le pack reste débloqué');
     await retour(); if (await modale()) await clic('#skipR');
+    await ouvrir("Je n'ai jamais"); await txt(/🔒 Trash/); assert.ok(await modale(), 'partie suivante : de nouveau verrouillé'); await clic('#mBox [data-o="non"]'); await retour();
 
     // 4. Action ou Vérité : la 13e action passe par l'écran d'achat, et la partie continue ensuite
     const tourAV = async choix => { await txt(/Tirer un joueur/); await p.getByRole('button', { name: choix, exact: true }).tap({ timeout: 15000 }); };

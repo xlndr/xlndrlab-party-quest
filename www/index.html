@@ -483,11 +483,11 @@ function countCard(noPay,suite){cur.cards++;M(cur.id).cards++;save();
 function deckFor(id){const fr=CARDS[id].free;return shuffle(cur.pack==='Gratuit'?fr:(CARDS[id].packs[cur.pack]||fr))}
 function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
-  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!acquis;b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
+  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!acquis&&!(cur.ouverts||[]).includes(n);b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
     b.onclick=()=>{if(!locked){cur.pack=n;onChange();return}logEv('pack_lock',id+':'+n);
       /* offre ouverte en jetons : vrai déblocage, gardé dans le compte. Sinon la fenêtre de mesure d'avant. */
       if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('pack_pixous',id+':'+n);cur.pack=n;onChange()}});return}
-      paywall('pack:'+n,()=>{cur.pack=n;onChange()},n)};w.appendChild(b)});
+      paywall('pack:'+n,()=>{(cur.ouverts=cur.ouverts||[]).push(n);cur.pack=n;onChange()},n)};w.appendChild(b)});
   return w;
 }
 function cardEl(tag,color){const c=document.createElement('div');c.className='card box pop';c.innerHTML=`<span class="tag" style="background:${color}">${esc(tag)}</span><div class="tx"></div><span class="cnt"></span>`;return c}
