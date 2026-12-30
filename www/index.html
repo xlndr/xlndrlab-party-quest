@@ -194,7 +194,7 @@ tr.win td{background:#fff3b0}
   <div id="modal"><div class="box" id="mBox"></div></div>
 </div>
 
-<script src="etincelles.js?v=1"></script>
+<script src="etincelles.js?v=2"></script>
 <script>
 /* ============ STOCKAGE ============ */
 const KEY='pq_v1';
@@ -375,10 +375,10 @@ const ETIN=(()=>{
   function peindre(){const b=btn();if(!b)return;const on=!!E&&E.actif();b.hidden=!on;b.textContent='✨ '+(on?E.solde():0);document.body.classList.toggle('et-on',on)}
   function ouvrir(){
     if(!E)return;SFX.select();const R=E.regles;
-    modal(`<div class="big">✨ ÉTINCELLES</div><div style="font-size:16px;line-height:1.4;text-align:center">Tu en as <b>${E.solde()}</b>.<br>Gagne-en en jouant : <b>+${R.nouveauJeu}</b> en essayant un jeu pour la première fois, <b>+${R.partie}</b> par partie finie, <b>+${R.partage}</b> en partageant le lien (1 fois par jour), <b>+${R.bienvenue}</b> pour un·e ami·e qui arrive par ton lien.<br>Pour <b>${R.cout}</b>, un pack de cartes se débloque pour la partie en cours.<br><small>Elles restent sur ce téléphone et ce navigateur, ne valent rien en dehors de l'app et s'arrêtent après la fête du Nouvel An.</small></div><button class="btn pink" id="etPartage">Inviter un·e ami·e</button><button class="btn cream sm" id="etOk">Fermer</button>`);
+    modal(`<div class="big">✨ ÉTINCELLES</div><div style="font-size:16px;line-height:1.4;text-align:center">Tu en as <b>${E.solde()}</b>.<br>Gagne-en en jouant : <b>+${R.nouveauJeu}</b> en essayant un jeu pour la première fois, <b>+${R.partie}</b> par partie finie, <b>+${R.partage}</b> en partageant le lien (1 fois par jour), et ton ami·e qui arrive par ton lien reçoit <b>+${R.bienvenue}</b> (toi, rien de plus : tout reste sur chaque téléphone).<br>Pour <b>${R.cout}</b>, un pack de cartes se débloque pour la partie en cours.<br><small>Elles restent sur ce téléphone et ce navigateur, ne valent rien en dehors de l'app et s'arrêtent après la fête du Nouvel An.</small></div><button class="btn pink" id="etPartage">Inviter un·e ami·e</button><button class="btn cream sm" id="etOk">Fermer</button>`);
     $('#etOk').onclick=()=>{SFX.back();closeModal()};
-    $('#etPartage').onclick=()=>{const g=E.partage(),u=lien(),t='Viens jouer à Party Quest ce soir : '+u;
-      const fin=()=>{peindre();SFX.victoire();modal(`<div class="big">MERCI ! 💛</div><div style="font-size:16px;line-height:1.4;text-align:center">${g?'+'+g+' étincelles. ':''}Le lien est prêt à coller dans ta conversation :<br><small>${esc(u)}</small></div><button class="btn pink" id="etOk2">OK</button>`);$('#etOk2').onclick=closeModal};
+    $('#etPartage').onclick=()=>{let g=0;const u=lien(),t='Viens jouer à Party Quest ce soir : '+u;
+      const fin=()=>{g=E.partage();peindre();SFX.victoire();modal(`<div class="big">MERCI ! 💛</div><div style="font-size:16px;line-height:1.4;text-align:center">${g?'+'+g+' étincelles. ':''}Le lien est prêt à coller dans ta conversation :<br><small>${esc(u)}</small></div><button class="btn pink" id="etOk2">OK</button>`);$('#etOk2').onclick=closeModal};
       if(navigator.share){navigator.share({text:t}).then(fin,()=>{})}
       else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(fin,fin)}else fin()};
   }
@@ -392,7 +392,7 @@ const ETIN=(()=>{
       return true},
     init(){
       if(!E)return;const b=btn();b.onclick=ouvrir;
-      try{const u=new URL(location.href);if(u.searchParams.get('soiree')==='1'){u.searchParams.delete('soiree');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);const g=E.bienvenue();if(g)setTimeout(()=>modal(`<div class="big">BIENVENUE ✨</div><div style="font-size:17px;line-height:1.35;text-align:center">Un·e ami·e t'invite à la soirée : <b>+${g} étincelles</b> pour débloquer des cartes.<br><small>Elles restent sur ce téléphone et ce navigateur.</small></div><button class="btn pink" id="etB">C'est parti</button>`)||($('#etB').onclick=closeModal),600)}}catch(e){}
+      try{const u=new URL(location.href);if(u.searchParams.get('soiree')==='1'){u.searchParams.delete('soiree');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);const g=E.bienvenue();if(g){const montrer=()=>{if($('#modal').classList.contains('on'))return setTimeout(montrer,1500);modal(`<div class="big">BIENVENUE ✨</div><div style="font-size:17px;line-height:1.35;text-align:center">Un·e ami·e t'invite à la soirée : <b>+${g} étincelles</b> pour débloquer des cartes.<br><small>Elles restent sur ce téléphone et ce navigateur.</small></div><button class="btn pink" id="etB">C'est parti</button>`);$('#etB').onclick=closeModal};setTimeout(montrer,600)}}}catch(e){}
       peindre();E.surChange(peindre)}
   };
 })();
@@ -519,7 +519,7 @@ function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
   ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!acquis&&!(cur.ouverts||[]).includes(n);b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
     b.onclick=()=>{if(!locked){cur.pack=n;onChange();return}logEv('pack_lock',id+':'+n);
-      if(ETIN.offrir(n,()=>{cur.pack=n;onChange()}))return;
+      if(ETIN.offrir(n,()=>{(cur.ouverts=cur.ouverts||[]).push(n);cur.pack=n;onChange()}))return;
       /* offre ouverte en jetons : vrai déblocage, gardé dans le compte. Sinon la fenêtre de mesure d'avant. */
       if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('pack_pixous',id+':'+n);cur.pack=n;onChange()}});return}
       paywall('pack:'+n,()=>{(cur.ouverts=cur.ouverts||[]).push(n);cur.pack=n;onChange()},n)};w.appendChild(b)});

@@ -39,13 +39,13 @@
     return {
       regles: R, actif: actif, solde: function () { return d.solde; }, surChange: function (f) { ecouteurs.push(f); },
       couper: function (v) { coupe = !!v; ecrire(); },
-      premiereOuverture: function (jeu) { if (!actif() || d.jeuxVus[jeu]) return 0; d.jeuxVus[jeu] = 1; return gagner(R.nouveauJeu); },
+      premiereOuverture: function (jeu) { if (!actif() || d.jeuxVus[jeu]) return 0; var g = gagner(R.nouveauJeu); if (g > 0) { d.jeuxVus[jeu] = 1; ecrire(); } return g; },
       partieTerminee: function (jeu) {
         if (!actif()) return 0; jourCourant();
         var n = d.parJeu[jeu] | 0; if (n * R.partie >= R.plafondJeuJour) return 0;
-        d.parJeu[jeu] = n + 1; return gagner(R.partie);
+        var g = gagner(R.partie); if (g > 0) { d.parJeu[jeu] = n + 1; ecrire(); } return g;
       },
-      bienvenue: function () { if (!actif() || d.bienvenue) return 0; d.bienvenue = true; return gagner(R.bienvenue); },
+      bienvenue: function () { if (!actif() || d.bienvenue) return 0; var g = gagner(R.bienvenue); if (g > 0) { d.bienvenue = true; ecrire(); } return g; },
       partage: function () { if (!actif()) return 0; jourCourant(); if (d.partage === d.jour) return 0; d.partage = d.jour; return gagner(R.partage); },
       depenser: function () { if (!actif() || d.solde < R.cout) return false; d.solde -= R.cout; ecrire(); return true; }
     };
