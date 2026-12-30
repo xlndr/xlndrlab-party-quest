@@ -19,6 +19,7 @@
 <script src="kit/modules/xlndr-son.js?v=fdc19d37" data-piste="lanterne" data-bouton="#bSound" defer></script>
 <!-- socle:scripts:fin -->
 <script src="pixel-rave.js" defer></script>
+<script src="vente.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1036">
 <link rel="icon" href="icon-192.png">
@@ -147,7 +148,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.3.19 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.3.20 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -359,7 +360,7 @@ const tranche=(n,t)=>{for(const [a,b] of t)if(n>=a&&n<=b)return a+'-'+(b===Infin
 function appliquerReglages(r){const v=r&&r.cartes_gratuites;if([8,12,20].includes(v)&&st.freeLimit!==v){st.freeLimit=v;save()}}
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrLabo)return;appliquerReglages(XlndrLabo.connus());XlndrLabo.reglages().then(appliquerReglages)});
 /* Compte xlndr lab (facultatif) : premium donné par l'admin, règle I-044 (contenu sorti au plus tard en v0.1.6). */
-const PREM=()=>!!window.XlndrPixous&&Object.values(XlndrPixous.droits()).includes('premium');
+const PREM=()=>(!!window.XlndrPixous&&Object.values(XlndrPixous.droits()).includes('premium'))||(!!window.PQVente&&PQVente.possede(st,'limite:cartes',window.XLNDR_DROITS));
 function updCompte(){const b=$('#bCompte');if(!b||!window.XlndrCompte)return;b.textContent=PREM()?'Premium':'Compte'}
 $('#bCompte').onclick=()=>{SFX.select();if(window.XlndrCompte)XlndrCompte.ouvrir()};
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').hidden=true;return}XlndrCompte.init({app:'party-quest',nom:'Party Quest',accent:'#ffd34e',onChange:updCompte})});
@@ -371,6 +372,9 @@ $('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteu
 function pxObjet(type,nom){return type+':'+String(nom).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 /* Tous les droits (premium, achats, avantages offerts) passent par pxPossede : un seul calcul, d'après kit/droits.json. */
 const pxOffre=o=>window.XlndrPixous?XlndrPixous.offre(o):null,pxPossede=o=>!!(window.XlndrPixous&&XlndrPixous.possede(o));
+/* Vente réelle (vente.js, éteinte tant que VENTE.active vaut false) : un droit acheté ici compte comme un droit du compte, avec les mêmes noms d'objets. */
+const PQ_VERSION=((((document.querySelector('.ver')||{}).textContent||'').match(/v(\d+\.\d+\.\d+)/))||[])[1]||'0.0.0';
+const aAchete=o=>!!window.PQVente&&PQVente.possede(st,o,window.XLNDR_DROITS),aDroit=o=>pxPossede(o)||aAchete(o);
 /* Un thème débloqué en jetons sur un autre appareil est rendu au kit dès que le compte est lu. */
 function pxThemes(){if(!window.XlndrPixous||!window.XK)return;XlndrPixous.etat().deblocages.forEach(d=>{if(d.app==='party-quest'&&d.objet.indexOf('theme:')===0)XK.debloquer(d.objet.slice(6))});
   /* Thèmes offerts ou compris dans le premium : prêtés tant que le droit est là (retiré par l'admin, rendu ou déconnecté : le thème se referme). */
@@ -479,15 +483,15 @@ function closeMode(){
 }
 /* « suite » : ce qui doit s'afficher quand l'écran d'achat de la limite se ferme, quel que soit le bouton. */
 function countCard(noPay,suite){cur.cards++;M(cur.id).cards++;save();
-  if(!noPay&&!cur.unlocked&&!pxPossede('limite:cartes')&&cur.cards===st.freeLimit+1){paywall('limite',suite);return false}return true}
+  if(!noPay&&!cur.unlocked&&!aDroit('limite:cartes')&&!(cur.pack!=='Gratuit'&&aAchete(pxObjet('pack',cur.id+'-'+cur.pack)))&&cur.cards===st.freeLimit+1){paywall('limite',suite);return false}return true}
 function deckFor(id){const fr=CARDS[id].free;return shuffle(cur.pack==='Gratuit'?fr:(CARDS[id].packs[cur.pack]||fr))}
 function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
-  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!acquis&&!(cur.ouverts||[]).includes(n);b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
+  ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=aDroit(o);const locked=n!=='Gratuit'&&!acquis&&!(cur.ouverts||[]).includes(n);b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
     b.onclick=()=>{if(!locked){cur.pack=n;onChange();return}logEv('pack_lock',id+':'+n);
       /* offre ouverte en jetons : vrai déblocage, gardé dans le compte. Sinon la fenêtre de mesure d'avant. */
       if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('pack_pixous',id+':'+n);cur.pack=n;onChange()}});return}
-      paywall('pack:'+n,()=>{(cur.ouverts=cur.ouverts||[]).push(n);cur.pack=n;onChange()},n)};w.appendChild(b)});
+      paywall('pack:'+n,()=>{(cur.ouverts=cur.ouverts||[]).push(n);cur.pack=n;onChange()},n,null,o)};w.appendChild(b)});
   return w;
 }
 function cardEl(tag,color){const c=document.createElement('div');c.className='card box pop';c.innerHTML=`<span class="tag" style="background:${color}">${esc(tag)}</span><div class="tx"></div><span class="cnt"></span>`;return c}
@@ -579,7 +583,7 @@ const PRIX_JUSTE=[['lt1','Moins de 1 €'],['1a2','1 à 2 €'],['2a3','2 à 3 �
 function prixJusteOk(){try{return !!window.XlndrLabo&&localStorage.getItem('xlndr-n1-party-quest')!=='non'}catch(e){return false}}
 function prixJusteHtml(){return `<div id="pj" style="margin:10px 0;text-align:center"><div style="font-size:15px;margin-bottom:6px">Quel prix te paraîtrait juste ?</div>${PRIX_JUSTE.map(([k,t])=>`<button class="btn cream sm" data-pj="${k}" style="margin:2px">${t}</button>`).join('')}</div>`}
 function prixJusteBranche(){const z=$('#pj');if(!z)return;z.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{LB('prix_juste.'+b.dataset.pj);z.innerHTML='<div style="font-size:15px">Merci, c\'est noté ! (anonyme)</div>'})}
-function paywall(ctxName,onDone,packName,item){
+function paywall(ctxName,onDone,packName,item,objet){
   if(PREM()&&!item){ // premium : pas de fausse porte
     if(ctxName==='boutique'){XlndrCompte.ouvrir();return}
     if(ctxName==='limite'||(ctxName.startsWith('pack:')&&ctxName!=='pack:sons')){modal(`<div class="big">PAS COMPRIS</div><div style="font-size:17px;line-height:1.35;text-align:center">Cet avantage n'est pas dans ton premium.</div><button class="btn pink" id="okP">OK</button>`);$('#okP').onclick=()=>{closeModal();if(ctxName==='limite'&&onDone)onDone()};return}
@@ -594,12 +598,15 @@ function paywall(ctxName,onDone,packName,item){
    <div class="offer best" data-o="prem" style="margin-top:-10px"><div class="o">Premium à vie<small>Une fois, pour toujours : tous les packs d'aujourd'hui, sans pub</small></div><div class="p">${P.prem}</div></div>
    <button class="btn cream sm" data-o="non">Peut-être plus tard</button>
    <button class="btn cream sm" id="pwCompte" style="font-size:12px">Déjà premium ? Mon compte xlndr lab</button>`);
+  /* vente allumée : une offre « pack » qui n'a pas de pack précis (limite, boutique, sons) ne mène nulle part, on ne la montre pas */
+  if(window.PQVente&&PQVente.VENTE.active&&!IS_ANDROID_APP&&!item&&!PQVente.packVendable(objet,window.XLNDR_DROITS)){const bp=$('#mBox [data-o="pack"]');if(bp)bp.remove()}
   const pc=$('#pwCompte');if(pc){if(!window.XlndrCompte)pc.hidden=true;else pc.onclick=()=>{closeModal();if(ctxName==='limite'&&onDone)onDone();XlndrCompte.ouvrir()}}
   $('#mBox').querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{
     const o=el.dataset.o,k=o+'_'+st.variant;st.paywall.clicks[k]=(st.paywall.clicks[k]||0)+1;logEv('paywall_click',{ctx:ctxName,o,v:st.variant});save();
     if(o==='pack'||o==='prem'){LB('clic_acheter.'+(o==='prem'?'premium':'pack'));LB('clic_prix.'+st.variant.toLowerCase())}
     if(o==='non'){SFX.back();closeModal();if(ctxName==='limite'){if(cur)cur.unlocked=true;onDone&&onDone()}return}
     if(o==='ad'){fakeAd(()=>{if(cur)cur.unlocked=true;onDone&&onDone()});return}
+    if(PQVente.VENTE.active&&!IS_ANDROID_APP){caisse(o,packName,objet,onDone);return} /* vente réelle : éteinte tant qu'il n'y a pas de SIREN (docs/VENTE.md) */
     SFX.victoire();
     /* La phrase dit ce que ce clic ouvre vraiment : un pack, la suite de la partie, un thème à l'essai, ou rien. */
     const effet=packName&&onDone?'Ce pack est débloqué pour cette partie.':ctxName==='limite'?'La partie continue.':item?'Tu peux essayer ce thème.':"Rien n'est débloqué pour l'instant.";
@@ -607,6 +614,41 @@ function paywall(ctxName,onDone,packName,item){
     $('#okP').onclick=()=>{closeModal();if(cur)cur.unlocked=true;onDone&&onDone()};
   });
 }
+/* ============ CAISSE (vente réelle, voir vente.js et docs/VENTE.md) ============ */
+function infoCaisse(html){modal(html+`<button class="btn cream sm" id="okC">OK</button>`);$('#okC').onclick=closeModal}
+function caisse(o,packName,objet,onDone){
+  const V=PQVente.VENTE,P=PRICES[st.variant];
+  if(o==='theme'){infoCaisse(`<div style="font-size:16px;line-height:1.4;text-align:center">Les thèmes payants arrivent bientôt.<br><b>Rien n'est débloqué pour l'instant.</b></div>`);return}
+  if(o==='pack'&&!PQVente.packVendable(objet,window.XLNDR_DROITS)){infoCaisse(`<div style="font-size:16px;line-height:1.4;text-align:center">Ce pack n'est pas en vente pour l'instant.<br>Les packs de cartes (🔒, en haut d'un jeu) et le premium à vie le sont.</div>`);return}
+  if(!PQVente.ventePossible(o,objet,IS_ANDROID_APP,V,window.XLNDR_DROITS)){infoCaisse(`<div style="font-size:16px;line-height:1.4;text-align:center">L'achat n'est pas disponible pour le moment.<br>Rien n'a été débité.</div>`);return}
+  const nom=o==='prem'?'Premium à vie (tous les packs d\'aujourd\'hui)':'Pack « '+esc(packName||'')+' »';
+  modal(`<div class="pf" style="font-size:10px;line-height:1.6">Ton achat</div>
+   <div style="font-size:16px;line-height:1.4">${nom}<br><b>${P[o]}</b> <small>(${esc(V.mentionTva)})</small>${V.mode==='test'?'<br><b style="color:var(--pink)">MODE TEST : aucun argent réel</b>':''}</div>
+   <label style="display:flex;gap:8px;font-size:14px;line-height:1.35;align-items:flex-start"><input type="checkbox" id="renonce" style="width:24px;height:24px;flex:none">
+    <span>Je veux accéder au contenu tout de suite. Je donne mon accord exprès pour que l'accès commence avant la fin du délai de rétractation de 14 jours, et je reconnais perdre mon droit de rétractation.</span></label>
+   <div style="font-size:13px">Paiement sécurisé par Stripe. En payant, tu acceptes les <a href="cgv.html" target="_blank" rel="noopener" style="color:var(--ink)">conditions générales de vente</a>.</div>
+   <button class="btn pink" id="payer" disabled>Payer ${P[o]}</button><button class="btn cream sm" id="annC">Annuler</button>`);
+  const cb=$('#renonce'),bp=$('#payer');cb.onchange=()=>{bp.disabled=!cb.checked};
+  $('#annC').onclick=()=>{logEv('caisse_annule',o);closeModal()};
+  bp.onclick=()=>{if(!cb.checked)return;st.achatEnCours={offre:o,objet:o==='pack'?objet:null,t:Date.now(),renonce:true};logEv('caisse_paiement',o);save();
+    location.href=PQVente.lienPaiement(o,objet,V)};
+}
+/* Retour de Stripe : on lit l'adresse une fois, on la nettoie, on dit clairement ce qui est débloqué (ou pas). */
+function retourPaiement(){
+  if(!PQVente.VENTE.active){try{if(new URLSearchParams(location.search).get('achat'))history.replaceState(null,'',location.pathname)}catch(e){}return} /* vente coupée : rien à dire, rien à lire */
+  if(IS_ANDROID_APP)return;
+  let p;try{p=new URLSearchParams(location.search)}catch(e){return}
+  const etat=p.get('achat');if(!etat)return;
+  const ec=st.achatEnCours&&Date.now()-st.achatEnCours.t<864e5?st.achatEnCours:null; /* un paiement lancé il y a plus d'un jour ne compte plus */
+  const a=PQVente.lireRetour(location.search,ec); /* vente coupée : une adresse « achat=ok » ne débloque rien */
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(a&&a.orphelin){infoCaisse(`<div class="big">REÇU ✔</div><div style="font-size:16px;line-height:1.4;text-align:center">Ton paiement est bien passé, mais ce pack n'a pas été retrouvé sur ce navigateur (tu as changé de navigateur ?).<br>Écris à <b>support@xlndrlab.online</b> avec ton reçu Stripe : on te le rend.</div>`);return}
+  if(a&&PQVente.enregistrer(st,Object.assign({version:PQ_VERSION},a))){st.achatEnCours=null;logEv('achat_ok',a.offre);save();SFX.victoire();
+    const av=a.objet&&((window.XLNDR_DROITS||{}).avantages||[]).find(x=>x.objet===a.objet);
+    modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">${a.offre==='prem'?'Premium à vie débloqué : tous les packs d\'aujourd\'hui sont à toi.':esc(av?av.nom:'Pack')+' : débloqué.'}<br>Ton reçu t'a été envoyé par Stripe.</div><button class="btn pink" id="okP">Jouer</button>`);$('#okP').onclick=closeModal}
+  else if(etat==='annule'){logEv('achat_annule');infoCaisse(`<div style="font-size:16px;line-height:1.4;text-align:center">Paiement annulé, rien n'a été débité.</div>`)}
+}
+addEventListener('DOMContentLoaded',retourPaiement);
 function fakeAd(done){let s=3;modal(`<div class="adbox"><div>PUB FICTIVE</div><div style="font-size:22px" id="adS">3</div><div style="font-size:8px">ici s'afficherait une pub</div></div><div class="hint" style="color:var(--ink);text-align:center">Le vrai format durerait 15 à 30 s.</div>`);
   const iv=setInterval(()=>{s--;SFX.blip();const e=$('#adS');if(e)e.textContent=s;if(s<=0){clearInterval(iv);st.ads.watched++;save();SFX.piece();closeModal();done()}},1000)}
 

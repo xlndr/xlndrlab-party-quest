@@ -2,7 +2,7 @@
  "format": "xlndr-app/v1",
  "app": "party-quest",
  "nom": "Party Quest",
- "version": "0.3.19",
+ "version": "0.3.20",
  "adresse": "party-quest.xlndrlab.online",
  "origines": [
   "https://party-quest.xlndrlab.online"
@@ -57,6 +57,14 @@
   {
    "piece": "branchement",
    "raison": "App sortie avant le socle : elle branche elle-même compte, pixous et thèmes. À remplacer à la prochaine version de l'app."
+  },
+  {
+   "piece": "vente",
+   "raison": "Vente préparée mais coupée (VENTE.active=false, T-156) : le paiement réel par Stripe Payment Links n'existe pas encore dans le socle. À remplacer par un module de vente du socle (liens, case de renonciation, retour de paiement, droits rendus par le compte), puis retirer cette exception."
+  },
+  {
+   "piece": "hote",
+   "raison": "Adresse buy.stripe.com, seulement pour la vente préparée et coupée de vente.js (T-156). À retirer quand la vente passe par un module du socle."
   }
  ],
  "passe": {

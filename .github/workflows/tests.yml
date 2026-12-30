@@ -40,7 +40,7 @@ jobs:
           python3 -m http.server 8080 -d www >/dev/null 2>&1 &
           sleep 2
           echec=0
-          for t in kit-navigateur montee-navigateur premium-navigateur raccourcis rave-navigateur; do
+          for t in kit-navigateur montee-navigateur premium-navigateur raccourcis rave-navigateur vente-navigateur; do
             echo "== $t"; node "test/$t.cjs" || { echo "ÉCHEC $t"; echec=1; }
           done
           exit $echec
