@@ -39,7 +39,7 @@ const LIENS = { pack: 'https://buy.stripe.com/test_pack', prem: 'https://buy.str
       assert.ok(p.url().startsWith('https://buy.stripe.com/test_prem?client_reference_id=prem'), p.url()); assert.strictEqual(sortie.length, 1);
       // retour du paiement
       await charger(p, '?achat=ok&offre=prem&session_id=cs_test_ABC');
-      assert.match(await modale(p), /Premium à vie débloqué/); assert.strictEqual(new URL(p.url()).search, '');
+      assert.match(await modale(p), /Premium à vie débloqué/); await p.evaluate(() => { closeModal(); paywall('pack:sons'); }); assert.match(await modale(p), /PAS COMPRIS|BIENTÔT/, 'acheteur du premium : traité comme premium'); await p.evaluate(() => closeModal()); assert.strictEqual(new URL(p.url()).search, '');
       assert.deepStrictEqual(await verrous(p), [0, 0, 0], 'premium : packs ouverts'); assert.deepStrictEqual(await limite(p), { libre: true, modale: false });
       await charger(p); assert.deepStrictEqual(await verrous(p), [0, 0, 0], 'gardé après rechargement');
       assert.strictEqual(await p.evaluate(() => PQVente.possede(st, 'theme:pastel', XLNDR_DROITS)), false, 'thème pas compris');
@@ -59,7 +59,8 @@ const LIENS = { pack: 'https://buy.stripe.com/test_pack', prem: 'https://buy.str
       const lim = await p.evaluate(() => { closeModal(); cur = { id: 'qui', cards: st.freeLimit, pack: 'Trash' }; const l = countCard(); const m = document.querySelector('#modal').classList.contains('on'); return { libre: l, modale: m }; });
       assert.deepStrictEqual(lim, { libre: true, modale: false }, 'pack acheté : pas de nouvelle fenêtre à la 13e carte');
       // un pack sans objet au catalogue (sons) et un thème ne se vendent pas
-      await p.evaluate(() => { closeModal(); paywall('pack:sons'); }); await p.locator('[data-o="pack"]').tap(); assert.match(await modale(p), /pas en vente pour l'instant/);
+      await p.evaluate(() => { closeModal(); paywall('limite'); }); assert.strictEqual(await p.locator('#mBox [data-o="pack"]').count(), 0, 'pas d\'offre pack sans pack précis'); assert.strictEqual(await p.locator('#mBox [data-o="prem"]').count(), 1);
+      await p.evaluate(() => { closeModal(); paywall('pack:sons'); }); assert.strictEqual(await p.locator('#mBox [data-o="pack"]').count(), 0);
       await p.evaluate(() => { closeModal(); paywall('theme:pastel', null, null, { id: 'pastel', nom: 'Pastel', prix: '0,99 €' }); }); await p.locator('[data-o="theme"]').tap(); assert.match(await modale(p), /Rien n'est débloqué/);
       assert.deepStrictEqual(errs, [], nom); await ctx.close();
 

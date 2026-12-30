@@ -21,7 +21,7 @@ La bonne cible : un module de vente du socle (liens, case de renonciation, retou
 
 ## Le jour du SIREN (dans l'ordre)
 1. **Pilote** : créer le compte Stripe (EI, SIREN, IBAN du compte séparé), puis 4 liens de paiement : pack 1,99 € et premium 4,99 €, en test et en réel.
-   Dans chaque lien : retour vers `https://party-quest.xlndrlab.online/?achat=ok&offre=pack&session_id={CHECKOUT_SESSION_ID}` (ou `offre=prem`), pas de TVA, **case de conditions obligatoire** (consent_collection) avec le lien des CGV, et un texte de reçu qui reprend la renonciation (à vérifier dans Stripe).
+   Dans chaque lien : retour vers `https://party-quest.xlndrlab.online/?achat=ok&offre=pack&session_id={CHECKOUT_SESSION_ID}` (ou `offre=prem`), pas de TVA, **case obligatoire** (consent_collection, ou texte personnalisé) qui reprend la renonciation et le lien des CGV : le lien Stripe est public et payable sans passer par le jeu, donc la case du jeu seule ne suffit pas ; un texte de reçu qui la reprend (à vérifier dans Stripe).
 2. **Pilote** : choisir le médiateur de la consommation (dépense : accord un par un).
 3. **Équipe** : coller les liens de test dans `vente.js`, `active: true`, `mode: 'test'` ; tester en préprod avec la carte 4242 4242 4242 4242 sur iPhone et Android.
 4. **Équipe** : remplir `cgv.html` et `legal.html` (nom, SIREN, adresse, médiateur, date, durée de conservation), retirer « Aucun achat réel » de `legal.html` et de l'écran titre ; politique de confidentialité : paiements (Stripe), rétractation, éditeur non anonyme.
@@ -41,3 +41,6 @@ Hors de ce dépôt, avant la 1re vente : musique « Pixel Rave » à relicencier
 Sans serveur, le déblocage est local et ne vérifie pas le paiement auprès de Stripe : une personne habile peut débloquer sans payer, et un achat est perdu si le navigateur efface ses données
 (Safari efface le stockage d'un site peu utilisé) ou si on change de navigateur (retour « orphelin » : message qui renvoie au support avec le reçu). Accepté pour 1,99 € / 4,99 € au début.
 Chantier socle prévu : webhook Stripe → compte xlndr lab, qui rend le droit sur tous les appareils et fait disparaître ces deux limites.
+
+## À essayer sur un vrai iPhone avant la bascule
+PWA installée sur l'écran d'accueil : le paiement s'ouvre peut-être dans Safari, et le retour tombe dans un autre stockage que la PWA (retour « orphelin » : le pack n'est pas rendu, message vers le support). Le test automatique ne le couvre pas. À regarder aussi : prix du jeu (`PRICES`) et montant réel du lien Stripe identiques ; mention de TVA (L. 233-3 ou L. 281-1 du CIBS ? à faire trancher).
