@@ -147,7 +147,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.3.19 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">MVP de test v0.3.20 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -172,6 +172,7 @@ tr.win td{background:#fff3b0}
       <button class="btn sm cream" id="bMusique" aria-label="Lancer la musique Pixel Rave">▶ Rave</button>
       <button class="btn sm cream" id="bCompte" aria-label="Mon compte xlndr lab">Compte</button>
       <button class="btn sm cream" id="bPixous" aria-label="Mes jetons" hidden></button>
+      <button class="btn sm cream" id="bEtin" aria-label="Mes étincelles de soirée" hidden></button>
       <button class="btn sm cream" id="bTheme" aria-label="Thèmes">🎨</button>
       <button class="btn sm purple" id="bLab" aria-label="Mes données">Données</button>
     </div>
@@ -193,6 +194,7 @@ tr.win td{background:#fff3b0}
   <div id="modal"><div class="box" id="mBox"></div></div>
 </div>
 
+<script src="etincelles.js?v=1"></script>
 <script>
 /* ============ STOCKAGE ============ */
 const KEY='pq_v1';
@@ -365,6 +367,37 @@ $('#bCompte').onclick=()=>{SFX.select();if(window.XlndrCompte)XlndrCompte.ouvrir
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte){$('#bCompte').hidden=true;return}XlndrCompte.init({app:'party-quest',nom:'Party Quest',accent:'#ffd34e',onChange:updCompte})});
 /* Pixous (kit commun) : le solde s'affiche pour une personne connectée qui en a. Rien n'est payant tant qu'aucune offre n'est ouverte côté serveur. */
 addEventListener('DOMContentLoaded',()=>{if(!window.XlndrCompte||!window.XlndrPixous)return;XlndrPixous.badge($('#bPixous'));XlndrPixous.init({app:'party-quest',nom:'Party Quest',onChange:()=>{document.body.classList.toggle('px-on',!$('#bPixous').hidden);pxThemes();updCompte()}})});
+/* ============ ÉTINCELLES DE SOIRÉE (T-287, étage A) ============
+   Monnaie locale du téléphone : aucun compte, rien d'envoyé, jamais convertie en jetons. Voir etincelles.js. */
+const ETIN=(()=>{
+  const E=window.PQE?PQE.creer({store:localStorage}):null,btn=()=>$('#bEtin');
+  const lien=()=>location.origin+location.pathname+'?soiree=1';
+  function peindre(){const b=btn();if(!b)return;const on=!!E&&E.actif();b.hidden=!on;b.textContent='✨ '+(on?E.solde():0);document.body.classList.toggle('et-on',on)}
+  function ouvrir(){
+    if(!E)return;SFX.select();const R=E.regles;
+    modal(`<div class="big">✨ ÉTINCELLES</div><div style="font-size:16px;line-height:1.4;text-align:center">Tu en as <b>${E.solde()}</b>.<br>Gagne-en en jouant : <b>+${R.nouveauJeu}</b> en essayant un jeu pour la première fois, <b>+${R.partie}</b> par partie finie, <b>+${R.partage}</b> en partageant le lien (1 fois par jour), <b>+${R.bienvenue}</b> pour un·e ami·e qui arrive par ton lien.<br>Pour <b>${R.cout}</b>, un pack de cartes se débloque pour la partie en cours.<br><small>Elles restent sur ce téléphone et ce navigateur, ne valent rien en dehors de l'app et s'arrêtent après la fête du Nouvel An.</small></div><button class="btn pink" id="etPartage">Inviter un·e ami·e</button><button class="btn cream sm" id="etOk">Fermer</button>`);
+    $('#etOk').onclick=()=>{SFX.back();closeModal()};
+    $('#etPartage').onclick=()=>{const g=E.partage(),u=lien(),t='Viens jouer à Party Quest ce soir : '+u;
+      const fin=()=>{peindre();SFX.victoire();modal(`<div class="big">MERCI ! 💛</div><div style="font-size:16px;line-height:1.4;text-align:center">${g?'+'+g+' étincelles. ':''}Le lien est prêt à coller dans ta conversation :<br><small>${esc(u)}</small></div><button class="btn pink" id="etOk2">OK</button>`);$('#etOk2').onclick=closeModal};
+      if(navigator.share){navigator.share({text:t}).then(fin,()=>{})}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(fin,fin)}else fin()};
+  }
+  return {
+    gain(f,jeu){if(!E)return;const g=E[f](jeu);if(g){peindre();toastEtin('+'+g+' ✨')}},
+    offrir(nom,debloquer){
+      if(!E||!E.actif()||E.solde()<E.regles.cout)return false;
+      modal(`<div class="big">✨ ${E.regles.cout}</div><div style="font-size:17px;line-height:1.35;text-align:center">Débloquer le pack « ${esc(nom)} » pour cette partie avec ${E.regles.cout} étincelles ?</div><button class="btn pink" id="etOui">Oui</button><button class="btn cream sm" id="etNon">Non</button>`);
+      $('#etNon').onclick=()=>{SFX.back();closeModal()};
+      $('#etOui').onclick=()=>{closeModal();if(E.depenser()){SFX.victoire();peindre();debloquer()}};
+      return true},
+    init(){
+      if(!E)return;const b=btn();b.onclick=ouvrir;
+      try{const u=new URL(location.href);if(u.searchParams.get('soiree')==='1'){u.searchParams.delete('soiree');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);const g=E.bienvenue();if(g)setTimeout(()=>modal(`<div class="big">BIENVENUE ✨</div><div style="font-size:17px;line-height:1.35;text-align:center">Un·e ami·e t'invite à la soirée : <b>+${g} étincelles</b> pour débloquer des cartes.<br><small>Elles restent sur ce téléphone et ce navigateur.</small></div><button class="btn pink" id="etB">C'est parti</button>`)||($('#etB').onclick=closeModal),600)}}catch(e){}
+      peindre();E.surChange(peindre)}
+  };
+})();
+function toastEtin(t){const r=$('#raveMsg');if(!r)return;r.textContent=t;r.hidden=false;clearTimeout(toastEtin.t);toastEtin.t=setTimeout(()=>{r.hidden=true},1800)}
+addEventListener('DOMContentLoaded',()=>ETIN.init());
 /* Thèmes (kit commun) : un thème payant non possédé ouvre la fenêtre d'achat factice (mode mesure). */
 $('#bTheme').onclick=()=>{SFX.select();logEv('themes_ouverts');XK.ouvrirSelecteur()};
 /* Objets payants en jetons : « pack:<jeu>-<pack> » et « theme:<id> ». Sans offre ouverte côté serveur, rien ne change. */
@@ -462,7 +495,7 @@ function openMode(id){
   SFX.select();const o=MODES[id];
   if(id==='shop'){paywall('boutique');return}
   if(id==='mystere'){openMystery();return}
-  M(id).opens++;logEv('open',id);save();
+  M(id).opens++;logEv('open',id);save();ETIN.gain('premiereOuverture',id);
   if(LETTRE[id])LB('parties.'+LETTRE[id]);if(id==='score')LB('outil.compteur-points');if(id==='sons')LB('outil.boite-sons');
   if(['qui','jamais','av'].includes(id)){const g=tranche(st.players.length,[[2,3],[4,6],[7,Infinity]]);if(g)LB('taille_groupe.'+g.replace('7-plus','7-10'))}
   cur={id,start:Date.now(),cards:0,pack:'Gratuit',unlocked:false};
@@ -475,6 +508,7 @@ function closeMode(){
   const m=M(cur.id);m.ms+=Date.now()-cur.start;save();
   const c=cur;cur=null;show('hub');startHub();
   if(['qui','jamais','av'].includes(c.id)&&c.cards>0)LB('cartes_avant_paywall.'+tranche(c.cards,[[0,8],[9,12],[13,20],[21,Infinity]]));
+  if(c.cards>=3)ETIN.gain('partieTerminee',c.id);
   if(c.cards>=3&&!MODES[c.id].noRate)askRating(c.id);
 }
 /* « suite » : ce qui doit s'afficher quand l'écran d'achat de la limite se ferme, quel que soit le bouton. */
@@ -485,6 +519,7 @@ function packBar(id,onChange){
   const w=document.createElement('div');w.className='packs';
   ['Gratuit',...Object.keys(CARDS[id].packs)].forEach(n=>{const b=document.createElement('button');const o=pxObjet('pack',id+'-'+n),acquis=pxPossede(o);const locked=n!=='Gratuit'&&!acquis&&!(cur.ouverts||[]).includes(n);b.className='pack'+(n===cur.pack?' on':'')+(locked&&n!==cur.pack?' lock':'');b.textContent=(locked?'🔒 ':'')+n;
     b.onclick=()=>{if(!locked){cur.pack=n;onChange();return}logEv('pack_lock',id+':'+n);
+      if(ETIN.offrir(n,()=>{cur.pack=n;onChange()}))return;
       /* offre ouverte en jetons : vrai déblocage, gardé dans le compte. Sinon la fenêtre de mesure d'avant. */
       if(pxOffre(o)){XlndrPixous.debloquer(o).then(ok=>{if(ok){logEv('pack_pixous',id+':'+n);cur.pack=n;onChange()}});return}
       paywall('pack:'+n,()=>{(cur.ouverts=cur.ouverts||[]).push(n);cur.pack=n;onChange()},n)};w.appendChild(b)});
