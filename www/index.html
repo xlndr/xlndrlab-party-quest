@@ -147,7 +147,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">MVP de test v0.3.20 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">Version bêta v0.3.21 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -427,7 +427,10 @@ function startHub(){
   placeLabels();if(!hubOn){hubOn=true;requestAnimationFrame(loop)}
 }
 function buildMenu(){const m=$('#menu');m.innerHTML='';Object.entries(MODES).forEach(([id,o])=>{const b=document.createElement('button');b.className='btn cream';b.innerHTML=`<span class="sw" style="background:${o.c[0]}"></span>${esc(o.name)}`;b.onclick=()=>openMode(id);m.appendChild(b)})}
-function placeLabels(){document.querySelectorAll('.lbl').forEach(e=>e.remove());Object.entries(MODES).forEach(([id,o])=>{const p=iso(...o.tile);const d=document.createElement('div');d.className='lbl';d.textContent=o.name;d.style.left=(p.x/320*100)+'%';d.style.top=((p.y+8-20-6-24)/200*100)+'%';$('#stage').appendChild(d)})}
+function placeLabels(){document.querySelectorAll('.lbl').forEach(e=>e.remove());Object.entries(MODES).forEach(([id,o])=>{const p=iso(...o.tile);const d=document.createElement('div');d.className='lbl';d.textContent=o.name;d.style.left=(p.x/320*100)+'%';d.style.top=((p.y+8-20-6-24)/200*100)+'%';$('#stage').appendChild(d)});evitChevauchement()}
+/* Petits écrans (360 px) : deux étiquettes pouvaient se recouvrir. On remonte celle qui gêne, d'un cran à la fois. */
+function evitChevauchement(){const L=[...document.querySelectorAll('.lbl')],ok=[];L.forEach(e=>{e.style.marginTop='0px';let n=0;const hit=()=>{const a=e.getBoundingClientRect();return ok.some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)};while(hit()&&n<8){n++;e.style.marginTop=(-n*12)+'px'}ok.push(e.getBoundingClientRect())})}
+addEventListener('resize',()=>{if(document.querySelector('#hub.on'))evitChevauchement()});
 function tile(x,y,c1,c2){for(let r=0;r<16;r++){const h=r<8?(r+1)*2:(16-r)*2;ctx.fillStyle=(r===0||r===15)?c2:c1;ctx.fillRect(x-h,y+r,h*2,1)}}
 function drawWalls(t){
   for(let j=0;j<N;j++){const p=iso(0,j);for(let k=0;k<16;k++){const cx=p.x-16+k,base=Math.round(p.y+8-k/2);

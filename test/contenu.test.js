@@ -42,7 +42,7 @@ test('prix juste : 4 tranches déclarées en niveau 1 dans collecte.json, masqu�
 test('écran titre : le numéro affiché est celui de la fiche de l\'app et du service worker', () => {
   const lire = f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8');
   const v = JSON.parse(lire('www/kit/app.json')).version;
-  assert.ok(lire('www/index.html').includes('MVP de test v' + v + ' ·'), 'écran titre');
+  assert.ok(lire('www/index.html').includes('Version bêta v' + v + ' ·'), 'écran titre');
   assert.ok(lire('www/sw.js').includes("version:'" + v + "'"), 'service worker');
   assert.strictEqual(JSON.parse(lire('package.json')).version, v);
 });
