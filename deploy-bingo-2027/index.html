@@ -25,6 +25,7 @@ button.lnk{background:none;color:inherit;text-decoration:underline;font-weight:5
 .c.mini{aspect-ratio:auto;height:56px;font-size:.78rem;padding:3px;gap:0}.c.mini .t{-webkit-line-clamp:3}.c.star{box-shadow:0 0 0 3px var(--xk-accent,#ffb703) inset}
 .stamp{animation:stamp .45s}@keyframes stamp{0%{transform:scale(1.5) rotate(-8deg);opacity:.3}60%{transform:scale(.94)}100%{transform:none}}
 .in{animation:pop .4s backwards}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.stick{position:sticky;bottom:0;background:linear-gradient(transparent,var(--xk-fond-2,#1f2a44) 35%);padding:14px 0 6px;margin:0}
 .note{font-size:1rem;opacity:.9;margin:10px 0}.hide{display:none!important}.center{text-align:center}
 .card{background:var(--xk-papier,#2c3a5e);border-radius:14px;padding:12px;margin:10px 0}
 input[type=text],.card select,input[type=time]{width:100%;padding:12px;border-radius:10px;border:0;min-height:48px}
@@ -78,7 +79,7 @@ const TH={sante:['💪','Santé',['Courir 5 km sans s\'arrêter','Faire du sport
  maison:['🏠','Maison',['Trier et ranger une pièce par mois','Cuisiner une recette nouvelle par semaine','Planter quelque chose','Réparer ce qui traîne','Faire un grand tri de vêtements','Moins de gaspillage']],
  voyages:['✈️','Voyages',['Partir en week-end 3 fois','Visiter un nouveau pays','Découvrir 12 endroits près de chez moi','Faire une randonnée','Planifier un voyage d\'été','Dormir à la belle étoile']],
  soi:['🧘','Prendre soin de soi',['Méditer 5 min par jour','Moins d\'écran le soir','Tenir un journal 3 fois par semaine','Un jour off par mois','Consulter un·e pro si besoin','Faire une activité plaisir par semaine']]};
-const TONES={doux:['Un petit pas vers « {g} » ce soir, ça compte.','Tu as avancé sur « {g} » ?'],drole:['« {g} » te fait un coucou. Il demande si vous êtes toujours ensemble.','« {g} » attend des nouvelles.'],coach:['« {g} » : 10 minutes, maintenant. Go.','« {g} » : où en es-tu ?']};
+const TONES={doux:['Un petit pas vers « {g} » aujourd\'hui, ça compte.','Tu as avancé sur « {g} » ?'],drole:['« {g} » te fait un coucou. Il demande si vous êtes toujours ensemble.','« {g} » attend des nouvelles.'],coach:['« {g} » : 10 minutes, maintenant. Go.','« {g} » : où en es-tu ?']};
 const HOURS={matin:'08:00',midi:'12:30',soir:'19:00'};
 let S;try{S=JSON.parse(localStorage.getItem('bingo2027')||'null')}catch(e){}
 const okS=s=>s&&Array.isArray(s.g)&&s.g.length===9&&s.g.every(c=>c&&typeof c.t==='string');
@@ -112,11 +113,11 @@ function render(){
 function dueList(){const now=Date.now();return S.g.filter(c=>c.t&&c.l<3&&c.seen&&now-c.seen>FREQ[c.f][3]*864e5)}
 function boom(){const e=['🎉','🎯','⭐','🏆','✨'];for(let i=0;i<40;i++){const d=document.createElement('div');d.className='conf';d.textContent=e[i%5];d.style.left=Math.random()*100+'vw';d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}try{navigator.vibrate&&navigator.vibrate(120)}catch(x){}}
 /* ---------- écrans ---------- */
-function show(v){['wiz','home','rem'].forEach(s=>$(s).classList.toggle('hide',s!==v));$('msg').classList.toggle('hide',v==='wiz');window.scrollTo(0,0)}
+function show(v,keep){['wiz','home','rem'].forEach(s=>$(s).classList.toggle('hide',s!==v));$('msg').classList.toggle('hide',v==='wiz');if(!keep)window.scrollTo(0,0)}
 function home(){W=null;show('home');render();$('menu').classList.add('hide');
  const p=S.g.filter(c=>c.t).sort((a,b)=>a.l-b.l)[0];$('first').textContent=S.g.every(c=>c.l===0)&&p?'👣 Ton premier pas, ce soir : choisis UNE case et fais-en 2 minutes. Puis touche-la pour noter « commencé ».':''}
 /* ---------- questionnaire ---------- */
-function wiz(step){W=W||{themes:[],picks:{},own:{}};W.step=step;show('wiz');render();
+function wiz(step){W=W||{themes:[],picks:{},own:{},draft:{}};W.draft=W.draft||{};const keep=W.step===step;W.step=step;show('wiz',keep);$('due').classList.add('hide');$('near').classList.add('hide');$('restore').classList.add('hide');render();
  const B=$('wbody');B.innerHTML='';const total=8;$('wbar').style.width=Math.round(step/total*100)+'%';
  const h=(t,sub)=>{const e=document.createElement('h2');e.textContent=t;B.appendChild(e);if(sub){const p=document.createElement('p');p.className='note center';p.textContent=sub;B.appendChild(p)}};
  const btn=(t,f,cls)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=f;return b};
@@ -128,14 +129,16 @@ function wiz(step){W=W||{themes:[],picks:{},own:{}};W.step=step;show('wiz');rend
  else if(step>=2&&step<=4){const k=W.themes[step-2],v=TH[k];const sel=W.picks[k]=W.picks[k]||[];h(v[0]+' '+v[1]+' : choisis tes 3 défis','Touche pour choisir ('+sel.length+'/3), ou écris le tien.');
   const ch=document.createElement('div');ch.className='chips';const opts=[...v[2],...(W.own[k]||[])];
   opts.forEach(o=>ch.appendChild(btn((sel.includes(o)?'✓ ':'')+o,()=>{const i=sel.indexOf(o);if(i>=0)sel.splice(i,1);else if(sel.length<3)sel.push(o);wiz(step)},sel.includes(o)?'sel':'sec')));B.appendChild(ch);
-  const inp=document.createElement('input');inp.type='text';inp.maxLength=60;inp.placeholder='J\'écris le mien';inp.setAttribute('aria-label','Mon propre défi');B.appendChild(inp);
-  row(btn('Ajouter le mien',()=>{const t=inp.value.trim();if(!t)return;(W.own[k]=W.own[k]||[]).push(t);if(sel.length<3)sel.push(t);wiz(step)},'sec'),btn('Continuer',()=>{if(sel.length===3)wiz(step+1)}));if(sel.length<3)B.lastChild.lastChild.disabled=true}
+  const inp=document.createElement('input');inp.type='text';inp.maxLength=60;inp.placeholder='J\'écris le mien';inp.value=W.draft[k]||'';inp.oninput=()=>{W.draft[k]=inp.value};inp.setAttribute('aria-label','Mon propre défi');B.appendChild(inp);
+  row(btn('Ajouter le mien',()=>{const t=inp.value.trim();if(!t)return;(W.own[k]=W.own[k]||[]).push(t);if(sel.length<3)sel.push(t);W.draft[k]='';wiz(step)},'sec'),btn('Continuer',()=>{if(sel.length===3)wiz(step+1)}));if(sel.length<3)B.lastChild.lastChild.disabled=true}
  else if(step===5){h('Lequel compte le plus ?','Il ira au centre avec une étoile. (facultatif)');const all=previewCells().filter(c=>c.t);const ch=document.createElement('div');ch.className='chips';
   all.forEach(c=>ch.appendChild(btn(c.t,()=>{W.star=c.t;wiz(6)},W.star===c.t?'sel':'sec')));B.appendChild(ch);row(btn('Passer',()=>wiz(6),'sec'))}
  else if(step===6){h('Quand es-tu le plus motivé·e ?','On règle l\'heure des rappels. (facultatif)');row(btn('🌅 Matin',()=>{W.hour=HOURS.matin;wiz(7)}),btn('☀️ Midi',()=>{W.hour=HOURS.midi;wiz(7)}),btn('🌙 Soir',()=>{W.hour=HOURS.soir;wiz(7)}));row(btn('Passer',()=>wiz(7),'sec'))}
  else if(step===7){h('On te parle comment ?','Le ton de tes rappels. (facultatif)');row(btn('🤗 Doux',()=>{W.tone='doux';finish()}),btn('😄 Drôle',()=>{W.tone='drole';finish()}),btn('💪 Coach',()=>{W.tone='coach';finish()}));row(btn('Passer',finish,'sec'))}
 }
+function wizEnd(step){const B=$('wbody');const last=[...B.querySelectorAll('.row')].pop();if(last&&step>0&&step<8&&step!==0)last.classList.add('stick');if(step>0){const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.className='lnk';b.textContent='← Retour';b.onclick=()=>wiz(step-1);r.appendChild(b);B.appendChild(r)}}
 function surprise(){W=W||{themes:[],picks:{},own:{}};W.themes=shuffle(Object.keys(TH)).slice(0,3);W.picks={};W.themes.forEach(k=>W.picks[k]=shuffle(TH[k][2]).slice(0,3));finish()}
+const _wiz=wiz;wiz=function(step){_wiz(step);wizEnd(step)};
 function finish(){const list=[];W.themes.forEach(k=>(W.picks[k]||[]).forEach(p=>list.push(p)));
  const pool=shuffle(W.themes.flatMap(k=>TH[k][2]).filter(x=>!list.includes(x)));while(list.length<9&&pool.length)list.push(pool.pop());
  let g=list.slice(0,9).map(t=>({t,l:0,f:'m',p:false,seen:Date.now()}));
@@ -143,15 +146,14 @@ function finish(){const list=[];W.themes.forEach(k=>(W.picks[k]||[]).forEach(p=>
  g.forEach((c,i)=>{c.f=(star&&i===4)?'w':'m'});
  S={g,star:!!star,hour:W.hour||'19:00',tone:W.tone||'doux',bilan:true};save();lastL=0;home();$('msg').textContent='Voilà ton 2027 ✨';boom()}
 /* ---------- fiche d'une case ---------- */
-function openSheet(i){const c=S.g[i];if(!c.t){W={themes:[],picks:{},own:{}};}
- const sb=$('sheetbody');sb.innerHTML='';
+function openSheet(i){const c=S.g[i]; const sb=$('sheetbody');sb.innerHTML='';
  const inp=document.createElement('input');inp.type='text';inp.maxLength=60;inp.value=c.t;inp.setAttribute('aria-label','Mon objectif');sb.appendChild(inp);
  const lv=document.createElement('div');lv.className='row';[['Pas commencé',0],['Commencé',1],['Mi-chemin',2],['Réussi ✓',3]].forEach(([n,l])=>{const b=document.createElement('button');b.textContent=n;b.className=c.l===l?'':'sec';b.onclick=()=>{c.t=inp.value.trim()||c.t;setL(i,l)};lv.appendChild(b)});sb.appendChild(lv);
  const adv=document.createElement('div');adv.className='row';const a=document.createElement('button');a.textContent='👣 J\'ai avancé';a.onclick=()=>{c.t=inp.value.trim()||c.t;c.seen=Date.now();save();closeSheet();render()};adv.appendChild(a);sb.appendChild(adv);
- const f=document.createElement('label');f.innerHTML='Rythme du rappel ';const sel=document.createElement('select');Object.entries(FREQ).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v[0];sel.appendChild(o)});sel.value=c.f;sel.onchange=()=>{c.f=sel.value};f.appendChild(sel);sb.appendChild(f);
- const p=document.createElement('label');p.className='note';p.style.display='block';p.innerHTML='<input type="checkbox" style="width:24px;height:24px;vertical-align:middle"> Case privée (masquée sur l\'image à partager)';const cb=p.querySelector('input');cb.checked=c.p;cb.onchange=()=>{c.p=cb.checked};sb.appendChild(p);
- const r=document.createElement('div');r.className='row';const ok=document.createElement('button');ok.textContent='Enregistrer';ok.onclick=()=>{const t=inp.value.trim();if(t!==c.t){c.t=t}if(!c.seen)c.seen=Date.now();save();closeSheet();render()};r.appendChild(ok);sb.appendChild(r);
- $('sheet').classList.remove('hide');setTimeout(()=>inp.focus({preventScroll:true}),50);
+ const f=document.createElement('label');f.innerHTML='Rythme du rappel ';const sel=document.createElement('select');Object.entries(FREQ).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v[0];sel.appendChild(o)});sel.value=c.f;sel.onchange=()=>{c.f=sel.value;save()};f.appendChild(sel);sb.appendChild(f);
+ const p=document.createElement('label');p.className='note';p.style.display='block';p.innerHTML='<input type="checkbox" style="width:24px;height:24px;vertical-align:middle"> Case privée (masquée sur l\'image à partager)';const cb=p.querySelector('input');cb.checked=c.p;cb.onchange=()=>{c.p=cb.checked;save()};sb.appendChild(p);
+ const r=document.createElement('div');r.className='row';const ok=document.createElement('button');ok.textContent='Enregistrer';ok.onclick=()=>{const t=inp.value.trim();if(t)c.t=t;if(!c.seen)c.seen=Date.now();save();closeSheet();render()};r.appendChild(ok);sb.appendChild(r);
+ $('sheet').classList.remove('hide');
  $('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()}}
 function closeSheet(){$('sheet').classList.add('hide')}
 function setL(i,l){S.g[i].l=l;S.g[i].seen=Date.now();touched=i;save();closeSheet();render()}
@@ -162,20 +164,21 @@ const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,
 const base=()=>location.href.split('#')[0];
 function link(){if(!S)return base();return base()+'#g='+b64u(JSON.stringify({g:S.g.map(c=>[c.t,c.l,c.f,c.p?1:0]),s:S.star?1:0,h:S.hour,o:S.tone,b:S.bilan?1:0}))}
 function fromHash(){const m=/^#g=([\w-]+)$/.exec(location.hash);if(!m)return null;try{const j=JSON.parse(unb64u(m[1]));if(!Array.isArray(j.g)||j.g.length!==9)return null;
- return{g:j.g.map(a=>({t:String(a[0]||'').slice(0,60),l:Math.max(0,Math.min(3,a[1]|0)),f:FREQ[a[2]]?a[2]:'m',p:!!a[3],seen:Date.now()})),star:!!j.s,hour:/^\d\d:\d\d$/.test(j.h)?j.h:'19:00',tone:TONES[j.o]?j.o:'doux',bilan:!!j.b}}catch(e){return null}}
+ return{g:j.g.map(a=>({t:String(a[0]||'').slice(0,60),l:Math.max(0,Math.min(3,a[1]|0)),f:FREQ[a[2]]?a[2]:'m',p:!!a[3],seen:Date.now()})),star:!!j.s,hour:/^([01]\d|2[0-3]):[0-5]\d$/.test(j.h)?j.h:'19:00',tone:TONES[j.o]?j.o:'doux',bilan:!!j.b}}catch(e){return null}}
 /* ---------- calendrier ---------- */
 const esc=s=>s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
 function fold(l){const enc=new TextEncoder();let out='',cur='',n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>73){out+=cur+'\r\n ';cur='';n=1}cur+=ch;n+=b}return out+cur}
 function makeIcs(){const [hh,mm]=(S.hour||'19:00').split(':');const T=hh+mm+'00';const end=String(Math.min(59,+mm+15)).padStart(2,'0');const url=link();const tone=TONES[S.tone]||TONES.doux;
  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//xlndr lab//Bingo 2027//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Bingo 2027'];
- const ev=(uid,title,desc,day,fr,it)=>{const d=String(day).padStart(2,'0');L.push('BEGIN:VEVENT','UID:'+uid+'@bingo2027.xlndrlab','DTSTAMP:20270101T000000Z','DTSTART:202701'+d+'T'+T,'DTEND:202701'+d+'T'+hh+end+'00','RRULE:FREQ='+fr+';INTERVAL='+it+';UNTIL=20271231T235959','SUMMARY:'+esc(title),'DESCRIPTION:'+esc(desc+'\n\nOuvre ta grille : '+url),'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(title),'TRIGGER:PT0S','END:VALARM','END:VEVENT')};
+ const ev=(uid,title,desc,day,fr,it)=>{const d=String(day).padStart(2,'0');L.push('BEGIN:VEVENT','UID:'+uid+'@bingo2027.xlndrlab','DTSTAMP:20270101T000000Z','DTSTART:202701'+d+'T'+T,'DURATION:PT15M','RRULE:FREQ='+fr+';INTERVAL='+it+';UNTIL=20271231T235959','SUMMARY:'+esc(title),'DESCRIPTION:'+esc(desc+'\n\nOuvre ta grille : '+url),'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(title),'TRIGGER:PT0S','END:VALARM','END:VEVENT')};
  S.g.forEach((c,i)=>{if(!c.t)return;const f=FREQ[c.f]||FREQ.m;ev('obj'+i,'🎯 '+tone[0].replace('{g}',c.t),tone[1].replace('{g}',c.t)+' Réponds dans l\'app : « un peu », « c\'est fait » ou « pas encore », sans pression.',4+i,f[1],f[2])});
  if(S.bilan)ev('bilan','🎯 Bilan Bingo 2027','Ton bilan du mois : coche ce qui avance, ajuste tes rappels.',1,'MONTHLY',1);
  L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 /* ---------- image de partage 9:16 ---------- */
 function wrap(ctx,t,w){const words=t.split(' '),lines=[];let cur='';words.forEach(x=>{const n=cur?cur+' '+x:x;if(ctx.measureText(n).width>w&&cur){lines.push(cur);cur=x}else cur=n});lines.push(cur);return lines}
-function shareImg(){const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');
+function shareImg(){if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h){this.rect(a,b,w,h)};
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');
  const cs=getComputedStyle(document.documentElement);const acc=(cs.getPropertyValue('--xk-accent')||'#ffb703').trim()||'#ffb703';
  const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#1f2a44');g.addColorStop(1,'#0f1528');x.fillStyle=g;x.fillRect(0,0,1080,1920);
  x.textAlign='center';x.fillStyle='#fff';x.font='800 96px system-ui,sans-serif';x.fillText('Mon bingo 2027',540,250);
@@ -185,7 +188,7 @@ function shareImg(){const cv=document.createElement('canvas');cv.width=1080;cv.h
   x.fillStyle=done?'#222':'#fff';x.font='700 36px system-ui,sans-serif';const txt=c.p?'🔒':(c.t||'');const ls=wrap(x,txt,size-40).slice(0,5);const lh=44;let y=cy+size/2-(ls.length-1)*lh/2+12;ls.forEach(l=>{x.fillText(l,cx+size/2,y);y+=lh});
   if(done){x.font='700 44px system-ui,sans-serif';x.fillText('✓',cx+size-36,cy+50)}});
  x.fillStyle='#fff';x.font='600 44px system-ui,sans-serif';x.fillText('Fais ta grille :',540,1650);x.font='500 38px system-ui,sans-serif';x.fillStyle=acc;x.fillText(base().replace(/^https?:\/\//,'').replace(/index\.html$/,''),540,1712);x.fillStyle='#8f9bbd';x.font='400 32px system-ui,sans-serif';x.fillText('xlndr lab',540,1800);
- cv.toBlob(b=>{const url=URL.createObjectURL(b);const o=$('shareov');o.innerHTML='';const im=document.createElement('img');im.src=url;im.alt='Ma grille Bingo 2027';o.appendChild(im);
+ cv.toBlob(b=>{if(!b)return;const url=URL.createObjectURL(b);const o=$('shareov');o.innerHTML='';const im=document.createElement('img');im.src=url;im.alt='Ma grille Bingo 2027';o.appendChild(im);
   const r=document.createElement('div');r.className='row';const f=new File([b],'bingo-2027.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){const s=document.createElement('button');s.textContent='Partager';s.onclick=()=>navigator.share({files:[f],text:'Mon bingo 2027'}).catch(()=>{});r.appendChild(s)}
   const c=document.createElement('button');c.className='sec';c.textContent='Fermer';c.onclick=()=>o.classList.add('hide');r.appendChild(c);o.appendChild(r);
@@ -194,17 +197,18 @@ function shareImg(){const cv=document.createElement('canvas');cv.width=1080;cv.h
 $('bRem').onclick=()=>{$('hour').value=S.hour;$('tone').value=S.tone;$('bilan').checked=S.bilan;$('icsHelp').textContent='';show('rem')};
 $('hour').onchange=()=>{S.hour=$('hour').value||'19:00';save()};$('tone').onchange=()=>{S.tone=$('tone').value;save()};$('bilan').onchange=()=>{S.bilan=$('bilan').checked;save()};
 $('bBack').onclick=()=>home();
-$('bIcs').onclick=()=>{dl('bingo-2027.ics',makeIcs(),'text/calendar');$('icsHelp').innerHTML='Si rien ne s\'ouvre : iPhone → ouvre l\'app dans <b>Safari</b> (pas dans TikTok, Instagram ou WhatsApp), puis « Ajouter tout ». Android → ouvre le fichier avec Google Agenda. À faire <b>une seule fois</b> ; si tu refais l\'export, supprime l\'ancien calendrier « Bingo 2027 » pour éviter les doublons.'};
+$('bIcs').onclick=()=>{const txt=makeIcs();const f=new File([txt],'bingo-2027.ics',{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Bingo 2027'}).catch(e=>{if(e&&e.name!=='AbortError')dl('bingo-2027.ics',txt,'text/calendar')});else dl('bingo-2027.ics',txt,'text/calendar');$('icsHelp').innerHTML='Si rien ne s\'ouvre : iPhone → ouvre l\'app dans <b>Safari</b> (pas dans TikTok, Instagram ou WhatsApp), puis « Ajouter tout ». Android → ouvre le fichier avec Google Agenda. À faire <b>une seule fois</b> ; si tu refais l\'export, supprime l\'ancien calendrier « Bingo 2027 » pour éviter les doublons.'};
 $('bShare').onclick=shareImg;$('bMenu').onclick=()=>$('menu').classList.toggle('hide');
 $('bRedo').onclick=()=>{if(confirm('Refaire le questionnaire ? Ta grille actuelle sera remplacée.')){W=null;wiz(0)}};
 $('bExp').onclick=()=>dl('bingo-2027-sauvegarde.json',JSON.stringify(S),'application/json');
 $('bImp').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!okS(j))throw 0;S=j;S.g.forEach(c=>{c.l=Number.isInteger(c.l)?Math.max(0,Math.min(3,c.l)):(c.d?3:0);c.f=FREQ[c.f]?c.f:'m';c.p=!!c.p;c.t=c.t.slice(0,60)});S.tone=TONES[S.tone]?S.tone:'doux';S.hour=/^\d\d:\d\d$/.test(S.hour)?S.hour:'19:00';save();home()}catch(x){$('msg').textContent='Fichier non reconnu'}})};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!okS(j))throw 0;S=j;S.g.forEach(c=>{c.l=Number.isInteger(c.l)?Math.max(0,Math.min(3,c.l)):(c.d?3:0);c.f=FREQ[c.f]?c.f:'m';c.p=!!c.p;c.t=c.t.slice(0,60)});S.tone=TONES[S.tone]?S.tone:'doux';S.hour=/^([01]\d|2[0-3]):[0-5]\d$/.test(S.hour)?S.hour:'19:00';save();home()}catch(x){$('msg').textContent='Fichier non reconnu'}})};
 $('theme').onclick=()=>window.XK&&XK.ouvrirSelecteur();
 /* ---------- démarrage ---------- */
 const H=fromHash();
 if(!S&&H){S=H;save()}
 if(S)home();else wiz(0);
-if(S&&H&&JSON.stringify(H.g.map(c=>[c.t,c.l]))!==JSON.stringify(S.g.map(c=>[c.t,c.l]))){const r=$('restore');r.classList.remove('hide');r.innerHTML='<p class="note">Ce lien contient une autre grille.</p>';const b=document.createElement('button');b.textContent='Charger la grille du lien';b.onclick=()=>{S=H;save();r.classList.add('hide');home()};const k=document.createElement('button');k.className='sec';k.textContent='Garder la mienne';k.onclick=()=>r.classList.add('hide');const rw=document.createElement('div');rw.className='row';rw.append(b,k);r.appendChild(rw)}
+if(H)try{history.replaceState(null,'',base())}catch(e){}
+if(S&&H&&JSON.stringify(H.g.map(c=>c.t))!==JSON.stringify(S.g.map(c=>c.t))){const r=$('restore');r.classList.remove('hide');r.innerHTML='<p class="note">Ce lien contient une autre grille que celle de ce téléphone.</p>';const k=document.createElement('button');k.textContent='Garder la mienne';k.onclick=()=>r.classList.add('hide');const b=document.createElement('button');b.className='sec';b.textContent='Remplacer par celle du lien (efface ma grille actuelle)';b.onclick=()=>{S=H;save();r.classList.add('hide');home()};const rw=document.createElement('div');rw.className='row';rw.append(k,b);r.appendChild(rw)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

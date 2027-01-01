@@ -1,4 +1,4 @@
-const VERSION='bingo2027-0.2.0';
+const VERSION='bingo2027-0.3.0';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','kit/xlndr-kit.js','kit/modules/saison.js','kit/modules/xlndr-install.js','kit/collecte.json','kit/themes/themes.json'];
 const themesCss=()=>fetch('kit/themes/themes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{themes:[]}).then(j=>(j.themes||[]).map(t=>'kit/themes/'+t.id+'/theme.css')).catch(()=>[]);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES).then(themesCss).then(l=>Promise.allSettled(l.map(u=>c.add(u))))).then(()=>self.skipWaiting()))});
