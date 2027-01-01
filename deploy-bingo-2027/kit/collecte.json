@@ -1,0 +1,9 @@
+{
+ "format": "xlndr-collecte/v1",
+ "app": "bingo-2027",
+ "nom": "Bingo 2027",
+ "version": 1,
+ "envoi_auto_n1": false,
+ "note": "Aucune donnée collectée : objectifs et progression restent sur l'appareil (localStorage).",
+ "donnees": []
+}
