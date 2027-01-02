@@ -147,7 +147,7 @@ tr.win td{background:#fff3b0}
     <div class="logo">PARTY<br>QUEST<small>jeux de soirée</small></div>
     <div class="mrow" id="titleMascots"></div>
     <div class="pf blink" style="font-size:11px;color:#fff">TOUCHE POUR JOUER</div>
-    <div class="ver">Version bêta v0.3.21 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
+    <div class="ver">Version bêta v0.3.22 · aucun achat réel<a href="https://catalogue.xlndrlab.online/avis?app=party-quest" class="kofi" id="retour" target="_blank" rel="noopener">💬 Faire un retour</a><a href="legal.html" class="kofi" id="legal" style="font-size:11px">Mentions légales · confidentialité</a><button type="button" class="kofi" id="bNeuf" style="font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">🆕 Quoi de neuf ?</button><button type="button" class="kofi" id="bIphone" style="display:none;font-size:11px;font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:underline">📱 Ça marche pas sur mon iPhone</button><a id="kofi" class="kofi" target="_blank" rel="noopener" hidden>☕ Soutenir xlndr sur Ko-fi</a></div>
   </section>
 
   <!-- JOUEURS -->
@@ -195,6 +195,7 @@ tr.win td{background:#fff3b0}
 </div>
 
 <script src="etincelles.js?v=2"></script>
+<script src="vente/vente.js?v=1"></script>
 <script>
 /* ============ STOCKAGE ============ */
 const KEY='pq_v1';
@@ -638,12 +639,32 @@ function paywall(ctxName,onDone,packName,item){
     if(o==='pack'||o==='prem'){LB('clic_acheter.'+(o==='prem'?'premium':'pack'));LB('clic_prix.'+st.variant.toLowerCase())}
     if(o==='non'){SFX.back();closeModal();if(ctxName==='limite'){if(cur)cur.unlocked=true;onDone&&onDone()}return}
     if(o==='ad'){fakeAd(()=>{if(cur)cur.unlocked=true;onDone&&onDone()});return}
+    if((o==='pack'||o==='prem')&&venteOuverte()){ecranAchat(o==='prem'?'premium':'pack');return}
     SFX.victoire();
     /* La phrase dit ce que ce clic ouvre vraiment : un pack, la suite de la partie, un thème à l'essai, ou rien. */
     const effet=packName&&onDone?'Ce pack est débloqué pour cette partie.':ctxName==='limite'?'La partie continue.':item?'Tu peux essayer ce thème.':"Rien n'est débloqué pour l'instant.";
     modal(`<div class="big">MERCI ! 💛</div><div style="font-size:17px;line-height:1.35;text-align:center">Test : rien n'est vendu pour l'instant.<br>Ton clic nous aide à choisir le bon prix.<br><b>${effet}</b></div>${(o==='pack'||o==='prem')&&prixJusteOk()?prixJusteHtml():''}<button class="btn pink" id="okP">Continuer</button>`);prixJusteBranche();
     $('#okP').onclick=()=>{closeModal();if(cur)cur.unlocked=true;onDone&&onDone()};
   });
+}
+/* Vraie vente (T-156) : COUPÉE. Tant que vente/vente.json n'est pas en mode « test » ou « vente » avec tout rempli, venteOuverte() est faux
+   et rien de ce bloc ne s'affiche. Jamais dans l'app Android (Google Play). Règle : vente/vente.js ; mode d'emploi : vente-brouillon/LISEZMOI.md. */
+let VENTE_CFG=null;
+try{fetch('vente/vente.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{VENTE_CFG=c}).catch(()=>{})}catch(e){}
+function venteOuverte(){return !!(window.XlndrVente&&VENTE_CFG&&XlndrVente.pret(VENTE_CFG,{androidApp:IS_ANDROID_APP}))}
+function ecranAchat(id){
+  const V=XlndrVente,T=V.TEXTES,o=VENTE_CFG.offres.find(x=>x.id===id);
+  modal(`<div class="pf" style="font-size:11px;line-height:1.6">Ta commande</div>
+   <div class="offer"><div class="o">${esc(o.nom)}<small>Contenu numérique, accès immédiat</small></div><div class="p">${esc(o.prix_ttc)}</div></div>
+   ${VENTE_CFG.mode==='test'?'<div class="hint" style="color:var(--ink);text-align:center">MODE TEST : aucun vrai paiement.</div>':''}
+   <div class="hint" style="color:var(--ink);text-align:center">Prix TTC. ${esc((VENTE_CFG.tva&&VENTE_CFG.tva.mention)||'')}</div>
+   <label style="display:block;margin:8px 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="vCgv"> ${esc(T.cgv)} <a href="vente/cgv.html" target="_blank" rel="noopener">Lire les conditions</a></label>
+   <label style="display:block;margin:8px 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="vRenonce"> ${esc(T.renonciation)}</label>
+   <button class="btn pink" id="vPaie" disabled>${esc(T.bouton)}</button>
+   <button class="btn cream sm" id="vNon">Annuler</button>`);
+  const a=$('#vCgv'),b=$('#vRenonce'),p=$('#vPaie'),maj=()=>{p.disabled=!(a.checked&&b.checked)};
+  a.onchange=maj;b.onchange=maj;$('#vNon').onclick=closeModal;
+  p.onclick=()=>{const r=V.preparer(VENTE_CFG,id,{cgv:a.checked,renonciation:b.checked},{androidApp:IS_ANDROID_APP});if(r.ok)location.href=r.url;else closeModal()};
 }
 function fakeAd(done){let s=3;modal(`<div class="adbox"><div>PUB FICTIVE</div><div style="font-size:22px" id="adS">3</div><div style="font-size:8px">ici s'afficherait une pub</div></div><div class="hint" style="color:var(--ink);text-align:center">Le vrai format durerait 15 à 30 s.</div>`);
   const iv=setInterval(()=>{s--;SFX.blip();const e=$('#adS');if(e)e.textContent=s;if(s<=0){clearInterval(iv);st.ads.watched++;save();SFX.piece();closeModal();done()}},1000)}

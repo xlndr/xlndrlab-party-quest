@@ -6,9 +6,9 @@ const V = require(path.join(W, 'vente', 'vente.js')), cfg0 = JSON.parse(lire('ve
 const copie = o => JSON.parse(JSON.stringify(o));
 const complet = () => { const c = copie(cfg0); c.mode = 'vente'; c.cgv_version = '2027-01-A'; Object.assign(c.vendeur, { nom_prenom: 'X Y', siren: '000000000', adresse: 'a', email: 'a@b.c', telephone: '0' }); c.tva.mention = 't'; c.mediateur = { nom: 'm', site: 's' }; c.offres.forEach(o => { o.lien_reel = 'https://pay.example/' + o.id; o.lien_test = 'https://pay.example/t' + o.id; }); return c; };
 
-test('livrée coupée : mode mesure, index.html ne charge pas le module, aucun achat possible', () => {
+test('livrée coupée : mode mesure, aucun achat possible', () => {
   assert.equal(cfg0.mode, 'mesure');
-  assert.ok(!/vente\/vente\.js|XlndrVente/.test(lire('index.html')), 'index.html ne doit pas charger la vente');
+  assert.ok(/vente\/vente\.js/.test(lire('index.html')), 'l\'écran est câblé mais coupé par le mode');
   assert.equal(V.pret(cfg0), false);
   for (const o of cfg0.offres) assert.deepEqual(V.preparer(cfg0, o.id, { cgv: true, renonciation: true }), { ok: false, raison: 'pas_en_vente' });
 });
@@ -49,11 +49,20 @@ test('mode test : liens de test seulement, et jamais dans l\'app Android', () =>
   assert.equal(V.pret(complet(), { androidApp: true }), false);
 });
 test('conditions de vente : brouillon bien marqué, pas de faux numéro, mêmes textes que le module', () => {
-  const h = lire('vente/cgv.html');
+  const h = fs.readFileSync(path.join(__dirname, '..', 'vente-brouillon', 'cgv.html'), 'utf8');
   assert.match(h, /PROJET, PAS EN VIGUEUR/); assert.match(h, /noindex/);
   assert.ok(!/\b\d{9}\b|\b\d{14}\b|\b\d{2}[ .]\d{2}[ .]\d{2}[ .]\d{2}[ .]\d{2}\b/.test(h), 'aucun numéro type SIREN, SIRET ou téléphone');
   assert.ok((h.match(/À COMPLÉTER/g) || []).length >= 6);
   const sans = h.replace(/<[^>]+>/g, '');
   assert.ok(sans.includes(V.TEXTES.renonciation), 'texte de renonciation identique'); assert.ok(sans.includes(V.TEXTES.bouton));
   for (const t of ['rétractation', 'médiateur', 'TVA', 'obligation de paiement', 'entrepreneur individuel']) assert.ok(sans.includes(t), t);
+});
+
+test('le brouillon des CGV n\'est pas publié : hors de www/, et la publication ne prend que www/', () => {
+  const liste = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? liste(path.join(d, e.name)) : [path.join(d, e.name)]);
+  const fichiers = liste(W).map(f => path.relative(W, f));
+  assert.deepEqual(fichiers.filter(f => /cgv|conditions|LISEZMOI/i.test(f) && f.startsWith('vente')), [], 'aucun texte de vente dans www/vente');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'vente-brouillon', 'cgv.html')));
+  const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'pwa-pages.yml'), 'utf8');
+  assert.match(wf, /path:\s*www\s*\}/); assert.ok(!/vente-brouillon/.test(wf));
 });
