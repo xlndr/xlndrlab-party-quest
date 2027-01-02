@@ -12,6 +12,7 @@ const site = http.createServer((q, r) => { const f = path.join(www, decodeURICom
       await ctx.route(u => !String(u).startsWith(SITE), r => { dehors.push(r.request().method() + ' ' + r.request().url()); r.abort(); });
       const p = await ctx.newPage(); p.on('pageerror', e => (process.env.NAVIGATEUR === 'webkit' && /due to access control checks/.test(e.message)) || errs.push(e.message));
       const solde = () => p.evaluate(() => JSON.parse(localStorage.getItem('pq_etincelles') || '{"solde":0}').solde);
+      await p.clock.setFixedTime(new Date(2026, 11, 31, 12, 0, 0)); /* la fête se termine le 1er/01/2027 : on joue le test pendant la fête, sinon il casse dès le 2 janvier */
       await p.goto(SITE + '/index.html?soiree=1'); await p.waitForSelector('#bEtin:not([hidden])', { state: 'attached' });
       assert.strictEqual(await solde(), 20, 'bienvenue +20'); assert.ok(!/soiree/.test(p.url()), 'paramètre retiré de l\'URL');
       await p.goto(SITE + '/index.html?soiree=1'); await p.waitForSelector('#bEtin:not([hidden])', { state: 'attached' }); assert.strictEqual(await solde(), 20, 'bienvenue une seule fois');
