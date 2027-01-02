@@ -1,0 +1,26 @@
+{
+ "format": "xlndr-vente/v1",
+ "app": "party-quest",
+ "mode": "mesure",
+ "_mode": "« mesure » = rien n'est vendu (état actuel, jusqu'au SIREN et à l'accord du pilote). « test » = liens de paiement en mode test, pour nous seulement. « vente » = vraie vente, exige que tout le reste soit rempli.",
+ "cgv_version": "",
+ "vendeur": {
+  "nom_prenom": "",
+  "statut": "EI",
+  "siren": "",
+  "adresse": "",
+  "email": "",
+  "telephone": ""
+ },
+ "tva": {
+  "mention": ""
+ },
+ "mediateur": {
+  "nom": "",
+  "site": ""
+ },
+ "offres": [
+  { "id": "pack", "nom": "Pack de cartes", "prix_ttc": "1,99 €", "lien_test": "", "lien_reel": "" },
+  { "id": "premium", "nom": "Premium à vie", "prix_ttc": "4,99 €", "lien_test": "", "lien_reel": "" }
+ ]
+}
