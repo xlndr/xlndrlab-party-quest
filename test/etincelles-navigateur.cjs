@@ -23,6 +23,11 @@ const site = http.createServer((q, r) => { const f = path.join(www, decodeURICom
       assert.ok(rep.ok && /30 étincelles/.test(rep.t)); assert.strictEqual(await solde(), 0, 'dépense de 30');
       const pq = await p.evaluate(() => localStorage.getItem('pq_v1') || ''); assert.ok(!/etincelle|solde/i.test(pq), 'rien dans pq_v1');
       const inconnues = dehors.filter(u => !/^GET https:\/\/compte\.xlndrlab\.online\/api\/(reglages\/party-quest|pixous\/offres\?app=party-quest)$/.test(u)); assert.deepStrictEqual(inconnues, [], 'seules les 2 lectures existantes du compte (GET) sont permises : ' + inconnues.join(','));
+      /* Après la fête (date réelle) : le lien ?soiree=1 explique que l'offre est finie, sans étincelles ni bouton ✨ */
+      const ctx2 = await nav.newContext({ ...devices[nom] }), p2 = await ctx2.newPage(); await p2.clock.setFixedTime(new Date(2027, 0, 2, 12, 0, 0));
+      await p2.goto(SITE + '/index.html?soiree=1'); await p2.locator('#etFin').waitFor();
+      assert.match(await p2.locator('#mBox').innerText(), /offre du réveillon est finie/i); assert.strictEqual(await p2.locator('#bEtin').isHidden(), true, 'bouton ✨ caché après la fête');
+      await p2.locator('#etFin').tap(); assert.strictEqual(await p2.evaluate(() => document.querySelector('#modal').classList.contains('on')), false); await ctx2.close();
       assert.deepStrictEqual(errs, [], nom); await ctx.close(); console.log('✅', nom);
     }
   } finally { await nav.close(); site.close(); }
