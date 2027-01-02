@@ -1,0 +1,10 @@
+# Plan : rattacher un achat Stripe au premium du compte xlndr lab (T-156, à valider par Alexandre, rien n'est codé)
+
+*Touche au paiement et aux données personnelles : accord du pilote requis avant tout code (demande « paiement » + « collecte de données »). Relu par un autre agent avant de coder.*
+
+1. **But** : une personne qui paie reçoit son droit (pack ou premium) sans intervention, une seule fois, retrouvable sur tous ses appareils.
+2. **Étapes** : (a) compte Stripe + liens test (T-157) ; (b) sur le serveur du compte, un point de réception des avis de paiement de Stripe, signature vérifiée, aucun corps gardé au-delà du nécessaire ; (c) l'e-mail saisi au paiement est rapproché du compte xlndr lab (compte créé ou à créer, code par e-mail) ; (d) le droit est écrit avec la règle premium existante (`droits.json`, version de l'app notée) ; (e) l'app relit le droit à l'ouverture (déjà fait par `XlndrPixous`) ; (f) `acces_pret` passe à true seulement après les essais en mode test.
+3. **Données** : e-mail, identifiant de paiement et offre, date, montant. Niveau 2 (exécution du service) : déclarées dans `kit/collecte.json`, page de confidentialité mise à jour ; pas de carte chez nous ; conservation à fixer avec Sécurité & RGPD (obligation comptable à vérifier).
+4. **Échecs** : paiement sans droit (avis perdu ou e-mail sans compte) → file d'attente rejouable + écran « j'ai payé, je n'ai rien » qui relit par e-mail ; avis reçu deux fois → écriture idempotente sur l'identifiant de paiement ; double achat du même droit → pas de second droit, remboursement proposé ; remboursement ou litige → avis Stripe retire le droit, écrit au journal ; signature invalide → rejet et alerte.
+5. **Retour arrière** : `mode` remis à « mesure » (coupe l'écran à l'ouverture suivante), liens de paiement désactivés dans Stripe, droits déjà donnés conservés ; le point de réception peut être éteint sans toucher au reste du compte.
+6. **Risques** : serveur du compte (un seul VPS) devient nécessaire à la vente ; sauvegarde hors serveur (T-187) à faire avant ; règle « à vie » à fixer par écrit dans les CGV.

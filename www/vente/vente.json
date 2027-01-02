@@ -1,0 +1,29 @@
+{
+ "format": "xlndr-vente/v1",
+ "app": "party-quest",
+ "mode": "mesure",
+ "_mode": "« mesure » = rien n'est vendu (état actuel, jusqu'au SIREN et à l'accord du pilote). « test » = liens de paiement en mode test (visible par tout visiteur tant que le fichier est publié : à n'utiliser que brièvement, sur une préproduction ou avec accord du pilote). « vente » = vraie vente, exige que tout le reste soit rempli.",
+ "cgv_version": "",
+ "cgv_publiee": false,
+ "acces_pret": false,
+ "_drapeaux": "cgv_publiee : la page des conditions existe en ligne (le lien de la commande n'est pas mort). acces_pret : l'achat donne vraiment le droit premium. Les deux doivent être vrais pour sortir du mode mesure.",
+ "vendeur": {
+  "nom_prenom": "",
+  "statut": "EI",
+  "siren": "",
+  "adresse": "",
+  "email": "",
+  "telephone": ""
+ },
+ "tva": {
+  "mention": ""
+ },
+ "mediateur": {
+  "nom": "",
+  "site": ""
+ },
+ "offres": [
+  { "id": "pack", "nom": "Pack de cartes", "prix_ttc": "1,99 €", "lien_test": "", "lien_reel": "" },
+  { "id": "premium", "nom": "Premium à vie", "prix_ttc": "4,99 €", "lien_test": "", "lien_reel": "" }
+ ]
+}
