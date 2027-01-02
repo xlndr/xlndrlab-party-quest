@@ -8,7 +8,7 @@ const LIEN = 'https://paiement.exemple.test/p/';
 (async () => {
   await new Promise(r => site.listen(0, '127.0.0.1', r)); const SITE = 'http://127.0.0.1:' + site.address().port;
   const nav = await pw[process.env.NAVIGATEUR || 'chromium'].launch();
-  const cfgTest = () => { const c = JSON.parse(fs.readFileSync(path.join(www, 'vente', 'vente.json'), 'utf8')); c.mode = 'test'; c.tva.mention = 'TVA (mention d\'essai)'; c.offres.forEach(o => { o.lien_test = LIEN + o.id; }); return c; };
+  const cfgTest = () => { const c = JSON.parse(fs.readFileSync(path.join(www, 'vente', 'vente.json'), 'utf8')); c.mode = 'test'; c.cgv_publiee = true; c.tva.mention = 'TVA (mention d\'essai)'; c.offres.forEach(o => { o.lien_test = LIEN + 'test_' + o.id; }); return c; };
   const ouvrir = async (p, ctx, cfg, ua) => {
     await ctx.unroute('**/vente/vente.json').catch(() => {}); if (cfg) await ctx.route('**/vente/vente.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(cfg) }));
     await p.goto(SITE + '/index.html'); await p.waitForFunction(() => window.XlndrVente && typeof paywall === 'function'); await p.waitForTimeout(400);
@@ -34,7 +34,7 @@ const LIEN = 'https://paiement.exemple.test/p/';
       await p.check('#vCgv'); assert.ok(await p.locator('#vPaie').isDisabled(), 'une case ne suffit pas'); await p.uncheck('#vCgv'); await p.check('#vRenonce'); assert.ok(await p.locator('#vPaie').isDisabled());
       assert.strictEqual(sortis.length, 0, 'rien n\'a quitté l\'app avant le bouton');
       await p.check('#vCgv'); assert.ok(await p.locator('#vPaie').isEnabled());
-      await Promise.all([p.waitForURL(u => String(u).startsWith(LIEN + 'premium')), p.click('#vPaie')]); assert.ok(sortis.length >= 1);
+      await Promise.all([p.waitForURL(u => String(u).startsWith(LIEN + 'test_premium')), p.click('#vPaie')]); assert.ok(sortis.length >= 1);
       // 4. jamais dans l'app Android (Google Play)
       const ctx2 = await nav.newContext({ ...devices[nom], userAgent: devices[nom].userAgent + ' PartyQuestApp' }); await ctx2.route(u => !String(u).startsWith(SITE), r => r.abort());
       const q = await ctx2.newPage(); await ouvrir(q, ctx2, cfgTest());

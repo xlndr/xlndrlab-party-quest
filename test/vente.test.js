@@ -4,12 +4,13 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const W = path.join(__dirname, '..', 'www'), lire = f => fs.readFileSync(path.join(W, f), 'utf8');
 const V = require(path.join(W, 'vente', 'vente.js')), cfg0 = JSON.parse(lire('vente/vente.json'));
 const copie = o => JSON.parse(JSON.stringify(o));
-const complet = () => { const c = copie(cfg0); c.mode = 'vente'; c.cgv_version = '2027-01-A'; Object.assign(c.vendeur, { nom_prenom: 'X Y', siren: '000000000', adresse: 'a', email: 'a@b.c', telephone: '0' }); c.tva.mention = 't'; c.mediateur = { nom: 'm', site: 's' }; c.offres.forEach(o => { o.lien_reel = 'https://pay.example/' + o.id; o.lien_test = 'https://pay.example/t' + o.id; }); return c; };
+const complet = () => { const c = copie(cfg0); c.mode = 'vente'; c.cgv_version = '2027-01-A'; c.cgv_publiee = true; c.acces_pret = true; Object.assign(c.vendeur, { nom_prenom: 'X Y', siren: '000000000', adresse: 'a', email: 'a@b.c', telephone: '0' }); c.tva.mention = 't'; c.mediateur = { nom: 'm', site: 's' }; c.offres.forEach(o => { o.lien_reel = 'https://pay.example/' + o.id; o.lien_test = 'https://pay.example/test_' + o.id; }); return c; };
 
 test('livrée coupée : mode mesure, aucun achat possible', () => {
   assert.equal(cfg0.mode, 'mesure');
   assert.ok(/vente\/vente\.js/.test(lire('index.html')), 'l\'écran est câblé mais coupé par le mode');
-  assert.equal(V.pret(cfg0), false);
+  assert.equal(V.pret(cfg0), false); assert.equal(cfg0.cgv_publiee, false); assert.equal(cfg0.acces_pret, false);
+  assert.ok(!/vente\.json/.test(lire('sw.js')), 'vente.json hors du précache : le coupe-circuit agit sans attendre une version');
   for (const o of cfg0.offres) assert.deepEqual(V.preparer(cfg0, o.id, { cgv: true, renonciation: true }), { ok: false, raison: 'pas_en_vente' });
 });
 test('rien n\'est inventé : vendeur, TVA, médiateur, version et liens vides', () => {
@@ -28,6 +29,9 @@ test('mode vente : tout doit être rempli, sinon refus', () => {
     const c = complet(), ks = chemin.split('.'); let o = c; for (const k of ks.slice(0, -1)) o = o[k]; o[ks.at(-1)] = ''; assert.equal(V.pret(c), false, chemin);
   }
   const c = complet(); c.vendeur.statut = 'SARL'; assert.equal(V.pret(c), false);
+  for (const d of ['cgv_publiee', 'acces_pret']) { const x = complet(); x[d] = false; assert.equal(V.pret(x), false, d); }
+  const y = complet(); y.mode = 'test'; y.cgv_publiee = false; assert.equal(V.pret(y), false, 'test : conditions en ligne exigées');
+  const z = complet(); z.mode = 'test'; z.offres[0].lien_test = 'https://pay.example/reel'; assert.equal(V.pret(z), false, 'lien de test reconnaissable');
 });
 test('liens : https seulement', () => {
   const c = complet(); c.offres[0].lien_reel = 'http://pay.example/x'; assert.equal(V.pret(c), false);
@@ -44,7 +48,7 @@ test('deux cases à cocher avant le lien (non précochées par défaut : il faut
 });
 test('mode test : liens de test seulement, et jamais dans l\'app Android', () => {
   const c = complet(); c.mode = 'test'; c.vendeur.siren = ''; assert.equal(V.pret(c), true);
-  assert.equal(V.preparer(c, 'pack', { cgv: true, renonciation: true }).url, 'https://pay.example/tpack');
+  assert.equal(V.preparer(c, 'pack', { cgv: true, renonciation: true }).url, 'https://pay.example/test_pack');
   c.offres[1].lien_test = ''; assert.equal(V.pret(c), false);
   assert.equal(V.pret(complet(), { androidApp: true }), false);
 });

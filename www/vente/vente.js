@@ -1,7 +1,7 @@
-/* Vente réelle de Party Quest (T-156) : LIVRÉE COUPÉE. index.html ne charge pas ce fichier et vente.json est en mode « mesure » :
+/* Vente réelle de Party Quest (T-156) : LIVRÉE COUPÉE. index.html charge ce fichier mais vente.json est en mode « mesure » :
  * rien ne peut être acheté. Ce module ne contient que la règle (quand le paiement est permis, ce que la personne doit cocher avant) ;
  * il n'affiche rien, ne touche pas au réseau et ne contient aucun lien de paiement : les liens sont des données de vente.json, vides aujourd'hui.
- * Mode d'emploi, points à faire relire et étapes d'activation : www/vente/LISEZMOI.md. */
+ * Mode d'emploi, points à faire relire et étapes d'activation : vente-brouillon/LISEZMOI.md. */
 (function (racine, fab) { const m = fab(); if (typeof module === 'object' && module.exports) module.exports = m; else racine.XlndrVente = m; })(this, function () {
   'use strict';
   /* Textes exacts montrés à la personne et repris dans les conditions de vente. À faire relire par un·e juriste avant toute vente. */
@@ -18,6 +18,8 @@
   function manques(cfg) {
     const m = [], v = (cfg && cfg.vendeur) || {};
     if (!plein(cfg && cfg.cgv_version)) m.push('cgv_version');
+    if (!cfg || cfg.cgv_publiee !== true) m.push('cgv_publiee');
+    if (!cfg || cfg.acces_pret !== true) m.push('acces_pret');
     for (const c of ['nom_prenom', 'siren', 'adresse', 'email', 'telephone']) if (!plein(v[c])) m.push('vendeur.' + c);
     if (v.statut !== 'EI') m.push('vendeur.statut');
     if (!plein(cfg && cfg.tva && cfg.tva.mention)) m.push('tva.mention');
@@ -31,7 +33,7 @@
   function pret(cfg, contexte) {
     if (!cfg || !MODES.includes(cfg.mode) || cfg.mode === 'mesure') return false;
     if (contexte && contexte.androidApp) return false;
-    if (cfg.mode === 'test') return (cfg.offres || []).length > 0 && cfg.offres.every(o => lienOk(o.lien_test));
+    if (cfg.mode === 'test') return cfg.cgv_publiee === true && (cfg.offres || []).length > 0 && cfg.offres.every(o => lienOk(o.lien_test) && o.lien_test.includes('/test_') && o.lien_test !== o.lien_reel);
     return manques(cfg).length === 0;
   }
 

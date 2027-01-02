@@ -1,11 +1,11 @@
 # Vente réelle de Party Quest (T-156) · livrée coupée
 
-**État : rien n'est en vente.** `vente.json` est en mode `mesure`, `index.html` ne charge pas `vente.js`, aucun lien de paiement n'existe. Tout ce qui est ici est de la préparation.
+**État : rien n'est en vente.** `vente.json` est en mode `mesure` (l'écran d'achat est câblé dans `index.html` mais `pret()` est faux), aucun lien de paiement n'existe. Ce dossier est hors de `www/` pour que le brouillon ne soit pas publié. Tout ce qui est ici est de la préparation.
 
 ## Contenu
 - `vente.json` : mode (`mesure` → `test` → `vente`), identité du vendeur (EI), mention TVA, médiateur, version des CGV, deux offres (prix = ceux de l'écran). **Tout est vide** : aucun SIREN, aucune adresse, aucun lien inventé.
 - `vente.js` : la règle, sans écran ni réseau. `pret()` dit si la vente est permise (mode « vente » seulement si tout est rempli, jamais dans l'app Android où Google Play impose son paiement). `preparer()` ne rend le lien qu'après les **deux cases** (CGV ; accès immédiat + perte de la rétractation), cochées par la personne (`true` exact, jamais précochées).
-- `cgv.html` : **brouillon** des conditions de vente, marqué « PROJET, PAS EN VIGUEUR », avec des `[À COMPLÉTER]` partout où une information n'existe pas.
+- `cgv.html` (ici, pas dans `www/`) : **brouillon** des conditions de vente, marqué « PROJET, PAS EN VIGUEUR », avec des `[À COMPLÉTER]` partout où une information n'existe pas.
 - Tests : `test/vente.test.js` (rien ne s'achète, rien n'est inventé, règle des deux cases).
 
 ## Ce qu'il faut faire relire (brouillons, pas du conseil juridique)
@@ -21,4 +21,11 @@
 - Un lien de paiement n'active rien tout seul : **le rattachement de l'achat au droit premium (compte xlndr lab, webhook ou autre) n'existe pas.** Sans lui, une personne paierait sans rien recevoir. Ne pas passer en `vente` avant cela (nouvelle demande : paiement + données personnelles).
 
 ## Ce qui reste avant d'activer (jalon pilote, rien de cela n'est fait ici)
-SIREN et adresse, médiateur, relecture des CGV, liens Stripe, rattachement achat → droits, mise à jour de `legal.html` (il dit aujourd'hui « aucun achat réel » : à changer le jour J, pas avant), écran d'achat câblé dans `index.html` (deux cases non précochées, bouton « Commander avec obligation de paiement »), ajout de `vente/` au hors ligne (`sw.js`, version à monter), test iPhone/Safari et Android/Chrome, passage à « vente » par le pilote. Le mécanisme est à remonter au socle commun pour les autres apps (règle « compatible par conception »).
+SIREN et adresse, médiateur, relecture des CGV, liens Stripe, rattachement achat → droits, mise à jour de `legal.html` (il dit aujourd'hui « aucun achat réel » : à changer le jour J, pas avant), déplacer `cgv.html` dans `www/vente/` puis mettre `cgv_publiee` à true (le lien de la commande en dépend), mettre `acces_pret` à true seulement quand le plan `plan-rattachement-achat.md` est livré, version à monter (`vente.json` n'est volontairement pas dans le précache : le coupe-circuit agit sans attendre), test iPhone/Safari et Android/Chrome, passage à « vente » par le pilote. Le mécanisme est à remonter au socle commun pour les autres apps (règle « compatible par conception »).
+
+## Points relevés par la relecture, pas encore traités (à décider avant « test » ou « vente »)
+- Le bouton « Commander avec obligation de paiement » est dans l'app, mais le dernier geste avant l'obligation de payer est le bouton de la page de paiement : le libellé doit y figurer aussi (à régler à la création des liens).
+- Preuve de la renonciation : pas de trace côté vendeur. Il faut la case « conditions » côté paiement (qui garde la trace) et la confirmation sur support durable.
+- Informations avant commande : caractéristiques du contenu, compatibilité, identité du vendeur, rappel du droit de rétractation sont à ajouter à l'écran.
+- Mode « test » : visible par tout visiteur tant que le fichier est publié.
+- Seul garde-fou réel : ne jamais publier de lien réel tant que la vente est coupée (le contrôle est côté appareil).
